@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>말씀 검색</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/pyeongan/tokens.css">
+<link rel="stylesheet" href="ds/pyeongan/components/bundle.css">
+<script src="ds/pyeongan/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;family=Noto+Serif+KR:wght@400&amp;display=swap">
+<style>
+body{margin:0}
+input:focus-visible,.result:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-sans);">
+  <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="말씀 검색" back-label="처음"></x-import>
+  <main style="flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 24px;">
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <label for="q" class="ui-body" style="color: var(--ink);">찾을 낱말</label>
+      <div style="display: flex; gap: 8px;">
+        <input id="q" type="text" value="{{query}}" onChange="{{onQuery}}" class="ui-button" style="flex: 1 1 0; min-width: 0; min-height: 56px; box-sizing: border-box; padding: 0 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); font-weight: 400;">
+        <x-import component-from-global-scope="Pyeongan.BigButton" variant="primary">찾기</x-import>
+      </div>
+    </div>
+    <x-import component-from-global-scope="Pyeongan.SegmentedButtons" label="찾을 범위" options="{{scopes}}" value="전체"></x-import>
+    <section aria-label="찾은 구절" style="display: flex; flex-direction: column; gap: 8px;">
+      <h2 class="ui-title" style="margin: 0 0 4px; color: var(--ink);">찾은 구절</h2>
+      <button type="button" class="result" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; box-sizing: border-box; padding: 12px 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+        <span class="ui-button" style="color: var(--primary);">요한복음 3:16</span>
+        <span class="read-20" style="color: var(--ink);">하나님이 세상을 이처럼 <mark class="pb-hl pb-hl--yellow">사랑</mark>하사 독생자를 주셨으니 …</span>
+      </button>
+      <button type="button" class="result" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; box-sizing: border-box; padding: 12px 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+        <span class="ui-button" style="color: var(--primary);">고린도전서 13:4</span>
+        <span class="read-20" style="color: var(--ink);"><mark class="pb-hl pb-hl--yellow">사랑</mark>은 오래 참고 <mark class="pb-hl pb-hl--yellow">사랑</mark>은 온유하며 …</span>
+      </button>
+      <button type="button" class="result" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; box-sizing: border-box; padding: 12px 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+        <span class="ui-button" style="color: var(--primary);">요한일서 4:8</span>
+        <span class="read-20" style="color: var(--ink);">… 이는 하나님은 <mark class="pb-hl pb-hl--yellow">사랑</mark>이심이라</span>
+      </button>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+return {
+theme: this.props.dark ? 'dark' : 'light',
+query: st.query === undefined ? '사랑' : st.query,
+onQuery: (e) => this.setState({ query: e.target.value }),
+scopes: ['전체', '구약', '신약']
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!-- @dsCard group="찾기·이동" height=248 subtitle="신약 앞 9권, 요한복음 선택" -->
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>BookGrid — preview</title></head>
+<body>
+<div id="root" class="pb-stack"></div>
+<script>
+  var P = window.Pyeongan, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(P.BookGrid, {
+    books: ['마태복음', '마가복음', '누가복음', '요한복음', '사도행전', '로마서', '고린도전서', '고린도후서', '갈라디아서'],
+    selected: '요한복음'
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!-- @dsCard group="알림·안내" height=248 subtitle="내 기록이 비어 있을 때" -->
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>EmptyState — preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var P = window.Pyeongan, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(P.EmptyState, {
+    title: '아직 저장한 말씀이 없어요',
+    body: '본문에서 절을 누르면 책갈피로 저장할 수 있어요.',
+    actionLabel: '본문으로 가기'
+  }));
+</script>
+</body>
+</html>

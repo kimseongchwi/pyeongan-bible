@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>쉬운 설명 (V2) — 요한복음 3:16</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/pyeongan/tokens.css">
+<link rel="stylesheet" href="ds/pyeongan/components/bundle.css">
+<script src="ds/pyeongan/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;family=Noto+Serif+KR:wght@400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-sans);">
+  <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="쉬운 설명" back-label="본문"></x-import>
+  <main style="flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px 20px 24px;">
+    <p class="ui-body" style="margin: 0; color: var(--ink-muted);">요한복음 3:16 (개역한글)</p>
+    <section aria-label="낱말 풀이" style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface);">
+      <h2 class="ui-button" style="margin: 0; color: var(--ink);">낱말 풀이</h2>
+      <p class="ui-body" style="margin: 0; color: var(--ink);"><strong>독생자</strong> — 하나뿐인 아들</p>
+      <p class="ui-body" style="margin: 0; color: var(--ink);"><strong>멸망치 않고</strong> — 멸망하지 않고</p>
+      <p class="ui-body" style="margin: 0; color: var(--ink-muted);">인터넷 없이 보는 낱말 사전(예시)</p>
+    </section>
+    <x-import component-from-global-scope="Pyeongan.AiCard" citations="{{refs}}" source="교차참조 데이터(예시)">
+      <p>하나님이 세상을 사랑하셔서 하나뿐인 아들을 보내셨고, 그를 믿는 사람은 영원한 생명을 얻는다는 뜻이에요.</p>
+      <p style="margin-top: 8px;">바로 앞 14~15절의 ‘광야에서 뱀을 든 일’(민수기 21장)과 이어 읽으면 뜻이 더 잘 보여요.</p>
+    </x-import>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.dark ? 'dark' : 'light', refs: ['민수기 21:9', '요한일서 4:9'] };
+}
+}
+</script>
+</body>
+</html>

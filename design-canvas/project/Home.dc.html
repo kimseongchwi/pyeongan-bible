@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>홈</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/pyeongan/tokens.css">
+<link rel="stylesheet" href="ds/pyeongan/components/bundle.css">
+<script src="ds/pyeongan/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;family=Noto+Serif+KR:wght@400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-sans);">
+  <header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line);">
+    <h1 class="ui-headline" style="margin: 0; color: var(--ink);">평안성경</h1>
+    <x-import component-from-global-scope="Pyeongan.BigButton">글자·화면</x-import>
+  </header>
+  <main style="flex-grow: 1; display: flex; flex-direction: column; gap: 24px; padding: 20px 20px 24px;">
+    <x-import component-from-global-scope="Pyeongan.ContinueCard" reference="요한복음 3장 16절" ago="어제 저녁에 읽었어요" action-label="계속 읽기"></x-import>
+    <section aria-label="무엇을 할까요" style="display: flex; flex-direction: column; gap: 12px;">
+      <h2 class="ui-title" style="margin: 0; color: var(--ink);">무엇을 할까요?</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+        <x-import component-from-global-scope="Pyeongan.BigButton" size="large" block="{{yes}}" sub="책·장 고르기">성경 찾기</x-import>
+        <x-import component-from-global-scope="Pyeongan.BigButton" size="large" block="{{yes}}" sub="낱말로 찾기">말씀 검색</x-import>
+        <x-import component-from-global-scope="Pyeongan.BigButton" size="large" block="{{yes}}" sub="책갈피·메모">내 기록</x-import>
+        <x-import component-from-global-scope="Pyeongan.BigButton" size="large" block="{{yes}}" sub="설정·도움">더보기</x-import>
+      </div>
+    </section>
+    <div style="flex-grow: 1;"></div>
+    <p class="ui-body" style="margin: 0; text-align: center; color: var(--ink-muted);">개역한글판 · 인터넷 없이도 읽어요</p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.dark ? 'dark' : 'light', yes: true };
+}
+}
+</script>
+</body>
+</html>

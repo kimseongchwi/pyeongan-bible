@@ -1,0 +1,18 @@
+<!-- @dsCard group="버튼" height=232 subtitle="주 버튼 · 보조 버튼 · 비활성 · 큰 버튼" -->
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>BigButton — preview</title></head>
+<body>
+<div id="root" class="pb-stack"></div>
+<script>
+  var P = window.Pyeongan, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(P.BigButton, { variant: 'primary', block: true }, '계속 읽기'),
+    h('div', { className: 'pb-inline' },
+      h(P.BigButton, null, '책갈피'),
+      h(P.BigButton, { icon: '◀' }, '이전 장'),
+      h(P.BigButton, { disabled: true }, '작게')),
+    h(P.BigButton, { size: 'large', block: true, sub: '구약·신약에서 고르기' }, '성경 찾기')));
+</script>
+</body>
+</html>

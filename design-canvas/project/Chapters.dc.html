@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>장·절 선택 — 요한복음</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/pyeongan/tokens.css">
+<link rel="stylesheet" href="ds/pyeongan/components/bundle.css">
+<script src="ds/pyeongan/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;family=Noto+Serif+KR:wght@400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-sans);">
+  <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="요한복음" back-label="책 목록"></x-import>
+  <main style="flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 24px;">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px;">
+      <h2 class="ui-title" style="margin: 0; color: var(--ink);">장 고르기</h2>
+      <p class="ui-body" style="margin: 0; color: var(--ink-muted);">모두 21장</p>
+    </div>
+    <x-import component-from-global-scope="Pyeongan.NumberGrid" count="{{n21}}" selected="{{n3}}" columns="{{n5}}" unit="장" label="장 고르기"></x-import>
+    <x-import component-from-global-scope="Pyeongan.BigButton" variant="primary" block="{{yes}}">3장 처음부터 읽기</x-import>
+    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 8px; border-top: 1px solid var(--line);">
+      <h2 class="ui-title" style="margin: 0; color: var(--ink);">절로 바로 가기</h2>
+      <p class="ui-body" style="margin: 0; color: var(--ink-muted);">안 골라도 돼요</p>
+    </div>
+    <x-import component-from-global-scope="Pyeongan.NumberGrid" count="{{n36}}" columns="{{n6}}" unit="절" label="3장의 절 고르기"></x-import>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.dark ? 'dark' : 'light', yes: true, n3: 3, n5: 5, n6: 6, n21: 21, n36: 36 };
+}
+}
+</script>
+</body>
+</html>

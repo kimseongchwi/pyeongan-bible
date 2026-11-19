@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>preview.html 파일 확인</title>
+<style>
+  body { margin: 0; font: 13px/18px sans-serif; background: #ddd; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
+  .row.cover { grid-template-columns: 1fr; }
+  h2 { margin: 8px 8px 0; font-size: 13px; }
+  iframe { width: 100%; border: 0; background: #fff; }
+  .cover iframe { width: 960px; height: 288px; transform: scale(0.8); transform-origin: 0 0; margin-bottom: -58px; }
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script>
+  var BASE = location.origin;
+  var HEAD = '<head>' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@400&display=swap">' +
+    '<link rel="stylesheet" href="' + BASE + '/_preview/tokens.css">' +
+    '<link rel="stylesheet" href="' + BASE + '/project/components/bundle.css">' +
+    '<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"><\/script>' +
+    '<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"><\/script>' +
+    '<script src="' + BASE + '/project/components/bundle.js"><\/script>';
+  var names = (new URLSearchParams(location.search).get('only') || 'Cover,BigButton,ReaderBottomBar,ScreenHeader,TestamentTabs,BookGrid,NumberGrid,ContinueCard,VerseRow,VerseActionSheet,ScaleStepper,SegmentedButtons,UndoSnackbar,EmptyState,NoticeBanner,AudioPanel,AiCard').split(',');
+  var out = document.getElementById('out');
+  names.forEach(function (name) {
+    fetch(BASE + '/project/components/' + name + '/preview.html').then(function (r) { return r.text(); }).then(function (src) {
+      var m = /height=(\d+)/.exec(src.split('\n')[0]);
+      var height = m ? Number(m[1]) : 120;
+      var h2 = document.createElement('h2'); h2.textContent = name; out.appendChild(h2);
+      var row = document.createElement('div'); row.className = 'row' + (name === 'Cover' ? ' cover' : ''); out.appendChild(row);
+      ['light', 'dark'].forEach(function (theme) {
+        var doc = src.replace('<head>', HEAD).replace('<html lang="ko">', '<html lang="ko" data-theme="' + theme + '">');
+        var f = document.createElement('iframe');
+        if (name !== 'Cover') f.style.height = (height + 40) + 'px';
+        f.srcdoc = doc;
+        row.appendChild(f);
+      });
+    });
+  });
+</script>
+</body>
+</html>

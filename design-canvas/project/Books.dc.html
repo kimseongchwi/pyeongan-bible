@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>성경 권 선택</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/pyeongan/tokens.css">
+<link rel="stylesheet" href="ds/pyeongan/components/bundle.css">
+<script src="ds/pyeongan/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;family=Noto+Serif+KR:wght@400&amp;display=swap">
+<style>
+body{margin:0}
+input::placeholder{color:var(--ink-muted);opacity:1}
+input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-sans);">
+  <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="성경 찾기" back-label="처음"></x-import>
+  <main style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 0;">
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <label for="ref" class="ui-body" style="color: var(--ink);">장·절로 바로 가기</label>
+      <div style="display: flex; gap: 8px;">
+        <input id="ref" type="text" placeholder="예: 요3:16" class="ui-button" style="flex: 1 1 0; min-width: 0; min-height: 56px; box-sizing: border-box; padding: 0 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); font-weight: 400;">
+        <x-import component-from-global-scope="Pyeongan.BigButton" variant="primary">가기</x-import>
+      </div>
+      <p class="ui-body" style="margin: 0; color: var(--ink-muted);">‘요한복음 3장 16절’처럼 써도 돼요</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <p class="ui-body" style="margin: 0; color: var(--ink);">최근에 본 책</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <x-import component-from-global-scope="Pyeongan.BigButton">요한복음</x-import>
+        <x-import component-from-global-scope="Pyeongan.BigButton">시편</x-import>
+        <x-import component-from-global-scope="Pyeongan.BigButton">로마서</x-import>
+      </div>
+    </div>
+    <x-import component-from-global-scope="Pyeongan.TestamentTabs" value="nt" on-change="{{pickTestament}}"></x-import>
+    <div style="flex: 1 1 0; min-height: 0; overflow-y: auto; padding-bottom: 20px;">
+      <x-import component-from-global-scope="Pyeongan.BookGrid" books="{{books}}" selected="{{selected}}" on-select="{{pickBook}}"></x-import>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const ot = ['창세기', '출애굽기', '레위기', '민수기', '신명기', '여호수아', '사사기', '룻기', '사무엘상', '사무엘하', '열왕기상', '열왕기하', '역대상', '역대하', '에스라', '느헤미야', '에스더', '욥기', '시편', '잠언', '전도서', '아가', '이사야', '예레미야', '예레미야애가', '에스겔', '다니엘', '호세아', '요엘', '아모스', '오바댜', '요나', '미가', '나훔', '하박국', '스바냐', '학개', '스가랴', '말라기'];
+const nt = ['마태복음', '마가복음', '누가복음', '요한복음', '사도행전', '로마서', '고린도전서', '고린도후서', '갈라디아서', '에베소서', '빌립보서', '골로새서', '데살로니가전서', '데살로니가후서', '디모데전서', '디모데후서', '디도서', '빌레몬서', '히브리서', '야고보서', '베드로전서', '베드로후서', '요한일서', '요한이서', '요한삼서', '유다서', '요한계시록'];
+return {
+theme: this.props.dark ? 'dark' : 'light',
+books: st.testament === 'ot' ? ot : nt,
+selected: st.selected || '요한복음',
+pickTestament: (id) => this.setState({ testament: id }),
+pickBook: (book) => this.setState({ selected: book })
+};
+}
+}
+</script>
+</body>
+</html>

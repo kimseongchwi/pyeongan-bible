@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>절을 고른 상태 — 요한복음 3:16</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/pyeongan/tokens.css">
+<link rel="stylesheet" href="ds/pyeongan/components/bundle.css">
+<script src="ds/pyeongan/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;family=Noto+Serif+KR:wght@400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-sans);">
+  <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="요한복음 3장" back-label="목록"></x-import>
+  <main style="flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 16px 20px 260px;">
+    <div class="pb-verses" aria-label="요한복음 3장 본문, 개역한글판">
+      <x-import component-from-global-scope="Pyeongan.VerseRow" number="14" text="모세가 광야에서 뱀을 든것 같이 인자도 들려야 하리니"></x-import>
+      <x-import component-from-global-scope="Pyeongan.VerseRow" number="15" text="이는 저를 믿는 자마다 영생을 얻게 하려 하심이니라"></x-import>
+      <x-import component-from-global-scope="Pyeongan.VerseRow" number="16" selected="{{yes}}" text="하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 저를 믿는 자마다 멸망치 않고 영생을 얻게 하려 하심이니라"></x-import>
+      <x-import component-from-global-scope="Pyeongan.VerseRow" number="17" text="하나님이 그 아들을 세상에 보내신 것은 세상을 심판하려 하심이 아니요 저로 말미암아 세상이 구원을 받게하려 하심이라"></x-import>
+    </div>
+  </main>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0;">
+    <x-import component-from-global-scope="Pyeongan.VerseActionSheet" reference="요한복음 3:16 (개역한글)"></x-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.dark ? 'dark' : 'light', yes: true };
+}
+}
+</script>
+</body>
+</html>

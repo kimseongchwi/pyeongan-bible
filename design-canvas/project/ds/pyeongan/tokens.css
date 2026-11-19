@@ -1,0 +1,78 @@
+/* 평안성경 — tokens.json에서 만든 변수와 글자 스타일. Design 캔버스용 사본(bundle.css가 이 변수를 읽는다). */
+:root, [data-theme="light"] {
+  --paper: #fbf8f1;
+  --surface: #ffffff;
+  --sepia: #f4ecd8;
+  --ink: #2a2520;
+  --ink-muted: #5e564c;
+  --line: #e6ddce;
+  --line-strong: #8c8172;
+  --primary: #6b3e1d;
+  --on-primary: #ffffff;
+  --primary-soft: #f3e6d8;
+  --focus: #1f5fa8;
+  --on-focus: #ffffff;
+  --verse-selected: #dcebfa;
+  --hl-yellow: #ffe58a;
+  --hl-green: #cfefc2;
+  --hl-blue: #cfe3f7;
+  --ai-card: #eaf0f6;
+  --notice: #fff4d6;
+  --snackbar: #2a2520;
+  --on-snackbar: #ffffff;
+  --snackbar-action: #f2c38b;
+  --shadow-sheet: 0 -4px 16px rgba(42, 37, 32, 0.14);
+}
+[data-theme="dark"] {
+  --paper: #1c1a17;
+  --surface: #26221e;
+  --sepia: #2b261f;
+  --ink: #ede6da;
+  --ink-muted: #b9ae9e;
+  --line: #3a342d;
+  --line-strong: #7a7064;
+  --primary: #e0b07a;
+  --on-primary: #1c1a17;
+  --primary-soft: #3a2c1f;
+  --focus: #8ec0f5;
+  --on-focus: #1c1a17;
+  --verse-selected: #2f3b4a;
+  --hl-yellow: #5a4a1a;
+  --hl-green: #2e4a2a;
+  --hl-blue: #24384d;
+  --ai-card: #222a33;
+  --notice: #3a3222;
+  --snackbar: #ede6da;
+  --on-snackbar: #1c1a17;
+  --snackbar-action: #6b3e1d;
+  --shadow-sheet: 0 -4px 16px rgba(0, 0, 0, 0.55);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --gutter: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --touch-min: 48px;
+  --touch-primary: 56px;
+  --touch-large: 72px;
+  --font-sans: "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-serif: "Noto Serif KR", "Nanum Myeongjo", serif;
+}
+.read-18 { font-family: var(--font-sans); font-size: 18px; line-height: 1.7; font-weight: 400; }
+.read-20 { font-family: var(--font-sans); font-size: 20px; line-height: 1.7; font-weight: 400; }
+.read-24 { font-family: var(--font-sans); font-size: 24px; line-height: 1.7; font-weight: 400; }
+.read-28 { font-family: var(--font-sans); font-size: 28px; line-height: 1.7; font-weight: 400; }
+.read-34 { font-family: var(--font-sans); font-size: 34px; line-height: 1.7; font-weight: 400; }
+.read-40 { font-family: var(--font-sans); font-size: 40px; line-height: 1.7; font-weight: 400; }
+.read-24-serif { font-family: var(--font-serif); font-size: 24px; line-height: 1.7; font-weight: 400; }
+.verse-number { font-family: var(--font-sans); font-size: 14px; line-height: 1; font-weight: 600; }
+.ui-headline { font-family: var(--font-sans); font-size: 28px; line-height: 36px; font-weight: 700; }
+.ui-title { font-family: var(--font-sans); font-size: 24px; line-height: 32px; font-weight: 700; }
+.ui-button { font-family: var(--font-sans); font-size: 20px; line-height: 28px; font-weight: 600; }
+.ui-body { font-family: var(--font-sans); font-size: 18px; line-height: 26px; font-weight: 400; }

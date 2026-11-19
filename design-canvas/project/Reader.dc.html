@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>본문 읽기 — 요한복음 3장</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/pyeongan/tokens.css">
+<link rel="stylesheet" href="ds/pyeongan/components/bundle.css">
+<script src="ds/pyeongan/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;family=Noto+Serif+KR:wght@400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-sans);">
+  <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="요한복음 3장" back-label="목록"></x-import>
+  <main style="flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px 20px;">
+    <x-import component-from-global-scope="Pyeongan.NoticeBanner" action-label="개역개정으로 보기">이 앱의 본문은 개역한글판이에요. 교회에서 쓰는 개역개정과 표현이 조금 다를 수 있어요.</x-import>
+    <div class="pb-verses" aria-label="요한복음 3장 본문, 개역한글판">
+      <x-import component-from-global-scope="Pyeongan.VerseRow" number="14" text="모세가 광야에서 뱀을 든것 같이 인자도 들려야 하리니"></x-import>
+      <x-import component-from-global-scope="Pyeongan.VerseRow" number="15" text="이는 저를 믿는 자마다 영생을 얻게 하려 하심이니라"></x-import>
+      <x-import component-from-global-scope="Pyeongan.VerseRow" number="16" highlight="yellow" text="하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 저를 믿는 자마다 멸망치 않고 영생을 얻게 하려 하심이니라"></x-import>
+      <x-import component-from-global-scope="Pyeongan.VerseRow" number="17" text="하나님이 그 아들을 세상에 보내신 것은 세상을 심판하려 하심이 아니요 저로 말미암아 세상이 구원을 받게하려 하심이라"></x-import>
+      <x-import component-from-global-scope="Pyeongan.VerseRow" number="18" text="저를 믿는 자는 심판을 받지 아니하는 것이요 믿지 아니하는 자는 하나님의 독생자의 이름을 믿지 아니하므로 벌써 심판을 받은 것이니라"></x-import>
+    </div>
+  </main>
+  <x-import component-from-global-scope="Pyeongan.ReaderBottomBar"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.dark ? 'dark' : 'light' };
+}
+}
+</script>
+</body>
+</html>

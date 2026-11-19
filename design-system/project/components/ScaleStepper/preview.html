@@ -1,0 +1,12 @@
+<!-- @dsCard group="설정" height=152 subtitle="눌러서 바꿀 수 있다" -->
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>ScaleStepper — preview</title></head>
+<body>
+<div id="root" class="pb-stack"></div>
+<script>
+  var P = window.Pyeongan, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(P.ScaleStepper, { label: '본문 글자', value: 3, max: 6 }));
+</script>
+</body>
+</html>
