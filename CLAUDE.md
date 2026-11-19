@@ -32,7 +32,9 @@
   - `bible.db`: 읽기 전용 자산. `tools/bible-pipeline/`이 만든다.
   - `user.db`: 책갈피·형광펜·메모·읽던 위치·설정.
 - 구절 키는 `vkey = 책×1,000,000 + 장×1,000 + 절`이다(`src/lib/vkey.ts`).
-- 패키지는 `npx expo install`로만 추가한다. 끝내기 전에 `npx expo lint`와 `npx tsc --noEmit`을 통과시킨다.
+- 패키지는 `npx expo install`로만 추가한다. 끝내기 전에 `npx expo lint`, `npx tsc --noEmit`, `npm test`를 통과시킨다.
+- 테스트는 Node 내장 테스트 도구로 `*.test.ts`에 쓴다. 순수 함수끼리는 `.ts` 확장자를 붙인 상대 경로로 가져온다(Node가 바로 실행할 수 있게).
+- 66권 기준표(이름·약칭·장 수)는 `src/lib/books.ts` 하나뿐이다. 본문 파이프라인도 이 표를 쓴다.
 
 ## 본문과 저작권 (어기지 않는다)
 
