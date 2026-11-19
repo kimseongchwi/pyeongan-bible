@@ -1,0 +1,93 @@
+/// <reference types="node" />
+// user.db 테스트: 마이그레이션, 앱 업데이트 시나리오, 기록 함수. 실행: npm test
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+import { nodeDb } from '../testing/nodeDb.ts';
+import { migrateUserDb, USER_DB_VERSION } from './migrations.ts';
+import {
+  addBookmark, getLastPosition, getSetting, listBookmarks, listRecentChapters, purgeDeleted,
+  removeBookmark, restoreBookmark, setLastPosition, setSetting,
+} from './records.ts';
+
+async function freshDb() {
+  const db = nodeDb();
+  await migrateUserDb(db);
+  return db;
+}
+
+test('새 user.db에 마이그레이션을 끝까지 적용한다', async () => {
+  const db = await freshDb();
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  assert.equal(row?.user_version, USER_DB_VERSION);
+});
+
+test('앱 업데이트 시나리오: 다시 열어 마이그레이션해도 기록이 그대로다', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pyeongan-'));
+  const file = join(dir, 'user.db');
+  try {
+    const first = nodeDb(file);
+    await migrateUserDb(first);
+    await setLastPosition(first, 43003016, '2026-11-19T10:00:00.000Z');
+    await addBookmark(first, 19023004, '2026-11-19T10:00:00.000Z');
+    first.close();
+
+    const second = nodeDb(file); // 앱을 새 버전으로 다시 연 경우
+    await migrateUserDb(second);
+    assert.equal((await getLastPosition(second))?.vkey, 43003016);
+    assert.equal((await listBookmarks(second)).length, 1);
+    second.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('앱보다 새 user.db는 열지 않는다', async () => {
+  const db = nodeDb();
+  await db.execAsync(`PRAGMA user_version = ${USER_DB_VERSION + 1}`);
+  await assert.rejects(migrateUserDb(db));
+});
+
+test('설정 저장과 덮어쓰기', async () => {
+  const db = await freshDb();
+  assert.equal(await getSetting(db, 'readStep'), null);
+  await setSetting(db, 'readStep', '3');
+  await setSetting(db, 'readStep', '4');
+  assert.equal(await getSetting(db, 'readStep'), '4');
+});
+
+test('읽던 위치와 최근에 읽은 장', async () => {
+  const db = await freshDb();
+  await setLastPosition(db, 1001001, '2026-11-18T09:00:00.000Z');
+  await setLastPosition(db, 43003016, '2026-11-19T09:00:00.000Z');
+  await setLastPosition(db, 1001005, '2026-11-19T10:00:00.000Z');
+  assert.equal((await getLastPosition(db))?.vkey, 1001005);
+  assert.deepEqual(
+    (await listRecentChapters(db)).map((c) => `${c.book}:${c.chapter}`),
+    ['1:1', '43:3'],
+  );
+});
+
+test('책갈피: 중복 없이 추가, 지우기, 되돌리기', async () => {
+  const db = await freshDb();
+  const id = await addBookmark(db, 43003016);
+  assert.equal(await addBookmark(db, 43003016), id);
+  await removeBookmark(db, id);
+  assert.equal((await listBookmarks(db)).length, 0);
+  await restoreBookmark(db, id);
+  assert.deepEqual((await listBookmarks(db)).map((b) => b.vkey), [43003016]);
+});
+
+test('지운 지 30일이 지난 기록만 실제로 지운다', async () => {
+  const db = await freshDb();
+  const oldId = await addBookmark(db, 1001001);
+  const newId = await addBookmark(db, 1001002);
+  await removeBookmark(db, oldId, '2026-10-01T00:00:00.000Z');
+  await removeBookmark(db, newId, '2026-11-10T00:00:00.000Z');
+  assert.equal(await purgeDeleted(db, '2026-11-19T00:00:00.000Z'), 1);
+  await restoreBookmark(db, newId);
+  assert.deepEqual((await listBookmarks(db)).map((b) => b.id), [newId]);
+});

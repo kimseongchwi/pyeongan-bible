@@ -164,4 +164,11 @@ for (const v of verses) verseStmt.run(v.vkey, v.book, v.chapter, v.verse, v.labe
 db.exec('COMMIT');
 db.exec("INSERT INTO verses_fts(verses_fts) VALUES ('rebuild'); VACUUM;");
 db.close();
+
+// 9. 앱이 기기에 복사할 파일 이름에 쓰는 버전(파일 내용의 해시). bible.db가 바뀌면 앱이 새로 복사한다.
+const dbVersion = createHash('sha256').update(readFileSync(OUT_DB)).digest('hex').slice(0, 12);
+writeFileSync(
+  join(ROOT, 'src/data/bible/version.ts'),
+  `// 자동 생성: npm run bible:build. 손으로 고치지 않는다.\nexport const BIBLE_DB_VERSION = '${dbVersion}';\n`,
+);
 console.log(`통과: ${count.rows}절 → ${OUT_DB}, 보고서 ${OUT_REPORT}`);
