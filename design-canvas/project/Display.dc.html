@@ -28,7 +28,6 @@ body{margin:0}
       <x-import component-from-global-scope="Pyeongan.VerseRow" number="3" size="{{verseSize}}" text="하나님이 가라사대 빛이 있으라 하시매 빛이 있었고"></x-import>
     </section>
     <x-import component-from-global-scope="Pyeongan.ScaleStepper" label="본문 글자" value="{{n3}}"></x-import>
-    <x-import component-from-global-scope="Pyeongan.SegmentedButtons" label="메뉴·버튼 글자" options="{{menuSizes}}" value="크게"></x-import>
     <x-import component-from-global-scope="Pyeongan.SegmentedButtons" label="줄 간격" options="{{spacings}}" value="보통" on-change="{{pickLh}}"></x-import>
     <x-import component-from-global-scope="Pyeongan.SegmentedButtons" label="바탕색" options="{{bgs}}" value="{{bgValue}}" on-change="{{pickBg}}"></x-import>
     <x-import component-from-global-scope="Pyeongan.SegmentedButtons" label="글꼴" options="{{fonts}}" value="고딕" on-change="{{pickFont}}"></x-import>
@@ -44,7 +43,6 @@ const bg = st.bg || '하얀색';
 return {
 theme: theme,
 n3: 3,
-menuSizes: ['보통', '크게', '아주 크게'],
 spacings: ['보통', '넓게', '아주 넓게'],
 bgs: ['하얀색', '휴대폰 설정 따르기'],
 fonts: ['고딕', '명조'],

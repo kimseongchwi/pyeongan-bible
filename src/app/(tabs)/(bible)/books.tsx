@@ -1,4 +1,4 @@
-/** 성경 찾기: 장절 바로 가기, 최근에 읽은 곳(장), 구약·신약 책 고르기(목업 ③) */
+/** 성경 찾기: 장절 바로 가기, 최근에 읽은 곳(장), 구약·신약 성경 고르기(목업 ③) */
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -95,8 +95,10 @@ export default function Books() {
         </View>
 
         {recent.length > 0 && (
-          <View style={styles.section}>
-            <AppText>최근에 읽은 곳</AppText>
+          <View style={[styles.section, styles.divided, { borderTopColor: c.line }]}>
+            <AppText variant="ui-title" accessibilityRole="header">
+              최근에 읽은 곳
+            </AppText>
             <View style={styles.wrap}>
               {recent.map((r) => (
                 <BigButton key={`${r.book}:${r.chapter}`} label={chapterTitle(r)} onPress={() => openChapter(r.book, r.chapter)} />
@@ -105,15 +107,20 @@ export default function Books() {
           </View>
         )}
 
-        <SegmentedTabs
-          accessibilityLabel="구약과 신약"
-          value={testament}
-          onChange={setTestament}
-          options={[
-            { value: 'ot', label: '구약 39권' },
-            { value: 'nt', label: '신약 27권' },
-          ]}
-        />
+        <View style={[styles.section, styles.divided, { borderTopColor: c.line }]}>
+          <AppText variant="ui-title" accessibilityRole="header">
+            성경 고르기
+          </AppText>
+          <SegmentedTabs
+            accessibilityLabel="구약과 신약"
+            value={testament}
+            onChange={setTestament}
+            options={[
+              { value: 'ot', label: '구약 39권' },
+              { value: 'nt', label: '신약 27권' },
+            ]}
+          />
+        </View>
         <ChoiceGrid columns={3} choices={list.map((b) => ({ key: String(b.book), label: b.name }))} onSelect={(key) => openBook(Number(key))} />
       </ScrollView>
     </SafeAreaView>
@@ -125,5 +132,7 @@ const styles = StyleSheet.create({
   section: { gap: spacing['space-2'] },
   row: { flexDirection: 'row', gap: spacing['space-2'], alignItems: 'stretch' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing['space-2'] },
-  input: { flex: 1, minHeight: size['touch-primary'], paddingHorizontal: spacing['space-4'], borderWidth: 2, borderRadius: radius['radius-md'] },
+  divided: { paddingTop: spacing['space-3'], borderTopWidth: 1 },
+  // minWidth 0: 좁은 화면에서 입력칸이 줄어들어 옆 버튼을 밀어내지 않게 한다.
+  input: { flex: 1, minWidth: 0, minHeight: size['touch-primary'], paddingHorizontal: spacing['space-4'], borderWidth: 2, borderRadius: radius['radius-md'] },
 });

@@ -21,7 +21,6 @@ import { ScreenHeader } from '@/ui/ScreenHeader';
 import { SegmentedTabs } from '@/ui/SegmentedTabs';
 import { radius, size, spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
-import { useDisplaySettings } from '@/stores/displaySettings';
 
 const PAGE = 50;
 
@@ -30,7 +29,6 @@ type Result = { query: string; testament: Testament; total: number; hits: Search
 export default function Search() {
   const { c } = useTheme();
   const bible = useBibleDb();
-  const uiScale = useDisplaySettings((s) => s.uiScale);
   const [query, setQuery] = useState('');
   const [testament, setTestament] = useState<Testament>('all');
   const [result, setResult] = useState<Result | null>(null);
@@ -55,18 +53,16 @@ export default function Search() {
   const ref = parseReference(query);
   const jump = ref.ok && ref.ref.chapter !== undefined ? ref.ref : null;
 
-  const inputSize = uiMetrics('ui-button', uiScale);
+  const inputSize = uiMetrics('ui-button');
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
       <ScreenHeader title="말씀 검색" />
       <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         <View style={styles.section}>
-          <AppText nativeID="searchLabel">찾을 낱말</AppText>
           <View style={styles.row}>
             <TextInput
               accessibilityLabel="찾을 낱말"
-              accessibilityLabelledBy="searchLabel"
               value={query}
               onChangeText={setQuery}
               onSubmitEditing={() => run(query, testament)}
@@ -85,23 +81,6 @@ export default function Search() {
           ) : null}
         </View>
 
-        <View style={styles.section}>
-          <AppText>찾을 범위</AppText>
-          <SegmentedTabs
-            accessibilityLabel="찾을 범위"
-            value={testament}
-            onChange={(t) => {
-              setTestament(t);
-              if (result) void run(result.query, t);
-            }}
-            options={[
-              { value: 'all', label: '전체' },
-              { value: 'ot', label: '구약' },
-              { value: 'nt', label: '신약' },
-            ]}
-          />
-        </View>
-
         {jump ? (
           <BigButton
             block
@@ -115,6 +94,20 @@ export default function Search() {
             <AppText variant="ui-title">
               ‘{result.query}’ 찾은 구절 {result.total.toLocaleString('ko-KR')}개
             </AppText>
+            {/* 결과가 나온 뒤에만 구약·신약으로 좁힐 수 있게 보여 준다. */}
+            <SegmentedTabs
+              accessibilityLabel="찾을 범위"
+              value={testament}
+              onChange={(t) => {
+                setTestament(t);
+                void run(result.query, t);
+              }}
+              options={[
+                { value: 'all', label: '전체' },
+                { value: 'ot', label: '구약' },
+                { value: 'nt', label: '신약' },
+              ]}
+            />
             {result.total === 0 ? (
               <AppText tone="ink-muted">찾은 구절이 없어요. 낱말을 줄이거나 범위를 ‘전체’로 바꿔 보세요.</AppText>
             ) : null}
@@ -149,6 +142,7 @@ const styles = StyleSheet.create({
   page: { gap: spacing['space-4'], padding: spacing.gutter, paddingBottom: spacing['space-8'] },
   section: { gap: spacing['space-2'] },
   row: { flexDirection: 'row', gap: spacing['space-2'] },
-  input: { flex: 1, minHeight: size['touch-primary'], paddingHorizontal: spacing['space-4'], borderWidth: 2, borderRadius: radius['radius-md'] },
+  // minWidth 0: 좁은 화면에서 입력칸이 줄어들어 [찾기] 버튼을 밀어내지 않게 한다.
+  input: { flex: 1, minWidth: 0, minHeight: size['touch-primary'], paddingHorizontal: spacing['space-4'], borderWidth: 2, borderRadius: radius['radius-md'] },
   hit: { gap: spacing['space-1'], minHeight: size['touch-primary'], paddingHorizontal: spacing['space-4'], paddingVertical: spacing['space-3'], borderWidth: 2, borderRadius: radius['radius-md'] },
 });

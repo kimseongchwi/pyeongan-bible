@@ -19,12 +19,11 @@ type Props = TextProps & { variant?: AppTextVariant; tone?: ColorName };
 export function AppText({ variant = 'ui-body', tone = 'ink', style, ...rest }: Props) {
   const { c } = useTheme();
   const readStep = useDisplaySettings((s) => s.readStep);
-  const uiScale = useDisplaySettings((s) => s.uiScale);
   const lineSpacing = useDisplaySettings((s) => s.lineSpacing);
 
-  // 본문과 절 번호는 본문 단계를, 나머지 화면 글자는 메뉴·버튼 글자 설정을 따른다.
+  // 본문과 절 번호는 본문 단계를 따르고, 나머지 화면 글자는 토큰 크기 그대로다.
   const metrics =
-    variant === 'read' ? readMetrics(readStep, lineSpacing) : variant === 'verse-number' ? verseNumberMetrics(readStep) : uiMetrics(variant, uiScale);
+    variant === 'read' ? readMetrics(readStep, lineSpacing) : variant === 'verse-number' ? verseNumberMetrics(readStep) : uiMetrics(variant);
   const fontWeight = variant === 'read' ? '400' : type[variant].fontWeight;
 
   return (

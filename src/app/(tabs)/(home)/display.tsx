@@ -1,6 +1,6 @@
 /**
  * 글자·화면 설정(목업 ⑪). 바꾸는 즉시 위 미리 보기와 앱 전체에 적용되고 user.db에 저장된다.
- * 본문 글자와 메뉴·버튼 글자는 따로 고른다. 절 번호는 본문을 따라 커진다.
+ * 고르는 것은 본문 글자뿐이고 메뉴·버튼 글자는 한 크기로 고정한다(2026-11-20 결정). 절 번호는 본문을 따라 커진다.
  * 바탕은 하얀색(기본)과 휴대폰 설정 따르기 두 가지다. 글꼴(명조)은 글꼴 파일을 넣은 뒤 더한다.
  */
 import { useEffect, useState } from 'react';
@@ -12,9 +12,8 @@ import { useBibleDb } from '@/data/DataProvider';
 import { goBack } from '@/features/reader/routes';
 import { useDisplaySettings, type Background } from '@/stores/displaySettings';
 import { AppText } from '@/ui/AppText';
-import { BigButton } from '@/ui/BigButton';
 import { ScaleStepper } from '@/ui/ScaleStepper';
-import { LINE_SPACING_LABELS, UI_SCALE_LABELS, isReadStep, type LineSpacing, type UiScale } from '@/ui/scale';
+import { LINE_SPACING_LABELS, isReadStep, type LineSpacing } from '@/ui/scale';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { SegmentedTabs } from '@/ui/SegmentedTabs';
 import { radius, spacing } from '@/ui/tokens';
@@ -52,7 +51,6 @@ export default function Display() {
               </AppText>
             </View>
           ))}
-          <BigButton variant="primary" label="다음 장" accessibilityLabel="버튼 글자 미리 보기" />
         </View>
 
         <ScaleStepper
@@ -64,15 +62,6 @@ export default function Display() {
             if (isReadStep(v)) s.setReadStep(v);
           }}
         />
-        <View style={styles.section}>
-          <AppText>메뉴·버튼 글자</AppText>
-          <SegmentedTabs
-            accessibilityLabel="메뉴·버튼 글자"
-            value={s.uiScale}
-            onChange={s.setUiScale}
-            options={(Object.keys(UI_SCALE_LABELS) as UiScale[]).map((v) => ({ value: v, label: UI_SCALE_LABELS[v] }))}
-          />
-        </View>
         <View style={styles.section}>
           <AppText>줄 간격</AppText>
           <SegmentedTabs
