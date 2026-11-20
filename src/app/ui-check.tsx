@@ -75,7 +75,7 @@ export default function UiCheck() {
 
         <AppText variant="ui-title">버튼</AppText>
         <BigButton block variant="primary" label="이 크기로 할게요" />
-        <BigButton block label="자녀가 대신 설정하기" />
+        <BigButton block label="도움 요청 보내기" sub="문자나 메신저로 보내요" />
         <BigButton block size="large" label="취침 타이머" sub="30분" />
         <BigButton block disabled label="누를 수 없는 버튼" />
         <View style={styles.row}>
