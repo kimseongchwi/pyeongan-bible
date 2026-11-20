@@ -1,7 +1,7 @@
 /**
  * 화면 머리글(디자인 시스템 ScreenHeader). 두 줄로 놓는다.
- * - 윗줄: 돌아가기(테두리 없는 글자 버튼 "‹ 장 목록", primary 색, 높이 48). backLabel이 없으면 줄째 없다(탭 바의 첫 화면).
- * - 아랫줄: 제목(왼쪽 맞춤). 좁은 폰에서도 돌아가기 이름과 제목이 서로 밀어내지 않는다.
+ * - 윗줄: [‹ 뒤로 가기](테두리 없는 글자 버튼, primary 색, 높이 48). 방금 있던 화면으로 간다. onBack이 없으면 줄째 없다(탭 바의 첫 화면).
+ * - 아랫줄: 제목(왼쪽 맞춤). 좁은 폰에서도 돌아가기와 제목이 서로 밀어내지 않는다.
  */
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -10,13 +10,15 @@ import { KeepAllText } from './KeepAllText';
 import { radius, size, spacing } from './tokens';
 import { useTheme } from './useTheme';
 
-type Props = { title: string; backLabel?: string; onBack?: () => void };
+type Props = { title: string; onBack?: () => void };
 
-export function ScreenHeader({ title, backLabel, onBack }: Props) {
+const backLabel = '뒤로 가기';
+
+export function ScreenHeader({ title, onBack }: Props) {
   const { c } = useTheme();
   return (
     <View style={[styles.bar, { borderBottomColor: c.line, backgroundColor: c.paper }]}>
-      {backLabel ? (
+      {onBack ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={backLabel}

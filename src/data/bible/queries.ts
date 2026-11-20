@@ -31,6 +31,21 @@ export async function getVerse(db: Db, vkey: number): Promise<VerseRow | null> {
   return db.getFirstAsync<VerseRow>('SELECT vkey, verse, label, text, title, omitted FROM verses WHERE vkey = ?', vkey);
 }
 
+/** 여러 절을 한 번에 읽는다(책갈피 목록 등). 없는 키는 빠진다. */
+export async function getVersesByKeys(db: Db, vkeys: number[]): Promise<Map<number, VerseRow>> {
+  const out = new Map<number, VerseRow>();
+  const keys = [...new Set(vkeys)];
+  for (let i = 0; i < keys.length; i += 500) {
+    const part = keys.slice(i, i + 500);
+    const rows = await db.getAllAsync<VerseRow>(
+      `SELECT vkey, verse, label, text, title, omitted FROM verses WHERE vkey IN (${part.map(() => '?').join(',')})`,
+      ...part,
+    );
+    for (const r of rows) out.set(r.vkey, r);
+  }
+  return out;
+}
+
 /**
  * 해석한 장절을 실제 행으로 찾는다.
  * - 절이 없으면 그 장의 첫 절.

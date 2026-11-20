@@ -31,7 +31,7 @@ export default function ChapterPicker() {
   if (!info) {
     return (
       <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-        <ScreenHeader title="성경 찾기" backLabel="다른 책 고르기" onBack={() => goBack('/books')} />
+        <ScreenHeader title="성경 찾기" onBack={() => goBack('/books')} />
         <AppText style={styles.page}>그런 책이 없어요.</AppText>
       </SafeAreaView>
     );
@@ -41,7 +41,7 @@ export default function ChapterPicker() {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScreenHeader title={info.name} backLabel="다른 책 고르기" onBack={() => goBack('/books')} />
+      <ScreenHeader title={info.name} onBack={() => goBack('/books')} />
       <ScrollView contentContainerStyle={styles.page}>
         <View style={styles.titleRow}>
           <AppText variant="ui-title" style={styles.grow}>

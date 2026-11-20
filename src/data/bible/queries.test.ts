@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 
 import { nodeDb } from '../testing/nodeDb.ts';
-import { findVerse, getChapter, getMeta, getVerse } from './queries.ts';
+import { findVerse, getChapter, getMeta, getVerse, getVersesByKeys } from './queries.ts';
 
 const db = nodeDb('assets/db/bible.db', true);
 after(() => db.close());
@@ -48,4 +48,10 @@ test('번역본 정보가 들어 있다', async () => {
   const meta = await getMeta(db);
   assert.equal(meta.translation_name, '개역한글판');
   assert.equal(meta.schema_version, '1');
+});
+
+test('여러 절을 한 번에 읽고 없는 키는 뺀다', async () => {
+  const rows = await getVersesByKeys(db, [43003016, 19023001, 43003016, 99999999]);
+  assert.equal(rows.size, 2);
+  assert.ok(rows.get(19023001)?.text.startsWith('여호와는 나의 목자시니'));
 });

@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { nodeDb } from '../testing/nodeDb.ts';
 import { migrateUserDb, USER_DB_VERSION } from './migrations.ts';
 import {
-  addBookmark, getLastPosition, getSetting, listBookmarks, listRecentChapters, purgeDeleted,
+  addBookmark, chapterBookmarks, getLastPosition, getSetting, listBookmarks, listRecentChapters, purgeDeleted,
   removeBookmark, restoreBookmark, setLastPosition, setSetting,
 } from './records.ts';
 
@@ -90,4 +90,13 @@ test('지운 지 30일이 지난 기록만 실제로 지운다', async () => {
   assert.equal(await purgeDeleted(db, '2026-11-19T00:00:00.000Z'), 1);
   await restoreBookmark(db, newId);
   assert.deepEqual((await listBookmarks(db)).map((b) => b.id), [newId]);
+});
+
+test('한 장의 책갈피를 지운 것 빼고 돌려준다', async () => {
+  const db = await freshDb();
+  const a = await addBookmark(db, 43003016);
+  const b = await addBookmark(db, 43003017);
+  await addBookmark(db, 43004001);
+  await removeBookmark(db, b);
+  assert.deepEqual([...(await chapterBookmarks(db, 43, 3))], [[43003016, a]]);
 });

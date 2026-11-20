@@ -74,6 +74,17 @@ export async function listBookmarks(db: Db): Promise<Bookmark[]> {
   return rows.map((r) => ({ id: r.id, vkey: r.vkey, createdAt: r.created_at }));
 }
 
+/** 한 장 안에서 책갈피가 있는 절: vkey → 책갈피 id */
+export async function chapterBookmarks(db: Db, book: number, chapter: number): Promise<Map<number, number>> {
+  const from = book * 1_000_000 + chapter * 1_000;
+  const rows = await db.getAllAsync<{ id: number; vkey: number }>(
+    'SELECT id, vkey FROM bookmarks WHERE vkey BETWEEN ? AND ? AND deleted_at IS NULL',
+    from,
+    from + 999,
+  );
+  return new Map(rows.map((r) => [r.vkey, r.id]));
+}
+
 /** 지운 지 days일이 지난 기록을 실제로 지운다. */
 export async function purgeDeleted(db: Db, now = nowIso(), days = 30): Promise<number> {
   const cutoff = new Date(Date.parse(now) - days * 24 * 60 * 60 * 1000).toISOString();

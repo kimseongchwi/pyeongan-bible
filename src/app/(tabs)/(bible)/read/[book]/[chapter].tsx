@@ -3,55 +3,71 @@
  * - 읽는 동안 화면이 꺼지지 않는다.
  * - 화면 맨 위에 보이는 절을 읽던 위치로 저장한다(스크롤이 멈추고 1초 뒤).
  * - 주소의 v(절 번호)가 있으면 그 절이 맨 위에 오게 연다.
+ * - 절을 누르면 절 메뉴(목업 ⑤-1): 책갈피·복사·보내기. 한 뒤에는 10초 동안 [되돌리기].
  * - [듣기]는 V1에서 더한다.
  * - 성경 탭 안에 있어 아래 탭 바가 함께 보인다. [이전 장][다음 장]은 탭 바 바로 위에 둔다.
  */
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, Share, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getChapter, type VerseRow } from '@/data/bible/queries';
 import { useBibleDb, useUserDb } from '@/data/DataProvider';
-import { setLastPosition } from '@/data/user/records';
+import { addBookmark, chapterBookmarks, removeBookmark, restoreBookmark, setLastPosition } from '@/data/user/records';
 import { chapterTitle, nextChapter, prevChapter } from '@/features/reader/chapterNav';
-import { goBack, openBookFromReader, openChapter } from '@/features/reader/routes';
+import { goBack, openChapter, toOrigin } from '@/features/reader/routes';
 import { BOOKS } from '@/lib/books';
+import { shareText, verseRef } from '@/lib/verseText';
 import { AppText } from '@/ui/AppText';
 import { BigButton } from '@/ui/BigButton';
 import { ScreenHeader } from '@/ui/ScreenHeader';
-import { spacing } from '@/ui/tokens';
+import { radius, spacing } from '@/ui/tokens';
+import { UndoSnackbar } from '@/ui/UndoSnackbar';
 import { useTheme } from '@/ui/useTheme';
+import { VerseActionSheet, type VerseAction } from '@/ui/VerseActionSheet';
+
+type Snack = { id: number; message: string; onUndo?: () => void };
 
 export default function Reader() {
-  useKeepAwake();
+  // 웹은 화면 켜 두기를 못 하거나 늦게 켜질 수 있어, 끌 때 나는 경고는 무시한다.
+  useKeepAwake(undefined, { suppressDeactivateWarnings: true });
   const { c } = useTheme();
   const bible = useBibleDb();
   const user = useUserDb();
-  const params = useLocalSearchParams<{ book: string; chapter: string; v?: string }>();
+  const params = useLocalSearchParams<{ book: string; chapter: string; v?: string; from?: string }>();
   const book = Number(params.book);
   const chapter = Number(params.chapter);
   const targetVerse = params.v ? Number(params.v) : undefined;
+  const from = toOrigin(params.from);
   const valid = BOOKS[book - 1] !== undefined && chapter >= 1 && chapter <= (BOOKS[book - 1]?.chapters ?? 0);
 
   const [verses, setVerses] = useState<VerseRow[]>([]);
+  const [bookmarks, setBookmarks] = useState<Map<number, number>>(new Map());
+  const [selected, setSelected] = useState<VerseRow | null>(null);
+  const [snack, setSnack] = useState<Snack | null>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const offsets = useRef(new Map<number, number>());
   const scrolledToTarget = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const loadBookmarks = useCallback(() => chapterBookmarks(user, book, chapter).then(setBookmarks), [user, book, chapter]);
+
   useEffect(() => {
     if (!valid) return;
     scrolledToTarget.current = false;
     offsets.current.clear();
+    void loadBookmarks();
     void getChapter(bible, book, chapter).then((rows) => {
       setVerses(rows);
       // 장을 열면 바로 읽던 위치로 저장한다(절이 없으면 첫 절).
       const start = rows.find((r) => targetVerse !== undefined && r.verse <= targetVerse && targetVerse <= Number(r.label.split('-').pop())) ?? rows[0];
       if (start) void setLastPosition(user, start.vkey);
     });
-  }, [bible, user, book, chapter, targetVerse, valid]);
+  }, [bible, user, book, chapter, targetVerse, valid, loadBookmarks]);
 
   useEffect(() => () => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -80,6 +96,31 @@ export default function Reader() {
     }, 1000);
   };
 
+  const showSnack = (message: string, onUndo?: () => void) => setSnack({ id: Date.now(), message, onUndo });
+
+  const onAction = async (action: VerseAction) => {
+    const row = selected;
+    if (!row) return;
+    setSelected(null);
+    if (action === 'bookmark') {
+      const id = bookmarks.get(row.vkey);
+      if (id !== undefined) {
+        await removeBookmark(user, id);
+        await loadBookmarks();
+        showSnack('책갈피를 뺐어요', () => void restoreBookmark(user, id).then(loadBookmarks));
+      } else {
+        const newId = await addBookmark(user, row.vkey);
+        await loadBookmarks();
+        showSnack('책갈피에 넣었어요', () => void removeBookmark(user, newId).then(loadBookmarks));
+      }
+    } else if (action === 'copy') {
+      await Clipboard.setStringAsync(shareText(book, chapter, row.label, row.text));
+      showSnack('복사했어요');
+    } else {
+      await Share.share({ message: shareText(book, chapter, row.label, row.text) });
+    }
+  };
+
   const here = { book, chapter };
   const prev = valid ? prevChapter(here) : null;
   const next = valid ? nextChapter(here) : null;
@@ -87,7 +128,7 @@ export default function Reader() {
   if (!valid) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
-        <ScreenHeader title="성경 찾기" backLabel="홈으로" onBack={() => goBack('/')} />
+        <ScreenHeader title="성경 찾기" onBack={() => goBack('/')} />
         <AppText style={styles.text}>그런 장이 없어요.</AppText>
       </SafeAreaView>
     );
@@ -95,27 +136,41 @@ export default function Reader() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }} edges={['top', 'left', 'right']}>
-      <ScreenHeader title={chapterTitle(here)} backLabel="다른 장 고르기" onBack={() => openBookFromReader(book)} />
+      <ScreenHeader title={chapterTitle(here)} onBack={() => goBack('/books', from)} />
       <ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={200} contentContainerStyle={styles.page}>
-        <AppText tone="ink-muted">개역한글판</AppText>
-        {verses.map((row) => (
-          <View key={row.vkey} onLayout={(e) => onVerseLayout(row, e.nativeEvent.layout.y)} style={styles.verseBlock}>
-            {row.title ? (
-              <AppText variant="read" tone="ink-muted">
-                {row.title}
-              </AppText>
-            ) : null}
-            <View style={styles.verse}>
-              <AppText variant="verse-number" tone="ink-muted" style={styles.number}>
-                {row.label}
-              </AppText>
-              <AppText variant="read" tone={row.omitted ? 'ink-muted' : 'ink'} style={styles.text}>
-                {row.omitted ? '(없음)' : row.text}
-              </AppText>
+        <AppText tone="ink-muted">개역한글판 · 절을 누르면 책갈피·복사·보내기를 할 수 있어요</AppText>
+        {verses.map((row) => {
+          const marked = bookmarks.has(row.vkey);
+          const on = selected?.vkey === row.vkey;
+          return (
+            <View key={row.vkey} onLayout={(e) => onVerseLayout(row, e.nativeEvent.layout.y)} style={styles.verseBlock}>
+              {row.title ? (
+                <AppText variant="read" tone="ink-muted">
+                  {row.title}
+                </AppText>
+              ) : null}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${row.label}절${marked ? ', 책갈피' : ''}. ${row.omitted ? '없음' : row.text}`}
+                accessibilityHint="누르면 절 메뉴가 열려요"
+                disabled={!!row.omitted}
+                onPress={() => setSelected(row)}
+                style={({ pressed }) => [styles.verse, { backgroundColor: on || pressed ? c['primary-soft'] : 'transparent' }]}>
+                <View style={styles.numberBox}>
+                  <AppText variant="verse-number" tone="ink-muted" style={styles.number}>
+                    {row.label}
+                  </AppText>
+                  {marked ? <MaterialCommunityIcons name="bookmark" size={18} color={c.primary} /> : null}
+                </View>
+                <AppText variant="read" tone={row.omitted ? 'ink-muted' : 'ink'} style={styles.text}>
+                  {row.omitted ? '(없음)' : row.text}
+                </AppText>
+              </Pressable>
             </View>
-          </View>
-        ))}
+          );
+        })}
       </ScrollView>
+      {snack ? <UndoSnackbar key={snack.id} message={snack.message} onUndo={snack.onUndo} onClose={() => setSnack(null)} /> : null}
       <View style={[styles.bar, { borderTopColor: c.line, backgroundColor: c.paper }]}>
         <View style={styles.grow}>
           <BigButton
@@ -123,7 +178,7 @@ export default function Reader() {
             label="이전 장"
             accessibilityLabel={prev ? `이전 장, ${chapterTitle(prev)}` : '이전 장 없음'}
             disabled={!prev}
-            onPress={() => prev && openChapter(prev.book, prev.chapter, undefined, 'replace')}
+            onPress={() => prev && openChapter(prev.book, prev.chapter, undefined, { mode: 'replace', from })}
           />
         </View>
         <View style={styles.grow}>
@@ -133,19 +188,26 @@ export default function Reader() {
             label="다음 장"
             accessibilityLabel={next ? `다음 장, ${chapterTitle(next)}` : '다음 장 없음'}
             disabled={!next}
-            onPress={() => next && openChapter(next.book, next.chapter, undefined, 'replace')}
+            onPress={() => next && openChapter(next.book, next.chapter, undefined, { mode: 'replace', from })}
           />
         </View>
       </View>
+      <VerseActionSheet
+        title={selected ? `${verseRef(book, chapter, selected.label)} (개역한글)` : null}
+        bookmarked={selected ? bookmarks.has(selected.vkey) : false}
+        onAction={(a) => void onAction(a)}
+        onClose={() => setSelected(null)}
+      />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   page: { gap: spacing['space-1'], paddingHorizontal: spacing.gutter, paddingVertical: spacing['space-4'] },
-  verseBlock: { gap: spacing['space-1'], paddingVertical: spacing['space-2'] },
-  verse: { flexDirection: 'row', gap: spacing['space-2'], alignItems: 'baseline' },
-  number: { minWidth: 26, textAlign: 'right' },
+  verseBlock: { gap: spacing['space-1'] },
+  verse: { flexDirection: 'row', gap: spacing['space-2'], alignItems: 'baseline', paddingVertical: spacing['space-2'], marginHorizontal: -spacing['space-2'], paddingHorizontal: spacing['space-2'], borderRadius: radius['radius-sm'] },
+  numberBox: { minWidth: 26, alignItems: 'flex-end' },
+  number: { textAlign: 'right' },
   text: { flex: 1 },
   bar: { flexDirection: 'row', gap: spacing['space-2'], paddingHorizontal: spacing.gutter, paddingVertical: spacing['space-3'], borderTopWidth: 1 },
   grow: { flex: 1 },

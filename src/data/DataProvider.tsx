@@ -27,31 +27,46 @@ export function DataProvider({ children, loading, failed }: Props) {
   );
 }
 
+/**
+ * user.db는 앱이 켜져 있는 동안 한 번만 열고 닫지 않는다.
+ * 화면이 다시 그려질 때마다 열고 닫으면(개발 모드는 일부러 두 번 그린다) 닫힌 DB를 쓰다 "Database not found"가 난다.
+ * 실패하면 다음 시도 때 새로 연다.
+ */
+let userDbPromise: Promise<SQLiteDatabase> | null = null;
+
+async function openUserDb(): Promise<SQLiteDatabase> {
+  const db = await openDatabaseAsync(USER_DB_NAME);
+  await db.execAsync('PRAGMA journal_mode = WAL');
+  await migrateUserDb(db);
+  await purgeDeleted(db);
+  const previous = await getSetting(db, 'bible_db_name');
+  if (previous && previous !== BIBLE_DB_NAME) {
+    await deleteDatabaseAsync(previous).catch(() => undefined); // 이미 없으면 그냥 넘어간다
+  }
+  await setSetting(db, 'bible_db_name', BIBLE_DB_NAME);
+  return db;
+}
+
 function UserDbLoader({ children, loading, failed }: Props) {
   const [userDb, setUserDb] = useState<SQLiteDatabase | null>(null);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    let opened: SQLiteDatabase | null = null;
-    (async () => {
-      const db = await openDatabaseAsync(USER_DB_NAME);
-      opened = db;
-      await db.execAsync('PRAGMA journal_mode = WAL');
-      await migrateUserDb(db);
-      await purgeDeleted(db);
-      const previous = await getSetting(db, 'bible_db_name');
-      if (previous && previous !== BIBLE_DB_NAME) {
-        await deleteDatabaseAsync(previous).catch(() => undefined); // 이미 없으면 그냥 넘어간다
-      }
-      await setSetting(db, 'bible_db_name', BIBLE_DB_NAME);
-      if (!cancelled) setUserDb(db);
-    })().catch((e: unknown) => {
-      if (!cancelled) setError(e instanceof Error ? e : new Error(String(e)));
+    userDbPromise ??= openUserDb().catch((e: unknown) => {
+      userDbPromise = null;
+      throw e;
     });
+    userDbPromise.then(
+      (db) => {
+        if (!cancelled) setUserDb(db);
+      },
+      (e: unknown) => {
+        if (!cancelled) setError(e instanceof Error ? e : new Error(String(e)));
+      },
+    );
     return () => {
       cancelled = true;
-      void opened?.closeAsync();
     };
   }, []);
 

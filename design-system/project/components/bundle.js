@@ -43,7 +43,7 @@
 
   function ScreenHeader(props) {
     // backLabel을 빈 글자로 주면 돌아가기 버튼을 그리지 않는다(탭 바의 첫 화면).
-    var back = props.backLabel === undefined ? '홈으로' : props.backLabel;
+    var back = props.backLabel === undefined ? '뒤로 가기' : props.backLabel;
     // 윗줄: 돌아가기(글자 버튼)와 오른쪽 자리, 아랫줄: 제목. 좁은 폰에서도 제목과 돌아가기가 서로 밀어내지 않는다.
     return h('header', { className: 'pb-header' },
       (back || props.right) ? h('div', { className: 'pb-header__top' },

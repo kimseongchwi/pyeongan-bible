@@ -63,12 +63,12 @@ export default function Home() {
               {psalm ? '편' : '장'} {last.verse}절
             </AppText>
             <AppText tone="ink-muted">{last.when} 읽었어요</AppText>
-            <BigButton block variant="primary" label="계속 읽기" onPress={() => openChapter(last.book, last.chapter, last.verse)} />
+            <BigButton block variant="primary" label="계속 읽기" onPress={() => openChapter(last.book, last.chapter, last.verse, { from: '/' })} />
           </View>
         ) : (
           <View style={[styles.card, { backgroundColor: c['primary-soft'] }]}>
             <AppText variant="ui-title">어디부터 읽을까요?</AppText>
-            <BigButton block variant="primary" label="창세기 1장부터 읽기" onPress={() => openChapter(1, 1)} />
+            <BigButton block variant="primary" label="창세기 1장부터 읽기" onPress={() => openChapter(1, 1, undefined, { from: '/' })} />
             <AppText tone="ink-muted">다른 책은 아래 [성경]에서 골라요.</AppText>
           </View>
         )}
@@ -77,7 +77,7 @@ export default function Home() {
           <View style={styles.section}>
             <AppText variant="ui-title">최근에 읽은 곳</AppText>
             {recent.map((r) => (
-              <BigButton key={`${r.book}-${r.chapter}`} block label={chapterTitle(r)} sub={r.when} onPress={() => openChapter(r.book, r.chapter)} />
+              <BigButton key={`${r.book}-${r.chapter}`} block label={chapterTitle(r)} sub={r.when} onPress={() => openChapter(r.book, r.chapter, undefined, { from: '/' })} />
             ))}
           </View>
         )}

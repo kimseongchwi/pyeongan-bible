@@ -38,7 +38,7 @@ export default function Display() {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScreenHeader title="글자·화면" backLabel="홈으로" onBack={() => goBack('/')} />
+      <ScreenHeader title="글자·화면" onBack={() => goBack('/')} />
       <ScrollView contentContainerStyle={styles.page}>
         <View style={[styles.preview, { borderColor: c['line-strong'], backgroundColor: c.paper }]} accessibilityLabel="미리 보기">
           <AppText tone="ink-muted">미리 보기 · 창세기 1:1~3 (개역한글)</AppText>

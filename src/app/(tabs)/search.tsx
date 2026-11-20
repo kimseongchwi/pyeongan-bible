@@ -106,7 +106,7 @@ export default function Search() {
           <BigButton
             block
             label={`${chapterTitle({ book: jump.book, chapter: jump.chapter! })}${jump.verse ? ` ${jump.verse}절` : ''}로 가기`}
-            onPress={() => openChapter(jump.book, jump.chapter!, jump.verse)}
+            onPress={() => openChapter(jump.book, jump.chapter!, jump.verse, { from: '/search' })}
           />
         ) : null}
 
@@ -126,7 +126,7 @@ export default function Search() {
                   key={hit.vkey}
                   accessibilityRole="button"
                   accessibilityLabel={`${where}, ${hit.text}`}
-                  onPress={() => openChapter(book, chapter, verse)}
+                  onPress={() => openChapter(book, chapter, verse, { from: '/search' })}
                   style={({ pressed }) => [styles.hit, { borderColor: c['line-strong'], backgroundColor: c.surface, opacity: pressed ? 0.85 : 1 }]}>
                   <AppText variant="ui-button" tone="primary">
                     {where}
