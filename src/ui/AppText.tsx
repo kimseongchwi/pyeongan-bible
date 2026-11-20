@@ -8,7 +8,7 @@ import { Text, type TextProps } from 'react-native';
 
 import { useDisplaySettings } from '@/stores/displaySettings';
 
-import { MAX_SYSTEM_FONT_MULTIPLIER, readMetrics, uiMetrics, type UiTextName } from './scale';
+import { MAX_SYSTEM_FONT_MULTIPLIER, readMetrics, uiMetrics, verseNumberMetrics, type UiTextName } from './scale';
 import { type, type ColorName } from './tokens';
 import { useTheme } from './useTheme';
 
@@ -20,8 +20,11 @@ export function AppText({ variant = 'ui-body', tone = 'ink', style, ...rest }: P
   const { c } = useTheme();
   const readStep = useDisplaySettings((s) => s.readStep);
   const uiScale = useDisplaySettings((s) => s.uiScale);
+  const lineSpacing = useDisplaySettings((s) => s.lineSpacing);
 
-  const metrics = variant === 'read' ? readMetrics(readStep) : uiMetrics(variant, uiScale, readStep);
+  // 본문과 절 번호는 본문 단계를, 나머지 화면 글자는 메뉴·버튼 글자 설정을 따른다.
+  const metrics =
+    variant === 'read' ? readMetrics(readStep, lineSpacing) : variant === 'verse-number' ? verseNumberMetrics(readStep) : uiMetrics(variant, uiScale);
   const fontWeight = variant === 'read' ? '400' : type[variant].fontWeight;
 
   return (

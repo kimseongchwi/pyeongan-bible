@@ -15,8 +15,8 @@
   "docs": { "readme": "project/README.md", "sections": [] },
   "lastChange": {
     "by": "김성취",
-    "at": "2026-11-20T00:10:00Z",
+    "at": "2026-11-20T11:30:00Z",
     "via": "Claude Code",
-    "note": "돌아가기 이름을 하는 일로 바꿈(홈으로·다른 책 고르기·다른 장 고르기), 화면 읽기 문구도 같게"
+    "note": "TabBar를 본문 읽기 화면에도 둔다(모든 주요 화면에 같은 자리)"
   }
 }

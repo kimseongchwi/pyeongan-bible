@@ -3,8 +3,10 @@ import { useEffect } from 'react';
 
 import { useUserDb } from '@/data/DataProvider';
 import { getSetting, setSetting } from '@/data/user/records';
-import { useDisplaySettings } from '@/stores/displaySettings';
-import { DEFAULT_READ_STEP, DEFAULT_UI_SCALE, isReadStep, isUiScale } from '@/ui/scale';
+import { BACKGROUNDS, DEFAULT_DISPLAY, useDisplaySettings, type Background } from '@/stores/displaySettings';
+import { isLineSpacing, isReadStep, isUiScale } from '@/ui/scale';
+
+const KEYS = ['readStep', 'uiScale', 'lineSpacing', 'background'] as const;
 
 export function DisplaySettingsSync() {
   const db = useUserDb();
@@ -12,15 +14,18 @@ export function DisplaySettingsSync() {
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
     (async () => {
-      const step = Number(await getSetting(db, 'readStep'));
-      const scale = (await getSetting(db, 'uiScale')) ?? '';
+      const [step, scale, spacing, background] = await Promise.all(KEYS.map((k) => getSetting(db, k)));
+      const n = Number(step);
       useDisplaySettings.getState().hydrate({
-        readStep: isReadStep(step) ? step : DEFAULT_READ_STEP,
-        uiScale: isUiScale(scale) ? scale : DEFAULT_UI_SCALE,
+        readStep: isReadStep(n) ? n : DEFAULT_DISPLAY.readStep,
+        uiScale: scale && isUiScale(scale) ? scale : DEFAULT_DISPLAY.uiScale,
+        lineSpacing: spacing && isLineSpacing(spacing) ? spacing : DEFAULT_DISPLAY.lineSpacing,
+        background: BACKGROUNDS.includes(background as Background) ? (background as Background) : DEFAULT_DISPLAY.background,
       });
       unsubscribe = useDisplaySettings.subscribe((s, prev) => {
-        if (s.readStep !== prev.readStep) void setSetting(db, 'readStep', String(s.readStep));
-        if (s.uiScale !== prev.uiScale) void setSetting(db, 'uiScale', s.uiScale);
+        for (const key of KEYS) {
+          if (s[key] !== prev[key]) void setSetting(db, key, String(s[key]));
+        }
       });
     })();
     return () => unsubscribe?.();

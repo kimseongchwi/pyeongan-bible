@@ -52,7 +52,7 @@ export default function Home() {
         <AppText variant="ui-headline" accessibilityRole="header" style={styles.grow}>
           평안성경
         </AppText>
-        <BigButton label="글자·화면" onPress={() => router.push('/ui-check')} />
+        <BigButton label="글자·화면" onPress={() => router.push('/display')} />
       </View>
       <ScrollView contentContainerStyle={styles.page}>
         {last ? (

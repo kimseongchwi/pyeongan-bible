@@ -1,14 +1,14 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Text, useColorScheme, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { DataProvider } from '@/data/DataProvider';
 import { DisplaySettingsSync } from '@/features/display/DisplaySettingsSync';
-import { colors, spacing, type } from '@/ui/tokens';
+import { spacing, type } from '@/ui/tokens';
+import { useTheme } from '@/ui/useTheme';
 
 export default function RootLayout() {
-  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
-  const c = colors[scheme];
+  const { scheme, c } = useTheme();
   const message = (text: string) => (
     <View style={{ flex: 1, justifyContent: 'center', padding: spacing.gutter, backgroundColor: c.paper }}>
       <Text style={[type['ui-body'], { color: c.ink }]}>{text}</Text>

@@ -4,6 +4,7 @@
  * - 화면 맨 위에 보이는 절을 읽던 위치로 저장한다(스크롤이 멈추고 1초 뒤).
  * - 주소의 v(절 번호)가 있으면 그 절이 맨 위에 오게 연다.
  * - [듣기]는 V1에서 더한다.
+ * - 성경 탭 안에 있어 아래 탭 바가 함께 보인다. [이전 장][다음 장]은 탭 바 바로 위에 둔다.
  */
 import { useKeepAwake } from 'expo-keep-awake';
 import { useLocalSearchParams } from 'expo-router';
@@ -93,7 +94,7 @@ export default function Reader() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }} edges={['top', 'left', 'right', 'bottom']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }} edges={['top', 'left', 'right']}>
       <ScreenHeader title={chapterTitle(here)} backLabel="다른 장 고르기" onBack={() => openBookFromReader(book)} />
       <ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={200} contentContainerStyle={styles.page}>
         <AppText tone="ink-muted">개역한글판</AppText>
