@@ -40,6 +40,6 @@
     "about": { "x": 3290, "y": 0, "w": 380, "size": "m", "text": "본문 문구는 대한성서공회 개역한글판과 대조했어요(2026-11-18 확인).\n\n검색 결과, 기록 목록, 낱말 풀이, AI 도움말 문장은 화면을 보여 주기 위한 예시예요.\n\n아이콘은 자리표시 기호이고, 글꼴은 휴대폰 기본 글꼴 대신 Noto Sans KR로 보여요.\n\n화면마다 있는 Tweaks에서 dark를 켜면 어두운 바탕으로 바뀌어요." }
   },
   "designSystems": [
-    { "title": "평안성경", "namespace": "pyeongan", "artifact": "https://claude.ai/artifact/Bh58vxeb2V8WUeo7vFwmDG", "version": "1795086165-dd45", "copiedAt": "2026-11-19T11:03:00Z" }
+    { "title": "평안성경", "namespace": "pyeongan", "artifact": "https://claude.ai/artifact/Bh58vxeb2V8WUeo7vFwmDG", "version": "1795172509-c2dc", "copiedAt": "2026-11-20T11:02:00Z" }
   ]
 }

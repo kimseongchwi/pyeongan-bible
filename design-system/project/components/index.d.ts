@@ -20,7 +20,7 @@ export declare function BigButton(props: BigButtonProps): React.ReactElement;
 export interface ReaderBottomBarProps { onPrev?: () => void; onListen?: () => void; onNext?: () => void }
 export declare function ReaderBottomBar(props: ReaderBottomBarProps): React.ReactElement;
 
-/** 화면 맨 위: 돌아가기 버튼, 가운데 제목, 오른쪽 자리 하나. */
+/** 화면 맨 위: 돌아가기 버튼, 가운데 제목, 오른쪽 자리 하나. backLabel이 빈 글자면 돌아가기 버튼이 없다(탭 바의 첫 화면). */
 export interface ScreenHeaderProps { title: string; backLabel?: string; onBack?: () => void; right?: React.ReactNode }
 export declare function ScreenHeader(props: ScreenHeaderProps): React.ReactElement;
 
@@ -83,6 +83,10 @@ export declare function AudioPanel(props: AudioPanelProps): React.ReactElement;
 export interface AiCardProps { children?: React.ReactNode; citations?: string[]; source?: string; onReport?: () => void; onMore?: () => void }
 export declare function AiCard(props: AiCardProps): React.ReactElement;
 
+/** 화면 아래 주요 화면 바: 홈·성경·검색·내 기록. 본문 읽기처럼 자기 버튼 바가 있는 화면에서는 숨긴다. */
+export interface TabBarProps { items?: { id: string; label: string }[]; value?: string; onChange?: (id: string) => void }
+export declare function TabBar(props: TabBarProps): React.ReactElement;
+
 declare global {
   interface Window {
     Pyeongan: {
@@ -102,6 +106,7 @@ declare global {
       NoticeBanner: typeof NoticeBanner;
       AudioPanel: typeof AudioPanel;
       AiCard: typeof AiCard;
+      TabBar: typeof TabBar;
     };
   }
 }

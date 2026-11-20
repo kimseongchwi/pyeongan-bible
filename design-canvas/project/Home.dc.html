@@ -23,18 +23,16 @@ body{margin:0}
   </header>
   <main style="flex-grow: 1; display: flex; flex-direction: column; gap: 24px; padding: 20px 20px 24px;">
     <x-import component-from-global-scope="Pyeongan.ContinueCard" reference="요한복음 3장 16절" ago="어제 저녁에 읽었어요" action-label="계속 읽기"></x-import>
-    <section aria-label="무엇을 할까요" style="display: flex; flex-direction: column; gap: 12px;">
-      <h2 class="ui-title" style="margin: 0; color: var(--ink);">무엇을 할까요?</h2>
-      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
-        <x-import component-from-global-scope="Pyeongan.BigButton" size="large" block="{{yes}}" sub="책·장 고르기">성경 찾기</x-import>
-        <x-import component-from-global-scope="Pyeongan.BigButton" size="large" block="{{yes}}" sub="낱말로 찾기">말씀 검색</x-import>
-        <x-import component-from-global-scope="Pyeongan.BigButton" size="large" block="{{yes}}" sub="책갈피·메모">내 기록</x-import>
-        <x-import component-from-global-scope="Pyeongan.BigButton" size="large" block="{{yes}}" sub="설정·도움">더보기</x-import>
-      </div>
+    <section aria-label="최근에 읽은 곳" style="display: flex; flex-direction: column; gap: 8px;">
+      <h2 class="ui-title" style="margin: 0; color: var(--ink);">최근에 읽은 곳</h2>
+      <x-import component-from-global-scope="Pyeongan.BigButton" block="{{yes}}" sub="11월 16일">시편 23편</x-import>
+      <x-import component-from-global-scope="Pyeongan.BigButton" block="{{yes}}" sub="11월 15일">로마서 8장</x-import>
     </section>
+    <x-import component-from-global-scope="Pyeongan.BigButton" block="{{yes}}" sub="자녀가 대신 설정하기·도움 요청">가족 도움</x-import>
     <div style="flex-grow: 1;"></div>
     <p class="ui-body" style="margin: 0; text-align: center; color: var(--ink-muted);">개역한글판 · 인터넷 없이도 읽어요</p>
   </main>
+  <x-import component-from-global-scope="Pyeongan.TabBar" value="home"></x-import>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>

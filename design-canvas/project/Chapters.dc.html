@@ -17,7 +17,7 @@ body{margin:0}
 </style>
 </helmet>
 <div data-theme="{{theme}}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-sans);">
-  <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="요한복음" back-label="책 목록"></x-import>
+  <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="요한복음" back-label="다른 책 고르기"></x-import>
   <main style="flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 24px;">
     <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px;">
       <h2 class="ui-title" style="margin: 0; color: var(--ink);">장 고르기</h2>
@@ -31,6 +31,7 @@ body{margin:0}
     </div>
     <x-import component-from-global-scope="Pyeongan.NumberGrid" count="{{n36}}" columns="{{n6}}" unit="절" label="3장의 절 고르기"></x-import>
   </main>
+  <x-import component-from-global-scope="Pyeongan.TabBar" value="bible"></x-import>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>

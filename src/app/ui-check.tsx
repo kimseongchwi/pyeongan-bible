@@ -8,6 +8,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getVerse } from '@/data/bible/queries';
 import { useBibleDb } from '@/data/DataProvider';
+import { goBack } from '@/features/reader/routes';
+import { ScreenHeader } from '@/ui/ScreenHeader';
 import { useDisplaySettings } from '@/stores/displaySettings';
 import { AppText } from '@/ui/AppText';
 import { BigButton } from '@/ui/BigButton';
@@ -32,8 +34,8 @@ export default function UiCheck() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+      <ScreenHeader title="글자 크기" backLabel="홈으로" onBack={() => goBack('/')} />
       <ScrollView contentContainerStyle={styles.page}>
-        <AppText variant="ui-headline">글자 크기 확인</AppText>
         <AppText tone="ink-muted">
           본문 {readStep}/6 단계({readSteps[readStep - 1]}) · 메뉴·버튼 {UI_SCALE_LABELS[uiScale]}
         </AppText>

@@ -18,7 +18,7 @@ input:focus-visible,.result:focus-visible{outline:3px solid var(--focus);outline
 </style>
 </helmet>
 <div data-theme="{{theme}}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-sans);">
-  <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="말씀 검색" back-label="처음"></x-import>
+  <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="말씀 검색" back-label=""></x-import>
   <main style="flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 24px;">
     <div style="display: flex; flex-direction: column; gap: 8px;">
       <label for="q" class="ui-body" style="color: var(--ink);">찾을 낱말</label>
@@ -44,6 +44,7 @@ input:focus-visible,.result:focus-visible{outline:3px solid var(--focus);outline
       </button>
     </section>
   </main>
+  <x-import component-from-global-scope="Pyeongan.TabBar" value="search"></x-import>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>

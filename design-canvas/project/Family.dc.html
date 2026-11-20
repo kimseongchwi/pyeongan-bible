@@ -17,7 +17,7 @@ body{margin:0}
 </style>
 </helmet>
 <div data-theme="{{theme}}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-sans);">
-  <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="가족 도움" back-label="처음"></x-import>
+  <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="가족 도움" back-label="홈으로"></x-import>
   <main style="flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 24px;">
     <p class="ui-body" style="margin: 0; color: var(--ink-muted);">자녀나 가족이 옆에서, 또는 멀리서 도와줄 수 있어요.</p>
     <x-import component-from-global-scope="Pyeongan.BigButton" variant="primary" size="large" block="{{yes}}" sub="글자·화면·쉬운 모드를 함께 정해요">자녀가 대신 설정하기</x-import>

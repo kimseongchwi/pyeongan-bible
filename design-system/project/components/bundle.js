@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Pyeongan","components":[{"name":"BigButton"},{"name":"ReaderBottomBar"},{"name":"ScreenHeader"},{"name":"TestamentTabs"},{"name":"BookGrid"},{"name":"NumberGrid"},{"name":"ContinueCard"},{"name":"VerseRow"},{"name":"VerseActionSheet"},{"name":"ScaleStepper"},{"name":"SegmentedButtons"},{"name":"UndoSnackbar"},{"name":"EmptyState"},{"name":"NoticeBanner"},{"name":"AudioPanel"},{"name":"AiCard"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Pyeongan","components":[{"name":"BigButton"},{"name":"ReaderBottomBar"},{"name":"ScreenHeader"},{"name":"TestamentTabs"},{"name":"BookGrid"},{"name":"NumberGrid"},{"name":"ContinueCard"},{"name":"VerseRow"},{"name":"VerseActionSheet"},{"name":"ScaleStepper"},{"name":"SegmentedButtons"},{"name":"UndoSnackbar"},{"name":"EmptyState"},{"name":"NoticeBanner"},{"name":"AudioPanel"},{"name":"AiCard"},{"name":"TabBar"}]} */
 (function () {
   // React는 그릴 때 찾는다: 번들이 React보다 먼저 실려도 깨지지 않게.
   function h() {
@@ -42,12 +42,15 @@
   }
 
   function ScreenHeader(props) {
-    var back = props.backLabel || '처음';
+    // backLabel을 빈 글자로 주면 돌아가기 버튼을 그리지 않는다(탭 바의 첫 화면).
+    var back = props.backLabel === undefined ? '홈으로' : props.backLabel;
+    // 윗줄: 돌아가기(글자 버튼)와 오른쪽 자리, 아랫줄: 제목. 좁은 폰에서도 제목과 돌아가기가 서로 밀어내지 않는다.
     return h('header', { className: 'pb-header' },
-      h('button', { type: 'button', className: 'pb-header__back ui-button', onClick: props.onBack, 'aria-label': back + '으로 돌아가기' },
-        h('span', { 'aria-hidden': 'true' }, '← '), back),
-      h('h1', { className: 'pb-header__title ui-title' }, props.title),
-      h('div', { className: 'pb-header__right' }, props.right || null));
+      (back || props.right) ? h('div', { className: 'pb-header__top' },
+        back ? h('button', { type: 'button', className: 'pb-header__back ui-button', onClick: props.onBack, 'aria-label': back },
+          h('span', { className: 'pb-header__chev', 'aria-hidden': 'true' }, '‹'), back) : h('span', null),
+        props.right ? h('div', { className: 'pb-header__right' }, props.right) : null) : null,
+      h('h1', { className: 'pb-header__title ui-title' }, props.title));
   }
 
   function TestamentTabs(props) {
@@ -193,6 +196,38 @@
         h(BigButton, {}, '목소리 바꾸기')));
   }
 
+  // 탭 아이콘(24px, 선 그림). 고른 탭은 면을 채운다. 아이콘 세트를 정하면 바꾼다.
+  var TAB_ICONS = {
+    home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+    bible: 'M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14c-3.5 0-6.5.5-8.5 2zM12 6.5v14',
+    search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 21 21',
+    records: 'M6 3.5h12v17l-6-4-6 4z'
+  };
+  function tabIcon(id, on) {
+    var d = TAB_ICONS[id] || TAB_ICONS.home;
+    return h('svg', { width: 26, height: 26, viewBox: '0 0 24 24', fill: on && id !== 'search' ? 'currentColor' : 'none', stroke: 'currentColor', strokeWidth: on ? 2.4 : 1.8, strokeLinejoin: 'round', strokeLinecap: 'round' },
+      h('path', { d: d }));
+  }
+
+  function TabBar(props) {
+    var items = props.items || [
+      { id: 'home', label: '홈' },
+      { id: 'bible', label: '성경' },
+      { id: 'search', label: '검색' },
+      { id: 'records', label: '내 기록' }
+    ];
+    var st = useState(props.value || items[0].id);
+    return h('nav', { className: 'pb-tabbar', 'aria-label': '주요 화면' },
+      items.map(function (t) {
+        var on = t.id === st[0];
+        return h('button', {
+          key: t.id, type: 'button', 'aria-current': on ? 'page' : undefined,
+          className: cx('pb-tabbar__item', 'ui-button', on && 'is-selected'),
+          onClick: function () { st[1](t.id); if (props.onChange) props.onChange(t.id); }
+        }, h('span', { className: 'pb-tabbar__icon', 'aria-hidden': 'true' }, tabIcon(t.id, on)), h('span', { className: 'pb-tabbar__label' }, t.label));
+      }));
+  }
+
   function AiCard(props) {
     var refs = props.citations || [];
     return h('section', { className: 'pb-ai', 'aria-label': 'AI 도움말, 성경 본문이 아닙니다' },
@@ -223,6 +258,7 @@
     EmptyState: EmptyState,
     NoticeBanner: NoticeBanner,
     AudioPanel: AudioPanel,
-    AiCard: AiCard
+    AiCard: AiCard,
+    TabBar: TabBar
   });
 })();

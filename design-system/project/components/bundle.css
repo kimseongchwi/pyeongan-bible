@@ -19,10 +19,11 @@ body { margin: 0; font-family: var(--font-sans); background: var(--paper); color
 .pb-readerbar .pb-btn { padding-left: var(--space-2); padding-right: var(--space-2); }
 
 /* ScreenHeader */
-.pb-header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-2); min-height: var(--touch-primary); padding: var(--space-2) var(--gutter); border-bottom: 1px solid var(--line); background: var(--paper); }
-.pb-header__back { justify-self: start; min-height: var(--touch-min); min-width: var(--touch-min); padding: 0 var(--space-3); border: 2px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); cursor: pointer; }
-.pb-header__title { margin: 0; text-align: center; color: var(--ink); }
-.pb-header__right { justify-self: end; }
+.pb-header { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--gutter) var(--space-3); border-bottom: 1px solid var(--line); background: var(--paper); }
+.pb-header__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--touch-min); }
+.pb-header__back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--touch-min); min-width: var(--touch-min); margin-left: calc(-1 * var(--space-2)); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--primary); word-break: keep-all; cursor: pointer; }
+.pb-header__chev { font-size: 1.6em; line-height: 1; }
+.pb-header__title { margin: 0; text-align: left; color: var(--ink); }
 
 /* TestamentTabs */
 .pb-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
@@ -113,3 +114,11 @@ body { margin: 0; font-family: var(--font-sans); background: var(--paper); color
 /* 포커스 고리: 모든 누르는 요소 */
 .pb-btn:focus-visible, .pb-header__back:focus-visible, .pb-tab:focus-visible, .pb-book:focus-visible, .pb-num:focus-visible, .pb-seg__opt:focus-visible, .pb-chip:focus-visible, .pb-notice__action:focus-visible, .pb-snackbar__action:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .pb-snackbar__action:focus-visible { outline-color: var(--snackbar-action); }
+
+/* TabBar: 화면 아래 주요 화면 넷(홈·성경·검색·내 기록). 고른 탭은 색과 위쪽 막대로 함께 알린다. */
+.pb-tabbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); padding: var(--space-1) var(--space-2) var(--space-2); border-top: 1px solid var(--line); background: var(--surface); }
+.pb-tabbar__item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: var(--touch-large); padding: var(--space-1) 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink-muted); word-break: keep-all; cursor: pointer; }
+.pb-tabbar__item.is-selected { color: var(--primary); font-weight: 700; }
+.pb-tabbar__icon { display: flex; align-items: center; justify-content: center; width: 60px; height: 34px; border-radius: 17px; }
+.pb-tabbar__item.is-selected .pb-tabbar__icon { background: var(--primary-soft); }
+.pb-tabbar__item:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
