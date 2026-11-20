@@ -37,7 +37,7 @@ export default function Display() {
   }, [bible]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
       <ScreenHeader title="글자·화면" backLabel="홈으로" onBack={() => goBack('/')} />
       <ScrollView contentContainerStyle={styles.page}>
         <View style={[styles.preview, { borderColor: c['line-strong'], backgroundColor: c.paper }]} accessibilityLabel="미리 보기">

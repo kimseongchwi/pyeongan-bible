@@ -1,4 +1,4 @@
-/** 아래 탭 바: 홈 · 성경 · 검색 · 내 기록. 본문 읽기 화면은 탭 밖이라 탭 바가 없다. */
+/** 아래 탭 바: 홈 · 성경 · 검색 · 내 기록. 모든 화면(본문 읽기·글자·화면 설정 포함)이 이 탭 안에 있어 탭 바가 늘 보인다. */
 import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,8 +11,9 @@ export default function TabLayout() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <Tabs>
-      <TabSlot />
+    // 탭 틀과 화면 칸을 화면 높이에 맞춘다. 없으면 긴 화면이 탭 바를 밀어내고 스크롤도 안 된다.
+    <Tabs style={styles.fill}>
+      <TabSlot style={styles.fill} />
       <TabList asChild>
         <View
           accessibilityRole="tablist"
@@ -37,5 +38,6 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   bar: { flexDirection: 'row', gap: spacing['space-1'], paddingTop: spacing['space-1'], paddingHorizontal: spacing['space-2'], borderTopWidth: 1 },
 });
