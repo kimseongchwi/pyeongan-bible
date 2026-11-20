@@ -1,11 +1,13 @@
-/** 성경 찾기: 장절 바로 가기, 최근에 본 책, 구약·신약 책 고르기(목업 ③) */
-import { useEffect, useState } from 'react';
+/** 성경 찾기: 장절 바로 가기, 최근에 읽은 곳(장), 구약·신약 책 고르기(목업 ③) */
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { findVerse } from '@/data/bible/queries';
 import { useBibleDb, useUserDb } from '@/data/DataProvider';
 import { listRecentChapters } from '@/data/user/records';
+import { chapterTitle, type ChapterRef } from '@/features/reader/chapterNav';
 import { openBook, openChapter } from '@/features/reader/routes';
 import { PARSE_ERROR_MESSAGES, parseReference } from '@/features/search/referenceParser';
 import { BOOKS } from '@/lib/books';
@@ -28,16 +30,22 @@ export default function Books() {
   const readStep = useDisplaySettings((s) => s.readStep);
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
-  const [recent, setRecent] = useState<number[]>([]);
+  const [recent, setRecent] = useState<ChapterRef[]>([]);
   const [testament, setTestament] = useState<Testament>('ot');
 
+  // 처음 열 때 마지막으로 읽은 책이 신약이면 신약 칸을 펼친다.
   useEffect(() => {
-    void listRecentChapters(user, 30).then((rows) => {
-      const books = [...new Set(rows.map((r) => r.book))].slice(0, 3);
-      setRecent(books);
-      if (books[0] && books[0] > 39) setTestament('nt');
+    void listRecentChapters(user, 1).then((rows) => {
+      if (rows[0] && rows[0].book > 39) setTestament('nt');
     });
   }, [user]);
+
+  // 본문을 읽고 돌아올 때마다 최근에 읽은 곳을 새로 읽는다.
+  useFocusEffect(
+    useCallback(() => {
+      void listRecentChapters(user, 3).then(setRecent);
+    }, [user]),
+  );
 
   const go = async () => {
     const parsed = parseReference(query);
@@ -57,10 +65,8 @@ export default function Books() {
       <ScreenHeader title="성경 찾기" />
       <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         <View style={styles.section}>
-          <AppText nativeID="refLabel">장·절로 바로 가기</AppText>
           <View style={styles.row}>
             <TextInput
-              accessibilityLabelledBy="refLabel"
               accessibilityLabel="장·절로 바로 가기"
               value={query}
               onChangeText={(t) => {
@@ -90,10 +96,10 @@ export default function Books() {
 
         {recent.length > 0 && (
           <View style={styles.section}>
-            <AppText>최근에 본 책</AppText>
+            <AppText>최근에 읽은 곳</AppText>
             <View style={styles.wrap}>
-              {recent.map((book) => (
-                <BigButton key={book} label={BOOKS[book - 1].name} onPress={() => openBook(book)} />
+              {recent.map((r) => (
+                <BigButton key={`${r.book}:${r.chapter}`} label={chapterTitle(r)} onPress={() => openChapter(r.book, r.chapter)} />
               ))}
             </View>
           </View>

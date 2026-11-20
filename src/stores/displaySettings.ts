@@ -14,7 +14,14 @@ import {
 export type Background = 'light' | 'system';
 export const BACKGROUNDS: Background[] = ['light', 'system'];
 
-export type DisplayValues = { readStep: ReadStep; uiScale: UiScale; lineSpacing: LineSpacing; background: Background };
+export type DisplayValues = {
+  readStep: ReadStep;
+  uiScale: UiScale;
+  lineSpacing: LineSpacing;
+  background: Background;
+  /** 첫 실행 글자 크기 화면(목업 ①)을 마쳤는지 */
+  firstRunDone: boolean;
+};
 
 type DisplaySettings = DisplayValues & {
   /** user.db에서 불러왔는지 */
@@ -23,6 +30,7 @@ type DisplaySettings = DisplayValues & {
   setUiScale: (scale: UiScale) => void;
   setLineSpacing: (spacing: LineSpacing) => void;
   setBackground: (background: Background) => void;
+  finishFirstRun: () => void;
   hydrate: (values: DisplayValues) => void;
 };
 
@@ -31,6 +39,7 @@ export const DEFAULT_DISPLAY: DisplayValues = {
   uiScale: DEFAULT_UI_SCALE,
   lineSpacing: DEFAULT_LINE_SPACING,
   background: 'light',
+  firstRunDone: false,
 };
 
 export const useDisplaySettings = create<DisplaySettings>()((set) => ({
@@ -40,5 +49,6 @@ export const useDisplaySettings = create<DisplaySettings>()((set) => ({
   setUiScale: (uiScale) => set({ uiScale }),
   setLineSpacing: (lineSpacing) => set({ lineSpacing }),
   setBackground: (background) => set({ background }),
+  finishFirstRun: () => set({ firstRunDone: true }),
   hydrate: (values) => set({ ...values, loaded: true }),
 }));
