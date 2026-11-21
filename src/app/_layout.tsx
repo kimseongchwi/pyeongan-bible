@@ -1,3 +1,5 @@
+import { NanumMyeongjo_400Regular } from '@expo-google-fonts/nanum-myeongjo/400Regular';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
@@ -6,6 +8,7 @@ import { Text, View } from 'react-native';
 import { DataProvider } from '@/data/DataProvider';
 import { DisplaySettingsSync } from '@/features/display/DisplaySettingsSync';
 import { useDisplaySettings } from '@/stores/displaySettings';
+import { SERIF_FONT } from '@/ui/AppText';
 import { spacing, type } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
@@ -32,11 +35,14 @@ export default function RootLayout() {
 
 /**
  * 처음 켠 사람은 글자 크기 화면(welcome)만 볼 수 있고, 마치면 탭 화면으로 넘어간다.
- * 설정을 불러오기 전에는 화면을 그리지 않아 기본 글자 크기로 잠깐 깜빡이지 않는다.
+ * 설정과 글꼴을 불러오기 전에는 화면을 그리지 않아 기본 글자 크기로 잠깐 깜빡이지 않는다.
  */
 function Screens({ loading }: { loading: ReactNode }) {
   const { c } = useTheme();
-  const loaded = useDisplaySettings((s) => s.loaded);
+  const settingsLoaded = useDisplaySettings((s) => s.loaded);
+  // 명조 글꼴(나눔명조, SIL OFL 1.1). 실패해도 고딕으로 읽을 수 있으니 기다리지 않고 넘어간다.
+  const [fontsLoaded, fontError] = useFonts({ [SERIF_FONT]: NanumMyeongjo_400Regular });
+  const loaded = settingsLoaded && (fontsLoaded || fontError !== null);
   const firstRunDone = useDisplaySettings((s) => s.firstRunDone);
   if (!loaded) return loading;
   return (

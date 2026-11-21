@@ -12,10 +12,17 @@ import {
 export type Background = 'light' | 'dark' | 'system';
 export const BACKGROUNDS: Background[] = ['light', 'dark', 'system'];
 
+export type ReadFont = 'sans' | 'serif';
+export const READ_FONTS: ReadFont[] = ['sans', 'serif'];
+
 export type DisplayValues = {
   readStep: ReadStep;
   lineSpacing: LineSpacing;
   background: Background;
+  /** 본문 절 번호를 보일지(기본 보이기) */
+  showVerseNumbers: boolean;
+  /** 본문 글꼴: sans 고딕(기본, 휴대폰 기본 글꼴) · serif 명조 */
+  readFont: ReadFont;
   /** 첫 실행 글자 크기 화면(목업 ①)을 마쳤는지 */
   firstRunDone: boolean;
 };
@@ -26,6 +33,8 @@ type DisplaySettings = DisplayValues & {
   setReadStep: (step: ReadStep) => void;
   setLineSpacing: (spacing: LineSpacing) => void;
   setBackground: (background: Background) => void;
+  setShowVerseNumbers: (show: boolean) => void;
+  setReadFont: (font: ReadFont) => void;
   finishFirstRun: () => void;
   hydrate: (values: DisplayValues) => void;
 };
@@ -34,6 +43,8 @@ export const DEFAULT_DISPLAY: DisplayValues = {
   readStep: DEFAULT_READ_STEP,
   lineSpacing: DEFAULT_LINE_SPACING,
   background: 'light',
+  showVerseNumbers: true,
+  readFont: 'sans',
   firstRunDone: false,
 };
 
@@ -43,6 +54,8 @@ export const useDisplaySettings = create<DisplaySettings>()((set) => ({
   setReadStep: (readStep) => set({ readStep }),
   setLineSpacing: (lineSpacing) => set({ lineSpacing }),
   setBackground: (background) => set({ background }),
+  setShowVerseNumbers: (showVerseNumbers) => set({ showVerseNumbers }),
+  setReadFont: (readFont) => set({ readFont }),
   finishFirstRun: () => set({ firstRunDone: true }),
   hydrate: (values) => set({ ...values, loaded: true }),
 }));

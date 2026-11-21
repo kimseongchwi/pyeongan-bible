@@ -1,7 +1,7 @@
 /**
  * 화면 설정(목업 ⑪). 바꾸는 즉시 위 미리 보기와 앱 전체에 적용되고 user.db에 저장된다.
  * 고르는 것은 본문 글자뿐이고 메뉴·버튼 글자는 한 크기로 고정한다(2026-11-20 결정). 절 번호는 본문을 따라 커진다.
- * 바탕은 밝게(기본)·어둡게·휴대폰 설정 따르기 세 가지다. 글꼴(명조)은 글꼴 파일을 넣은 뒤 더한다.
+ * 바탕은 밝게(기본)·어둡게·휴대폰 설정 따르기 세 가지다. 본문 글꼴은 고딕(기본)·명조, 절 번호는 보이기(기본)·숨기기.
  */
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -44,9 +44,11 @@ export default function Display() {
           <AppText tone="ink-muted">미리 보기 · 창세기 1:1~3</AppText>
           {sample.map((v) => (
             <View key={v.vkey} style={styles.verse}>
-              <AppText variant="verse-number" tone="ink-muted" style={styles.number}>
-                {v.label}
-              </AppText>
+              {s.showVerseNumbers ? (
+                <AppText variant="verse-number" tone="ink-muted" style={styles.number}>
+                  {v.label}
+                </AppText>
+              ) : null}
               <AppText variant="read" style={styles.grow}>
                 {v.text}
               </AppText>
@@ -70,6 +72,30 @@ export default function Display() {
             value={s.lineSpacing}
             onChange={s.setLineSpacing}
             options={(Object.keys(LINE_SPACING_LABELS) as LineSpacing[]).map((v) => ({ value: v, label: LINE_SPACING_LABELS[v] }))}
+          />
+        </View>
+        <View style={styles.section}>
+          <AppText>글꼴</AppText>
+          <SegmentedTabs
+            accessibilityLabel="글꼴"
+            value={s.readFont}
+            onChange={s.setReadFont}
+            options={[
+              { value: 'sans', label: '고딕' },
+              { value: 'serif', label: '명조' },
+            ]}
+          />
+        </View>
+        <View style={styles.section}>
+          <AppText>절 번호</AppText>
+          <SegmentedTabs
+            accessibilityLabel="절 번호"
+            value={s.showVerseNumbers ? 'show' : 'hide'}
+            onChange={(v) => s.setShowVerseNumbers(v === 'show')}
+            options={[
+              { value: 'show', label: '보이기' },
+              { value: 'hide', label: '숨기기' },
+            ]}
           />
         </View>
         <View style={styles.section}>

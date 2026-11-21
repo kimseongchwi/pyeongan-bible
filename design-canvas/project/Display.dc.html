@@ -23,14 +23,15 @@ body{margin:0}
   <main style="flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 24px;">
     <section aria-label="미리 보기" class="{{lhClass}}" data-theme="{{previewTheme}}" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 12px; border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: {{previewBg}};">
       <p class="ui-body" style="margin: 0 12px; color: var(--ink-muted);">미리 보기 · 창세기 1:1~3</p>
-      <x-import component-from-global-scope="Pyeongan.VerseRow" number="1" size="{{verseSize}}" text="태초에 하나님이 천지를 창조하시니라"></x-import>
-      <x-import component-from-global-scope="Pyeongan.VerseRow" number="2" size="{{verseSize}}" text="땅이 혼돈하고 공허하며 흑암이 깊음 위에 있고 하나님의 신은 수면에 운행하시니라"></x-import>
-      <x-import component-from-global-scope="Pyeongan.VerseRow" number="3" size="{{verseSize}}" text="하나님이 가라사대 빛이 있으라 하시매 빛이 있었고"></x-import>
+      <x-import component-from-global-scope="Pyeongan.VerseRow" number="{{vn1}}" size="{{verseSize}}" text="태초에 하나님이 천지를 창조하시니라"></x-import>
+      <x-import component-from-global-scope="Pyeongan.VerseRow" number="{{vn2}}" size="{{verseSize}}" text="땅이 혼돈하고 공허하며 흑암이 깊음 위에 있고 하나님의 신은 수면에 운행하시니라"></x-import>
+      <x-import component-from-global-scope="Pyeongan.VerseRow" number="{{vn3}}" size="{{verseSize}}" text="하나님이 가라사대 빛이 있으라 하시매 빛이 있었고"></x-import>
     </section>
     <x-import component-from-global-scope="Pyeongan.ScaleStepper" label="본문 글자" value="{{n3}}"></x-import>
     <x-import component-from-global-scope="Pyeongan.SegmentedButtons" label="줄 간격" options="{{spacings}}" value="보통" on-change="{{pickLh}}"></x-import>
-    <x-import component-from-global-scope="Pyeongan.SegmentedButtons" label="바탕색" options="{{bgs}}" value="{{bgValue}}" on-change="{{pickBg}}"></x-import>
     <x-import component-from-global-scope="Pyeongan.SegmentedButtons" label="글꼴" options="{{fonts}}" value="고딕" on-change="{{pickFont}}"></x-import>
+    <x-import component-from-global-scope="Pyeongan.SegmentedButtons" label="절 번호" options="{{vnOptions}}" value="{{vnValue}}" on-change="{{pickVn}}"></x-import>
+    <x-import component-from-global-scope="Pyeongan.SegmentedButtons" label="바탕색" options="{{bgs}}" value="{{bgValue}}" on-change="{{pickBg}}"></x-import>
   </main>
 </div>
 </x-dc>
@@ -46,6 +47,12 @@ n3: 3,
 spacings: ['보통', '넓게', '아주 넓게'],
 bgs: ['밝게', '어둡게', '휴대폰 설정 따르기'],
 fonts: ['고딕', '명조'],
+vnOptions: ['보이기', '숨기기'],
+vnValue: st.vn || '보이기',
+vn1: st.vn === '숨기기' ? '' : '1',
+vn2: st.vn === '숨기기' ? '' : '2',
+vn3: st.vn === '숨기기' ? '' : '3',
+pickVn: (v) => this.setState({ vn: v }),
 bgValue: bg,
 previewTheme: bg === '어둡게' || (bg === '휴대폰 설정 따르기' && theme === 'dark') ? 'dark' : 'light',
 previewBg: 'var(--surface)',

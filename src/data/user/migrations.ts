@@ -29,6 +29,10 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX notes_vkey ON notes (vkey);
   `,
+  // 2: 최근에 찾은 낱말(검색어). 기기 밖으로 보내지 않는다.
+  `
+  CREATE TABLE search_history (query TEXT PRIMARY KEY, searched_at TEXT NOT NULL);
+  `,
 ];
 
 export const USER_DB_VERSION = MIGRATIONS.length;

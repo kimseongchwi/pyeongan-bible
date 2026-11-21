@@ -1,25 +1,31 @@
 /**
  * 말씀 검색(목업 ⑥). 낱말이 본문 어디에 있든 찾고, 찾은 낱말은 노랗게 칠한다. 결과는 성경 순서대로 50개씩.
  * "요3:16"처럼 장절을 넣으면 그 구절로 바로 가는 버튼도 함께 보여 준다.
+ * 입력칸이 비어 있으면 결과 대신 최근에 찾은 낱말 다섯 개를 보여 준다(기기 안에만 저장).
  */
-import { useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { countVerses, searchTerms, searchVerses, type SearchHit, type Testament } from '@/data/bible/search';
-import { useBibleDb } from '@/data/DataProvider';
+import { useBibleDb, useUserDb } from '@/data/DataProvider';
+import { addRecentSearch, clearRecentSearches, listRecentSearches, restoreRecentSearches, type RecentSearch } from '@/data/user/records';
 import { chapterTitle } from '@/features/reader/chapterNav';
 import { openChapter } from '@/features/reader/routes';
 import { parseReference } from '@/features/search/referenceParser';
 import { BOOKS } from '@/lib/books';
+import { relativeDay } from '@/lib/relativeTime';
 import { fromVkey } from '@/lib/vkey';
 import { AppText } from '@/ui/AppText';
 import { BigButton } from '@/ui/BigButton';
+import { ChapterRow } from '@/ui/ChapterRow';
 import { HighlightedText } from '@/ui/HighlightedText';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { SegmentedTabs } from '@/ui/SegmentedTabs';
 import { TextField } from '@/ui/TextField';
 import { radius, size, spacing } from '@/ui/tokens';
+import { UndoSnackbar } from '@/ui/UndoSnackbar';
 import { useTheme } from '@/ui/useTheme';
 
 const PAGE = 50;
@@ -29,10 +35,20 @@ type Result = { query: string; testament: Testament; total: number; hits: Search
 export default function Search() {
   const { c } = useTheme();
   const bible = useBibleDb();
+  const user = useUserDb();
   const [query, setQuery] = useState('');
   const [testament, setTestament] = useState<Testament>('all');
   const [result, setResult] = useState<Result | null>(null);
   const [message, setMessage] = useState('');
+  const [recent, setRecent] = useState<RecentSearch[]>([]);
+  const [undo, setUndo] = useState<{ key: number; items: RecentSearch[] } | null>(null);
+
+  const loadRecent = useCallback(() => listRecentSearches(user).then(setRecent), [user]);
+  useFocusEffect(
+    useCallback(() => {
+      void loadRecent();
+    }, [loadRecent]),
+  );
 
   const run = async (q: string, t: Testament) => {
     const terms = searchTerms(q);
@@ -41,6 +57,14 @@ export default function Search() {
     setMessage('');
     const [total, hits] = await Promise.all([countVerses(bible, q, t), searchVerses(bible, q, t, PAGE, 0)]);
     setResult({ query: q, testament: t, total, hits });
+    await addRecentSearch(user, q);
+    await loadRecent();
+  };
+
+  const clearRecent = async () => {
+    const items = await clearRecentSearches(user);
+    await loadRecent();
+    setUndo({ key: Date.now(), items });
   };
 
   const more = async () => {
@@ -52,6 +76,7 @@ export default function Search() {
   // "요3:16"처럼 장절을 넣었으면 바로 가기
   const ref = parseReference(query);
   const jump = ref.ok && ref.ref.chapter !== undefined ? ref.ref : null;
+  const showRecent = query.trim() === '';
 
 
   return (
@@ -85,7 +110,28 @@ export default function Search() {
           />
         ) : null}
 
-        {result ? (
+        {/* 입력칸이 비었을 때(처음, 또는 낱말을 지웠을 때): 최근에 찾은 낱말(목업 ⑥ 처음). 누르면 그 낱말로 다시 찾는다. */}
+        {showRecent && recent.length > 0 ? (
+          <View style={[styles.section, styles.divided, { borderTopColor: c.line }]}>
+            <AppText variant="ui-title" accessibilityRole="header">
+              최근에 찾은 낱말
+            </AppText>
+            {recent.map((s) => (
+              <ChapterRow
+                key={s.query}
+                title={s.query}
+                when={relativeDay(s.searchedAt)}
+                onPress={() => {
+                  setQuery(s.query);
+                  void run(s.query, testament);
+                }}
+              />
+            ))}
+            <BigButton block label="찾은 낱말 지우기" onPress={() => void clearRecent()} />
+          </View>
+        ) : null}
+
+        {result && !showRecent ? (
           <View style={styles.section} accessibilityLiveRegion="polite">
             <AppText variant="ui-title">
               ‘{result.query}’ 찾은 구절 {result.total.toLocaleString('ko-KR')}개
@@ -130,6 +176,14 @@ export default function Search() {
           </View>
         ) : null}
       </ScrollView>
+      {undo ? (
+        <UndoSnackbar
+          key={undo.key}
+          message="찾은 낱말을 지웠어요"
+          onUndo={() => void restoreRecentSearches(user, undo.items).then(loadRecent)}
+          onClose={() => setUndo(null)}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -138,5 +192,6 @@ const styles = StyleSheet.create({
   page: { gap: spacing['space-4'], padding: spacing.gutter, paddingBottom: spacing['space-8'] },
   section: { gap: spacing['space-2'] },
   row: { flexDirection: 'row', gap: spacing['space-2'] },
+  divided: { paddingTop: spacing['space-3'], borderTopWidth: 1 },
   hit: { gap: spacing['space-1'], minHeight: size['touch-primary'], paddingHorizontal: spacing['space-4'], paddingVertical: spacing['space-3'], borderWidth: 2, borderRadius: radius['radius-md'] },
 });

@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { nodeDb } from '../testing/nodeDb.ts';
 import { migrateUserDb, USER_DB_VERSION } from './migrations.ts';
 import {
-  addBookmark, chapterBookmarks, getLastPosition, getSetting, listBookmarks, listRecentChapters, purgeDeleted,
+  addBookmark, addRecentSearch, chapterBookmarks, clearRecentSearches, getLastPosition, listRecentSearches, restoreRecentSearches, getSetting, listBookmarks, listRecentChapters, purgeDeleted,
   removeBookmark, restoreBookmark, setLastPosition, setSetting,
 } from './records.ts';
 
@@ -99,4 +99,26 @@ test('한 장의 책갈피를 지운 것 빼고 돌려준다', async () => {
   await addBookmark(db, 43004001);
   await removeBookmark(db, b);
   assert.deepEqual([...(await chapterBookmarks(db, 43, 3))], [[43003016, a]]);
+});
+
+test('최근에 찾은 낱말: 최근 것부터, 다시 찾으면 앞으로, 오래된 것은 버린다', async () => {
+  const db = await freshDb();
+  await addRecentSearch(db, '사랑', '2026-11-20T01:00:00.000Z');
+  await addRecentSearch(db, '목자', '2026-11-20T02:00:00.000Z');
+  await addRecentSearch(db, '  사랑 ', '2026-11-20T03:00:00.000Z');
+  await addRecentSearch(db, '', '2026-11-20T04:00:00.000Z');
+  assert.deepEqual((await listRecentSearches(db)).map((s) => s.query), ['사랑', '목자']);
+  for (let i = 0; i < 25; i++) await addRecentSearch(db, `낱말${i}`, `2026-11-21T00:00:${String(i).padStart(2, '0')}.000Z`);
+  assert.equal((await listRecentSearches(db, 100)).length, 20);
+  assert.equal((await listRecentSearches(db, 1))[0].query, '낱말24');
+});
+
+test('최근에 찾은 낱말 모두 지우기와 되돌리기', async () => {
+  const db = await freshDb();
+  await addRecentSearch(db, '사랑', '2026-11-20T01:00:00.000Z');
+  await addRecentSearch(db, '목자', '2026-11-20T02:00:00.000Z');
+  const removed = await clearRecentSearches(db);
+  assert.equal((await listRecentSearches(db)).length, 0);
+  await restoreRecentSearches(db, removed);
+  assert.deepEqual((await listRecentSearches(db)).map((s) => s.query), ['목자', '사랑']);
 });

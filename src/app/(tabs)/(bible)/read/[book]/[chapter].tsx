@@ -40,6 +40,7 @@ export default function Reader() {
   const { c } = useTheme();
   // 책갈피 표시는 절 번호와 같은 크기로 그린다.
   const numberSize = verseNumberMetrics(useDisplaySettings((s) => s.readStep)).fontSize;
+  const showNumbers = useDisplaySettings((s) => s.showVerseNumbers);
   const bible = useBibleDb();
   const user = useUserDb();
   const params = useLocalSearchParams<{ book: string; chapter: string; v?: string; from?: string }>();
@@ -192,11 +193,13 @@ export default function Reader() {
                 disabled={!!row.omitted}
                 onPress={() => selectVerse(row)}
                 style={({ pressed }) => [styles.verse, { backgroundColor: on || pressed ? c['primary-soft'] : 'transparent' }]}>
-                {/* 책갈피를 넣은 절은 절 번호 바로 앞에 책갈피 표시를 둔다. */}
-                <AppText variant="verse-number" tone="ink-muted" style={styles.number}>
-                  {marked ? <MaterialCommunityIcons name="bookmark" size={numberSize} color={c.primary} /> : null}
-                  {row.label}
-                </AppText>
+                {/* 책갈피를 넣은 절은 절 번호 바로 앞에 책갈피 표시를 둔다. 절 번호를 숨겨도 책갈피 표시는 남긴다. */}
+                {showNumbers || marked ? (
+                  <AppText variant="verse-number" tone="ink-muted" style={showNumbers ? styles.number : undefined}>
+                    {marked ? <MaterialCommunityIcons name="bookmark" size={numberSize} color={c.primary} /> : null}
+                    {showNumbers ? row.label : null}
+                  </AppText>
+                ) : null}
                 <AppText variant="read" tone={row.omitted ? 'ink-muted' : 'ink'} style={styles.text}>
                   {row.omitted ? '(없음)' : row.text}
                 </AppText>

@@ -85,6 +85,46 @@ export async function chapterBookmarks(db: Db, book: number, chapter: number): P
   return new Map(rows.map((r) => [r.vkey, r.id]));
 }
 
+// 최근에 찾은 낱말
+export type RecentSearch = { query: string; searchedAt: string };
+
+/** 같은 낱말을 다시 찾으면 맨 앞으로 올린다. 오래된 것은 keep개만 남긴다. */
+export async function addRecentSearch(db: Db, query: string, now = nowIso(), keep = 20): Promise<void> {
+  const q = query.trim();
+  if (!q) return;
+  await db.runAsync(
+    'INSERT INTO search_history (query, searched_at) VALUES (?, ?) ON CONFLICT (query) DO UPDATE SET searched_at = excluded.searched_at',
+    q,
+    now,
+  );
+  await db.runAsync(
+    'DELETE FROM search_history WHERE query NOT IN (SELECT query FROM search_history ORDER BY searched_at DESC LIMIT ?)',
+    keep,
+  );
+}
+
+export async function listRecentSearches(db: Db, limit = 5): Promise<RecentSearch[]> {
+  const rows = await db.getAllAsync<{ query: string; searched_at: string }>(
+    'SELECT query, searched_at FROM search_history ORDER BY searched_at DESC LIMIT ?',
+    limit,
+  );
+  return rows.map((r) => ({ query: r.query, searchedAt: r.searched_at }));
+}
+
+/** 모두 지우고, [되돌리기]에 쓸 수 있게 지운 것을 돌려준다. */
+export async function clearRecentSearches(db: Db): Promise<RecentSearch[]> {
+  const all = await listRecentSearches(db, 1000);
+  await db.runAsync('DELETE FROM search_history');
+  return all;
+}
+
+/** 되돌리기 */
+export async function restoreRecentSearches(db: Db, items: RecentSearch[]): Promise<void> {
+  for (const s of items) {
+    await db.runAsync('INSERT OR REPLACE INTO search_history (query, searched_at) VALUES (?, ?)', s.query, s.searchedAt);
+  }
+}
+
 /** 지운 지 days일이 지난 기록을 실제로 지운다. */
 export async function purgeDeleted(db: Db, now = nowIso(), days = 30): Promise<number> {
   const cutoff = new Date(Date.parse(now) - days * 24 * 60 * 60 * 1000).toISOString();
