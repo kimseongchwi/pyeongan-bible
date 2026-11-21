@@ -19,8 +19,10 @@ body{margin:0}
 <div data-theme="{{theme}}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-sans);">
   <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="성경 통독" back-label="뒤로 가기"></x-import>
   <main style="flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 16px 20px 24px;">
-    <p class="ui-body" style="margin: 0; color: var(--ink-muted);">1년에 한 번 읽기 · 하루 3~4장 · 창세기부터 차례대로</p>
-    <x-import component-from-global-scope="Pyeongan.ContinueCard" label="오늘 읽을 말씀" reference="민수기 24~26장" action-label="읽기 시작"></x-import>
+    <section aria-label="오늘 읽을 말씀" style="display: flex; flex-direction: column; gap: 8px;">
+      <h2 class="ui-title" style="margin: 0; color: var(--ink);">오늘 읽을 말씀</h2>
+      <x-import component-from-global-scope="Pyeongan.ContinueCard" label="성경 전체" reference="민수기 24~26장" action-label="읽기 시작"></x-import>
+    </section>
     <section aria-label="진행" style="display: flex; flex-direction: column; gap: 12px;">
       <h2 class="ui-title" style="margin: 0; color: var(--ink);">어디까지 읽었나요</h2>
       <p class="ui-body" style="margin: 0; color: var(--ink);">전체 1,189장 중 140장 · 12%</p>
@@ -28,9 +30,6 @@ body{margin:0}
         <div style="width: 12%; height: 100%; background: var(--primary);"></div>
       </div>
       <p class="ui-body" style="margin: 0; color: var(--ink-muted);">창세기부터 민수기 23장까지 읽었어요.</p>
-    </section>
-    <section aria-label="안내" style="padding: 16px; border-radius: 12px; background: var(--sepia);">
-      <p class="ui-body" style="margin: 0; color: var(--ink);">하루 못 읽어도 괜찮아요. 밀린 분량이 쌓이지 않고, 다음에 연 날 오늘 분량부터 이어 읽어요.</p>
     </section>
     <div style="flex-grow: 1;"></div>
     <x-import component-from-global-scope="Pyeongan.BigButton" block="{{yes}}">계획 바꾸기</x-import>

@@ -14,7 +14,7 @@
     "Search.dc.html": { "x": 2820, "y": 0, "w": 390, "h": 844, "title": "⑥ 말씀 검색", "is_interactive": true },
     "Records.dc.html": { "x": 0, "y": 1264, "w": 390, "h": 844, "title": "⑧ 기록", "is_interactive": true },
     "Display.dc.html": { "x": 470, "y": 1264, "w": 390, "h": 844, "title": "⑪ 화면 설정", "is_interactive": true },
-    "Audio.dc.html": { "x": 940, "y": 1264, "w": 390, "h": 844, "title": "⑦ 듣기 (V1)", "is_interactive": true },
+    "Audio.dc.html": { "x": 940, "y": 1264, "w": 390, "h": 844, "title": "⑦ 듣는 중", "is_interactive": true },
     "Plan.dc.html": { "x": 1410, "y": 1264, "w": 390, "h": 844, "title": "⑨ 통독 (V1)" },
     "Explain.dc.html": { "x": 1880, "y": 1264, "w": 390, "h": 844, "title": "⑩ 쉬운 설명 (V2)" },
     "SearchStart.dc.html": { "x": 2350, "y": 1264, "w": 390, "h": 844, "title": "⑥ 말씀 검색 · 처음" },

@@ -3,7 +3,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 
 import { DataProvider } from '@/data/DataProvider';
 import { DisplaySettingsSync } from '@/features/display/DisplaySettingsSync';
@@ -25,7 +25,16 @@ export default function RootLayout() {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <DataProvider
         loading={message('성경을 준비하고 있어요…')}
-        failed={() => message('성경을 열지 못했어요. 앱을 다시 실행해 주세요.')}>
+        failed={(e) => {
+          console.error('성경을 열지 못함', e);
+          // 웹판은 브라우저 저장 공간(navigator.storage)이 있어야 성경을 연다. 카카오톡 같은 앱 속 브라우저나 https가 아닌 주소에서는 없다.
+          if (Platform.OS === 'web' && e.message.includes('navigator.storage'))
+            return message('여기서는 열 수 없어요. 카카오톡 같은 앱 안의 브라우저 말고 삼성인터넷·크롬 앱이나 Expo Go로 열어 주세요.');
+          // 웹판은 같은 성경 파일을 한 탭에서만 열 수 있다(OPFS Access Handle은 하나만).
+          if (Platform.OS === 'web' && e.message.includes('Access Handle'))
+            return message('다른 창이나 탭에서 이미 열려 있어요. 그 창을 닫고 이 화면을 새로 고쳐 주세요.');
+          return message('성경을 열지 못했어요. 앱을 다시 실행해 주세요.');
+        }}>
         <DisplaySettingsSync />
         <Screens loading={message('성경을 준비하고 있어요…')} />
       </DataProvider>

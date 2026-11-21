@@ -24,7 +24,7 @@ import {
   restoreNote,
   type HighlightColor,
 } from '@/data/user/records';
-import { chapterTitle } from '@/features/reader/chapterNav';
+import { chapterTitle } from '@/lib/chapterNav';
 import { openChapter } from '@/features/reader/routes';
 import { relativeDay } from '@/lib/relativeTime';
 import { verseRef } from '@/lib/verseText';

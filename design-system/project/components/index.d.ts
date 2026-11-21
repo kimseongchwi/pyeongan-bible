@@ -36,7 +36,7 @@ export declare function BookGrid(props: BookGridProps): React.ReactElement;
 export interface NumberGridProps { count: number; selected?: number; columns?: number; unit?: '장' | '절'; label?: string }
 export declare function NumberGrid(props: NumberGridProps): React.ReactElement;
 
-/** 홈의 이어 읽기 카드: 마지막 위치 + [계속 읽기]. */
+/** 홈의 이어 읽기 카드: 마지막 위치 + [이어 읽기]. */
 export interface ContinueCardProps { reference: string; ago?: string; label?: string; actionLabel?: string; onContinue?: () => void }
 export declare function ContinueCard(props: ContinueCardProps): React.ReactElement;
 
@@ -51,7 +51,7 @@ export interface VerseRowProps {
 }
 export declare function VerseRow(props: VerseRowProps): React.ReactElement;
 
-/** 절을 고르면 올라오는 하단 메뉴: 책갈피·형광펜·메모·복사·보내기·쉬운 설명. */
+/** 절을 고르면 올라오는 하단 메뉴: 책갈피·형광펜·메모·복사·공유·쉬운 설명. */
 export interface VerseActionSheetProps { reference?: string; actions?: { label: string; icon?: React.ReactNode }[] }
 export declare function VerseActionSheet(props: VerseActionSheetProps): React.ReactElement;
 

@@ -103,6 +103,7 @@ export default function Display() {
           <SegmentedTabs accessibilityLabel="바탕색" value={s.background} onChange={s.setBackground} options={BACKGROUND_OPTIONS} />
           <AppText tone="ink-muted">휴대폰 설정을 따르면 휴대폰이 어두운 모드일 때 앱도 어두워져요.</AppText>
         </View>
+
       </ScrollView>
     </SafeAreaView>
   );

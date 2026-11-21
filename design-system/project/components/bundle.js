@@ -37,7 +37,8 @@
   function ReaderBottomBar(props) {
     return h('nav', { className: 'pb-readerbar', 'aria-label': '장 이동' },
       h(BigButton, { onClick: props.onPrev }, '이전 장'),
-      h(BigButton, { onClick: props.onListen }, '듣기'),
+      // 듣는 중이면 가운데 버튼이 [■ 멈추기]로 바뀐다(2026-11-21).
+      h(BigButton, { onClick: props.onListen }, props.playing ? '■ 멈추기' : '▶ 듣기'),
       h(BigButton, { variant: 'primary', onClick: props.onNext }, '다음 장'));
   }
 
@@ -104,10 +105,10 @@
 
   function ContinueCard(props) {
     return h('section', { className: 'pb-continue', 'aria-label': '이어 읽기' },
-      h('p', { className: 'pb-continue__label ui-body' }, props.label || '이어 읽기'),
+      props.label ? h('p', { className: 'pb-continue__label ui-body' }, props.label) : null,
       h('p', { className: 'pb-continue__ref ui-headline' }, props.reference),
       props.ago ? h('p', { className: 'pb-continue__meta ui-body' }, props.ago) : null,
-      h(BigButton, { variant: 'primary', block: true, onClick: props.onContinue }, props.actionLabel || '계속 읽기'));
+      h(BigButton, { variant: 'primary', block: true, onClick: props.onContinue }, props.actionLabel || '이어 읽기'));
   }
 
   function VerseRow(props) {
@@ -128,7 +129,7 @@
       { label: '형광펜', icon: '▬' },
       { label: '메모', icon: '✎' },
       { label: '복사', icon: '⧉' },
-      { label: '보내기', icon: '↗' },
+      { label: '공유', icon: '↗' },
       { label: '쉬운 설명', icon: '?' }
     ];
     return h('div', { className: 'pb-sheet', role: 'dialog', 'aria-label': (props.reference || '선택한 절') + ' 메뉴' },

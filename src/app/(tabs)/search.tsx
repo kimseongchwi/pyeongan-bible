@@ -11,7 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { countVerses, searchTerms, searchVerses, type SearchHit, type Testament } from '@/data/bible/search';
 import { useBibleDb, useUserDb } from '@/data/DataProvider';
 import { addRecentSearch, clearRecentSearches, listRecentSearches, restoreRecentSearches, type RecentSearch } from '@/data/user/records';
-import { chapterTitle } from '@/features/reader/chapterNav';
+import { chapterTitle } from '@/lib/chapterNav';
 import { openChapter } from '@/features/reader/routes';
 import { parseReference } from '@/features/search/referenceParser';
 import { BOOKS } from '@/lib/books';

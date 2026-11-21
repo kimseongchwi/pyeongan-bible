@@ -1,4 +1,4 @@
-/** 홈(목업 ② 홈): 이어 읽기 카드, 성경 통독, 최근에 읽은 말씀. 성경·검색·기록은 아래 탭 바로 간다. */
+/** 홈(목업 ② 홈): 마지막으로 읽은 말씀(위치 + [이어 읽기]), 성경 통독(오늘 분량), 최근에 읽은 말씀. 성경·검색·기록은 아래 탭 바로 간다. */
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useUserDb } from '@/data/DataProvider';
 import { chaptersReadSince, getLastPosition, getPlan, listRecentChapters } from '@/data/user/records';
-import { chapterTitle } from '@/features/reader/chapterNav';
+import { chapterTitle } from '@/lib/chapterNav';
 import { openChapter } from '@/features/reader/routes';
 import { BOOKS } from '@/lib/books';
 import { planInfo, planProgress, portionTitle } from '@/lib/readingPlan';
@@ -18,7 +18,7 @@ import { ChapterRow } from '@/ui/ChapterRow';
 import { radius, spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
-type Last = { book: number; chapter: number; verse: number; when: string };
+type Last = { book: number; chapter: number; verse: number };
 type Recent = { book: number; chapter: number; when: string };
 
 export default function Home() {
@@ -26,14 +26,15 @@ export default function Home() {
   const user = useUserDb();
   const [last, setLast] = useState<Last | null>(null);
   const [recent, setRecent] = useState<Recent[]>([]);
-  const [todayPlan, setTodayPlan] = useState<string | null>(null);
+  /** 통독: 계획이 없으면 null. portion은 오늘 분량("민수기 24~26장", 다 읽었으면 빈 글) */
+  const [todayPlan, setTodayPlan] = useState<{ title: string; portion: string } | null>(null);
 
   // 본문을 읽고 돌아올 때마다 새로 고친다.
   useFocusEffect(
     useCallback(() => {
       void (async () => {
         const p = await getLastPosition(user);
-        setLast(p ? { ...fromVkey(p.vkey), when: relativeDay(p.updatedAt) } : null);
+        setLast(p ? fromVkey(p.vkey) : null);
         const rows = await listRecentChapters(user, 4);
         // 이어 읽기 카드와 같은 장은 빼고 셋까지
         const current = p ? fromVkey(p.vkey) : null;
@@ -47,7 +48,7 @@ export default function Home() {
         const active = await getPlan(user);
         const plan = active ? planInfo(active.plan) : undefined;
         if (!active || !plan) setTodayPlan(null);
-        else setTodayPlan(portionTitle(planProgress(plan, await chaptersReadSince(user, active.startedAt)).today));
+        else setTodayPlan({ title: plan.title, portion: portionTitle(planProgress(plan, await chaptersReadSince(user, active.startedAt)).today) });
       })();
     }, [user]),
   );
@@ -64,14 +65,17 @@ export default function Home() {
       </View>
       <ScrollView contentContainerStyle={styles.page}>
         {last ? (
-          <View style={[styles.card, { backgroundColor: c['primary-soft'] }]}>
-            <AppText tone="ink-muted">이어 읽기</AppText>
-            <AppText variant="ui-headline">
-              {BOOKS[last.book - 1].name} {last.chapter}
-              {psalm ? '편' : '장'} {last.verse}절
+          <View style={styles.section}>
+            <AppText variant="ui-title" accessibilityRole="header">
+              마지막으로 읽은 말씀
             </AppText>
-            <AppText tone="ink-muted">{last.when} 읽었어요</AppText>
-            <BigButton block variant="primary" label="계속 읽기" onPress={() => openChapter(last.book, last.chapter, last.verse, { from: '/' })} />
+            <View style={[styles.card, { backgroundColor: c['primary-soft'] }]}>
+              <AppText variant="ui-headline">
+                {BOOKS[last.book - 1].name} {last.chapter}
+                {psalm ? '편' : '장'} {last.verse}절
+              </AppText>
+              <BigButton block variant="primary" label="이어 읽기" onPress={() => openChapter(last.book, last.chapter, last.verse, { from: '/' })} />
+            </View>
           </View>
         ) : (
           <View style={[styles.card, { backgroundColor: c['primary-soft'] }]}>
@@ -81,15 +85,15 @@ export default function Home() {
           </View>
         )}
 
-        {/* 성경 통독(목업 ② 홈, ⑨): 계획이 있으면 오늘 분량, 없으면 시작하기 */}
+        {/* 성경 통독(목업 ② 홈, ⑨): 계획이 있으면 칸 안에 오늘 분량과 계획 이름, 없으면 시작하기. 누르면 통독 화면. */}
         <View style={styles.section}>
           <AppText variant="ui-title" accessibilityRole="header">
             성경 통독
           </AppText>
           <BigButton
             block
-            label={todayPlan === null ? '통독 시작하기' : '통독 이어 읽기'}
-            sub={todayPlan === null ? '계획을 골라 시작해요' : todayPlan || '다 읽었어요'}
+            label={todayPlan === null ? '통독 시작하기' : todayPlan.portion || '다 읽었어요'}
+            sub={todayPlan === null ? '계획을 골라 시작해요' : `${todayPlan.title} 통독`}
             onPress={() => router.push('/plan')}
           />
         </View>

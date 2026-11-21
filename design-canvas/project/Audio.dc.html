@@ -19,14 +19,13 @@ body{margin:0}
 <div data-theme="{{theme}}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-sans);">
   <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="요한복음 3장" back-label="뒤로 가기"></x-import>
   <main style="flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px 20px 16px;">
-    <p class="ui-body" style="margin: 0; color: var(--ink-muted);">듣는 동안 화면을 켜 둘게요.</p>
     <div class="pb-verses" aria-label="요한복음 3장 본문, 개역한글판">
       <x-import component-from-global-scope="Pyeongan.VerseRow" number="15" text="이는 저를 믿는 자마다 영생을 얻게 하려 하심이니라"></x-import>
       <x-import component-from-global-scope="Pyeongan.VerseRow" number="16" selected="{{yes}}" text="하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 저를 믿는 자마다 멸망치 않고 영생을 얻게 하려 하심이니라"></x-import>
       <x-import component-from-global-scope="Pyeongan.VerseRow" number="17" text="하나님이 그 아들을 세상에 보내신 것은 세상을 심판하려 하심이 아니요 저로 말미암아 세상이 구원을 받게하려 하심이라"></x-import>
     </div>
   </main>
-  <x-import component-from-global-scope="Pyeongan.AudioPanel" reference="요한복음 3장" verse="{{n16}}" speed="보통" timer="30분"></x-import>
+  <x-import component-from-global-scope="Pyeongan.ReaderBottomBar" playing="{{yes}}"></x-import>
   <x-import component-from-global-scope="Pyeongan.TabBar" value="bible"></x-import>
 </div>
 </x-dc>

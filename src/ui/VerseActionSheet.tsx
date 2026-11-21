@@ -1,6 +1,6 @@
 /**
  * 절 메뉴(디자인 시스템 VerseActionSheet). 절을 누르면 아래에서 올라온다.
- * 버튼은 책갈피·형광펜·메모·복사·보내기 다섯 개(쉬운 설명은 옛말 풀이를 만들 때 더한다).
+ * 버튼은 책갈피·형광펜·메모·복사·공유·여기부터 듣기 여섯 개(쉬운 설명은 옛말 풀이를 만들 때 더한다).
  * [형광펜]을 누르면 같은 자리에서 색 고르기(노란색·초록색·파란색·형광펜 지우기)로 바뀐다(목업 ⑤-2).
  * 데이터에는 닿지 않고, 누른 것을 화면에 알려 주기만 한다.
  */
@@ -15,7 +15,7 @@ import { KeepAllText } from './KeepAllText';
 import { radius, size, spacing } from './tokens';
 import { useTheme } from './useTheme';
 
-export type VerseAction = 'bookmark' | 'memo' | 'copy' | 'share';
+export type VerseAction = 'bookmark' | 'memo' | 'copy' | 'share' | 'listen';
 export type HighlightChoice = 'yellow' | 'green' | 'blue';
 
 const COLOR_LABELS: Record<HighlightChoice, string> = { yellow: '노란색', green: '초록색', blue: '파란색' };
@@ -47,7 +47,8 @@ export function VerseActionSheet({ title, bookmarked, highlight, hasNote, onActi
     { key: 'highlight', icon: 'marker', label: '형광펜' },
     { key: 'memo', icon: 'note-edit-outline', label: hasNote ? '메모 보기' : '메모' },
     { key: 'copy', icon: 'content-copy', label: '복사' },
-    { key: 'share', icon: 'share-variant-outline', label: '보내기' },
+    { key: 'share', icon: 'share-variant-outline', label: '공유' },
+    { key: 'listen', icon: 'volume-high', label: '여기부터 듣기' },
   ];
 
   const tile = (key: string, label: string, onPress: () => void, top: React.ReactNode, selected = false) => (

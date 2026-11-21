@@ -1,7 +1,7 @@
 /** 장·절 고르기(목업 ④): 장을 누르면 [N장 처음부터 읽기]와 절 번호가 나온다. */
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getChapter, type VerseRow } from '@/data/bible/queries';
@@ -43,15 +43,9 @@ export default function ChapterPicker() {
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
       <ScreenHeader title={info.name} onBack={() => goBack('/books')} />
       <ScrollView contentContainerStyle={styles.page}>
-        <View style={styles.titleRow}>
-          <AppText variant="ui-title" style={styles.grow}>
-            {unit} 고르기
-          </AppText>
-          <AppText tone="ink-muted">
-            모두 {info.chapters}
-            {unit}
-          </AppText>
-        </View>
+        <AppText variant="ui-title" accessibilityRole="header">
+          {unit} 고르기
+        </AppText>
         <ChoiceGrid
           kind="number"
           columns={5}
@@ -62,12 +56,9 @@ export default function ChapterPicker() {
         {chapter ? (
           <>
             <BigButton block variant="primary" label={`${chapter}${unit} 처음부터 읽기`} onPress={() => openChapter(book, chapter)} />
-            <View style={[styles.titleRow, styles.divider, { borderTopColor: c.line }]}>
-              <AppText variant="ui-title" style={styles.grow}>
-                절로 바로 가기
-              </AppText>
-              <AppText tone="ink-muted">안 골라도 돼요</AppText>
-            </View>
+            <AppText variant="ui-title" accessibilityRole="header" style={[styles.divider, { borderTopColor: c.line }]}>
+              절로 바로 가기
+            </AppText>
             <ChoiceGrid
               kind="number"
               columns={6}
@@ -83,7 +74,5 @@ export default function ChapterPicker() {
 
 const styles = StyleSheet.create({
   page: { gap: spacing['space-4'], padding: spacing.gutter, paddingBottom: spacing['space-8'] },
-  titleRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing['space-3'] },
   divider: { borderTopWidth: 1, paddingTop: spacing['space-3'] },
-  grow: { flex: 1 },
 });

@@ -1,5 +1,5 @@
 /** 이전·다음 장 계산. 책의 끝에서는 다음 책 1장으로, 처음에서는 앞 책의 마지막 장으로 넘어간다. */
-import { BOOKS } from '../../lib/books.ts';
+import { BOOKS } from './books.ts';
 
 export type ChapterRef = { book: number; chapter: number };
 

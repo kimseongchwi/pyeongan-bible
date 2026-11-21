@@ -20,21 +20,20 @@ body{margin:0}
   <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="통독 계획 고르기" back-label="뒤로 가기"></x-import>
   <main style="flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 24px;">
     <section style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface);">
-      <h2 class="ui-title" style="margin: 0; color: var(--ink);">성경 1년</h2>
-      <p class="ui-body" style="margin: 0; color: var(--ink-muted);">창세기부터 요한계시록까지 · 하루 3~4장</p>
+      <h2 class="ui-title" style="margin: 0; color: var(--ink);">성경 전체</h2>
+      <p class="ui-body" style="margin: 0; color: var(--ink-muted);">창세기부터 요한계시록까지</p>
       <x-import component-from-global-scope="Pyeongan.BigButton" variant="primary" block="{{yes}}">이 계획으로 시작</x-import>
     </section>
     <section style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface);">
-      <h2 class="ui-title" style="margin: 0; color: var(--ink);">신약 3개월</h2>
-      <p class="ui-body" style="margin: 0; color: var(--ink-muted);">마태복음부터 요한계시록까지 · 하루 2~3장</p>
-      <x-import component-from-global-scope="Pyeongan.BigButton" block="{{yes}}">이 계획으로 시작</x-import>
+      <h2 class="ui-title" style="margin: 0; color: var(--ink);">구약</h2>
+      <p class="ui-body" style="margin: 0; color: var(--ink-muted);">창세기부터 말라기까지</p>
+      <x-import component-from-global-scope="Pyeongan.BigButton" variant="primary" block="{{yes}}">이 계획으로 시작</x-import>
     </section>
-    <section style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface);">
-      <h2 class="ui-title" style="margin: 0; color: var(--ink);">시편·잠언 2개월</h2>
-      <p class="ui-body" style="margin: 0; color: var(--ink-muted);">시편과 잠언 · 하루 3장</p>
-      <x-import component-from-global-scope="Pyeongan.BigButton" block="{{yes}}">이 계획으로 시작</x-import>
+    <section style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 2px solid var(--primary); border-radius: 12px; background: var(--surface);">
+      <h2 class="ui-title" style="margin: 0; color: var(--ink);">신약</h2>
+      <p class="ui-body" style="margin: 0; color: var(--ink-muted);">마태복음부터 요한계시록까지</p>
+      <p role="status" class="ui-button" style="margin: 0; display: flex; align-items: center; justify-content: center; min-height: 56px; box-sizing: border-box; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink);">✓ 지금 하고 있는 계획</p>
     </section>
-    <p class="ui-body" style="margin: 0; color: var(--ink-muted);">하루 못 읽어도 괜찮아요. 다음에 연 날 이어서 읽어요.</p>
   </main>
   <x-import component-from-global-scope="Pyeongan.TabBar" value="home"></x-import>
 </div>

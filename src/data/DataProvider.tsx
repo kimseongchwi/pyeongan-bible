@@ -18,8 +18,15 @@ const UserDbContext = createContext<SQLiteDatabase | null>(null);
 type Props = { children: ReactNode; loading: ReactNode; failed: (error: Error) => ReactNode };
 
 export function DataProvider({ children, loading, failed }: Props) {
+  // bible.db를 열지 못하면(예: 웹판을 https가 아닌 주소로 연 경우) 빨간 오류 화면 대신 안내를 보여 준다.
+  // SQLiteProvider는 화면을 그리는 도중에 onError를 부르므로, 상태는 그리기가 끝난 뒤에 바꾼다(그리기 중 상태 바꾸기 경고 방지).
+  const [bibleError, setBibleError] = useState<Error | null>(null);
+  if (bibleError) return failed(bibleError);
   return (
-    <SQLiteProvider databaseName={BIBLE_DB_NAME} assetSource={{ assetId: require('../../assets/db/bible.db') }}>
+    <SQLiteProvider
+      databaseName={BIBLE_DB_NAME}
+      assetSource={{ assetId: require('../../assets/db/bible.db') }}
+      onError={(e) => setTimeout(() => setBibleError(e), 0)}>
       <UserDbLoader loading={loading} failed={failed}>
         {children}
       </UserDbLoader>

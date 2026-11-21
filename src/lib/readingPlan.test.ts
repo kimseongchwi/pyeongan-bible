@@ -6,8 +6,12 @@ import { dayRange, planChapters, planInfo, planProgress, portionTitle, PLANS } f
 
 const read = (...keys: string[]) => new Set(keys);
 
-test('계획의 장 수: 성경 1,189장, 신약 260장, 시편·잠언 181장', () => {
-  assert.deepEqual(PLANS.map((p) => planChapters(p).length), [1189, 260, 181]);
+test('계획의 장 수: 성경 1,189장, 구약 929장, 신약 260장', () => {
+  assert.deepEqual(PLANS.map((p) => planChapters(p).length), [1189, 929, 260]);
+});
+
+test('예전 계획(시편·잠언)도 이어서 볼 수 있다', () => {
+  assert.equal(planChapters(planInfo('pspr-2m')!).length, 181);
 });
 
 test('하루 분량은 고르게 나뉘고 빠지는 장이 없다', () => {

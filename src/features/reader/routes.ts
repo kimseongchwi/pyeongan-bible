@@ -14,14 +14,12 @@ export function toOrigin(value: string | undefined): Origin | undefined {
   return value !== undefined && ORIGINS.includes(value) ? (value as Origin) : undefined;
 }
 
-/** play: 열자마자 듣기를 이어 간다(장 끝까지 듣고 다음 장으로 넘어갈 때) */
-type OpenOptions = { mode?: 'push' | 'replace'; from?: Origin; play?: boolean };
+type OpenOptions = { mode?: 'push' | 'replace'; from?: Origin };
 
-export function openChapter(book: number, chapter: number, verse?: number, { mode = 'push', from, play }: OpenOptions = {}) {
+export function openChapter(book: number, chapter: number, verse?: number, { mode = 'push', from }: OpenOptions = {}) {
   const params: Record<string, string> = { book: String(book), chapter: String(chapter) };
   if (verse) params.v = String(verse);
   if (from) params.from = from;
-  if (play) params.play = '1';
   const target = { pathname: '/read/[book]/[chapter]' as const, params: params as { book: string; chapter: string } };
   if (mode === 'replace') router.replace(target);
   else router.push(target);

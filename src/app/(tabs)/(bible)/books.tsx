@@ -1,4 +1,4 @@
-/** 성경 찾기: 장절 바로 가기, 읽은 말씀(장), 구약·신약 성경 고르기(목업 ③) */
+/** 성경 찾기: 장절 바로 가기, 최근에 읽은 말씀(5장까지), 구약·신약 성경 고르기(목업 ③) */
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { findVerse } from '@/data/bible/queries';
 import { useBibleDb, useUserDb } from '@/data/DataProvider';
 import { listRecentChapters } from '@/data/user/records';
-import { chapterTitle, type ChapterRef } from '@/features/reader/chapterNav';
+import { chapterTitle, type ChapterRef } from '@/lib/chapterNav';
 import { openBook, openChapter } from '@/features/reader/routes';
 import { PARSE_ERROR_MESSAGES, parseReference } from '@/features/search/referenceParser';
 import { BOOKS } from '@/lib/books';
@@ -43,7 +43,7 @@ export default function Books() {
   // 본문을 읽고 돌아올 때마다 읽은 말씀을 새로 읽는다.
   useFocusEffect(
     useCallback(() => {
-      void listRecentChapters(user, 3).then((rows) => setRecent(rows.map((r) => ({ book: r.book, chapter: r.chapter, when: relativeDay(r.readAt) }))));
+      void listRecentChapters(user, 5).then((rows) => setRecent(rows.map((r) => ({ book: r.book, chapter: r.chapter, when: relativeDay(r.readAt) }))));
     }, [user]),
   );
 
@@ -91,11 +91,12 @@ export default function Books() {
         {recent.length > 0 && (
           <View style={[styles.section, styles.divided, { borderTopColor: c.line }]}>
             <AppText variant="ui-title" accessibilityRole="header">
-              읽은 말씀
+              최근에 읽은 말씀
             </AppText>
             {recent.map((r) => (
               <ChapterRow key={`${r.book}:${r.chapter}`} title={chapterTitle(r)} when={r.when} onPress={() => openChapter(r.book, r.chapter)} />
             ))}
+            <AppText tone="ink-muted">최근 5장까지 보여요.</AppText>
           </View>
         )}
 

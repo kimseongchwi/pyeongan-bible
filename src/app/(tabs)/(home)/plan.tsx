@@ -1,7 +1,9 @@
 /**
  * 성경 통독(목업 ⑨, ⑨-1). 홈의 '성경 통독'에서 연다.
- * - 계획이 없거나 [계획 바꾸기]를 누르면 계획 고르기: 성경 1년 · 신약 3개월 · 시편·잠언 2개월.
- * - 계획이 있으면: 오늘 읽을 말씀, 어디까지 읽었나요(장 수·막대), 안내.
+ * - 계획이 없거나 [계획 바꾸기]를 누르면 계획 고르기: 성경 전체 · 구약 · 신약.
+ *   고를 수 있는 계획은 진한 [이 계획으로 시작], 지금 하는 계획은 흰 칸 '✓ 지금 하고 있는 계획'.
+ *   기간·하루 장 수는 화면에 쓰지 않는다(2026-11-21).
+ * - 계획이 있으면: 오늘 읽을 말씀, 어디까지 읽었나요(장 수·막대).
  * - 하루 못 읽어도 밀린 분량이 쌓이지 않는다. 계획을 시작한 뒤 연 장을 읽은 것으로 센다.
  * - 계획 바꾸기·그만하기는 확인 창 없이 하고 10초 동안 [되돌리기].
  */
@@ -12,13 +14,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useUserDb } from '@/data/DataProvider';
 import { chaptersReadSince, endPlan, getPlan, restorePlan, startPlan, type ActivePlan } from '@/data/user/records';
-import { chapterTitle } from '@/features/reader/chapterNav';
+import { chapterTitle } from '@/lib/chapterNav';
 import { goBack, openChapter } from '@/features/reader/routes';
 import { planChapters, planInfo, planProgress, PLANS, portionTitle, type PlanInfo, type PlanProgress } from '@/lib/readingPlan';
 import { AppText } from '@/ui/AppText';
 import { BigButton } from '@/ui/BigButton';
 import { ScreenHeader } from '@/ui/ScreenHeader';
-import { radius, spacing } from '@/ui/tokens';
+import { radius, size, spacing } from '@/ui/tokens';
 import { UndoSnackbar } from '@/ui/UndoSnackbar';
 import { useTheme } from '@/ui/useTheme';
 
@@ -62,12 +64,11 @@ export default function Plan() {
   if (!state) return <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }} />;
   const showChooser = choosing || !state.active || !state.plan;
 
+  const back = () => (choosing && state.active ? setChoosing(false) : goBack('/'));
+
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScreenHeader
-        title={showChooser ? '통독 계획 고르기' : '성경 통독'}
-        onBack={() => (choosing && state.active ? setChoosing(false) : goBack('/'))}
-      />
+      <ScreenHeader title={showChooser ? '통독 계획 고르기' : '성경 통독'} onBack={back} />
       <ScrollView contentContainerStyle={styles.page}>
         {showChooser ? (
           <>
@@ -80,14 +81,13 @@ export default function Plan() {
                   </AppText>
                   <AppText tone="ink-muted">{p.description}</AppText>
                   {current ? (
-                    <AppText tone="primary">지금 하고 있는 계획이에요</AppText>
+                    <CurrentMark />
                   ) : (
-                    <BigButton block variant={p.id === 'bible-1y' ? 'primary' : 'secondary'} label="이 계획으로 시작" accessibilityLabel={`${p.title}, 이 계획으로 시작`} onPress={() => void choose(p.id)} />
+                    <BigButton block variant="primary" label="이 계획으로 시작" accessibilityLabel={`${p.title}, 이 계획으로 시작`} onPress={() => void choose(p.id)} />
                   )}
                 </View>
               );
             })}
-            <AppText tone="ink-muted">하루 못 읽어도 괜찮아요. 다음에 연 날 이어서 읽어요.</AppText>
             {state.active ? <BigButton block label="통독 그만하기" onPress={() => void stop()} /> : null}
           </>
         ) : (
@@ -106,6 +106,16 @@ export default function Plan() {
   );
 }
 
+/** 지금 하는 계획 표시: 누를 수 없는 흰 칸. 고를 수 있는 계획은 진한 [이 계획으로 시작]이라 바로 구분된다. */
+function CurrentMark() {
+  const { c } = useTheme();
+  return (
+    <View accessible accessibilityLabel="지금 하고 있는 계획" style={[styles.current, { borderColor: c['line-strong'], backgroundColor: c.surface }]}>
+      <AppText variant="ui-button">✓ 지금 하고 있는 계획</AppText>
+    </View>
+  );
+}
+
 function Status({ plan, progress, onChange }: { plan: PlanInfo; progress: PlanProgress; onChange: () => void }) {
   const { c } = useTheme();
   const percent = Math.floor((progress.done / progress.total) * 100);
@@ -116,23 +126,24 @@ function Status({ plan, progress, onChange }: { plan: PlanInfo; progress: PlanPr
 
   return (
     <>
-      <AppText tone="ink-muted">
-        {plan.title} · {plan.description}
-      </AppText>
-
-      <View style={[styles.today, { backgroundColor: c['primary-soft'] }]}>
-        {today.length > 0 ? (
-          <>
-            <AppText tone="ink-muted">오늘 읽을 말씀</AppText>
-            <AppText variant="ui-headline">{portionTitle(today)}</AppText>
-            <BigButton block variant="primary" label="읽기 시작" onPress={() => openChapter(today[0].book, today[0].chapter, undefined, { from: '/plan' })} />
-          </>
-        ) : (
-          <>
-            <AppText variant="ui-headline">다 읽었어요</AppText>
-            <AppText>이 계획의 말씀을 끝까지 읽었어요. 새 계획을 골라 다시 시작할 수 있어요.</AppText>
-          </>
-        )}
+      <View style={styles.section}>
+        <AppText variant="ui-title" accessibilityRole="header">
+          오늘 읽을 말씀
+        </AppText>
+        <View style={[styles.today, { backgroundColor: c['primary-soft'] }]}>
+          {today.length > 0 ? (
+            <>
+              <AppText tone="ink-muted">{plan.title}</AppText>
+              <AppText variant="ui-headline">{portionTitle(today)}</AppText>
+              <BigButton block variant="primary" label="읽기 시작" onPress={() => openChapter(today[0].book, today[0].chapter, undefined, { from: '/plan' })} />
+            </>
+          ) : (
+            <>
+              <AppText variant="ui-headline">다 읽었어요</AppText>
+              <AppText>{plan.title} 통독을 끝까지 읽었어요. 새 계획을 골라 다시 시작할 수 있어요.</AppText>
+            </>
+          )}
+        </View>
       </View>
 
       <View style={styles.section}>
@@ -158,10 +169,6 @@ function Status({ plan, progress, onChange }: { plan: PlanInfo; progress: PlanPr
         </AppText>
       </View>
 
-      <View style={[styles.note, { backgroundColor: c.sepia }]}>
-        <AppText>하루 못 읽어도 괜찮아요. 밀린 분량이 쌓이지 않고, 다음에 연 날 오늘 분량부터 이어 읽어요.</AppText>
-      </View>
-
       <BigButton block label="계획 바꾸기" onPress={onChange} />
     </>
   );
@@ -172,6 +179,6 @@ const styles = StyleSheet.create({
   card: { gap: spacing['space-2'], padding: spacing['space-4'], borderWidth: 2, borderRadius: radius['radius-md'] },
   today: { gap: spacing['space-2'], padding: spacing['space-4'], borderRadius: radius['radius-lg'] },
   section: { gap: spacing['space-2'] },
+  current: { minHeight: size['touch-primary'], alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderRadius: radius['radius-md'] },
   bar: { height: 16, borderWidth: 1, borderRadius: radius['radius-sm'], overflow: 'hidden' },
-  note: { padding: spacing['space-4'], borderRadius: radius['radius-md'] },
 });
