@@ -23,6 +23,7 @@
     "PlanChoose.dc.html": { "x": 3760, "y": 1264, "w": 390, "h": 844, "title": "⑨-1 통독 계획 고르기 (V1)" },
     "About.dc.html": { "x": 4230, "y": 1264, "w": 390, "h": 844, "title": "⑫ 내 정보 · 앱 정보" },
     "Privacy.dc.html": { "x": 5640, "y": 1264, "w": 390, "h": 844, "title": "⑫-1 개인정보 처리방침" },
+    "Brand.dc.html": { "x": 0, "y": 2528, "w": 1240, "h": 1100, "title": "앱 아이콘 시안" },
     "Me.dc.html": { "x": 5170, "y": 1264, "w": 390, "h": 844, "title": "⑧ 내 정보" },
     "Voice.dc.html": { "x": 4700, "y": 1264, "w": 390, "h": 844, "title": "⑬ 내 정보 · 목소리", "is_interactive": false }
   },
@@ -46,7 +47,8 @@
     "About.dc.html",
     "Voice.dc.html",
     "Me.dc.html",
-    "Privacy.dc.html"
+    "Privacy.dc.html",
+    "Brand.dc.html"
   ],
   "notes": {
     "row1": { "x": 0, "y": -300, "text": "MVP 흐름: 첫 실행 → 홈 → 성경 찾기 → 읽기 → 검색", "kind": "title1", "maxW": 3210 },

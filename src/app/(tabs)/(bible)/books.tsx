@@ -75,6 +75,11 @@ export default function Books() {
                 setError('');
               }}
               onSubmitEditing={go}
+              onClear={() => {
+                setQuery('');
+                setError('');
+              }}
+              clearLabel="장·절 지우기"
               returnKeyType="go"
               placeholder="예: 요3:16"
             />
