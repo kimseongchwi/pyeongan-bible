@@ -85,6 +85,105 @@ export async function chapterBookmarks(db: Db, book: number, chapter: number): P
   return new Map(rows.map((r) => [r.vkey, r.id]));
 }
 
+const chapterRange = (book: number, chapter: number): [number, number] => [book * 1_000_000 + chapter * 1_000, book * 1_000_000 + chapter * 1_000 + 999];
+
+// 형광펜: 한 절에 한 색. 지우기는 deleted_at만 채운다.
+export type HighlightColor = 'yellow' | 'green' | 'blue';
+export const HIGHLIGHT_COLORS: HighlightColor[] = ['yellow', 'green', 'blue'];
+export type Highlight = { id: number; vkey: number; color: HighlightColor; createdAt: string };
+
+/** 칠하기(이미 칠한 절이면 색만 바꾼다). 되돌리기에 쓸 이전 색(없었으면 null)을 돌려준다. */
+export async function setHighlight(db: Db, vkey: number, color: HighlightColor, now = nowIso()): Promise<{ id: number; previous: HighlightColor | null }> {
+  const existing = await db.getFirstAsync<{ id: number; color: HighlightColor }>(
+    'SELECT id, color FROM highlights WHERE vkey = ? AND deleted_at IS NULL',
+    vkey,
+  );
+  if (existing) {
+    await db.runAsync('UPDATE highlights SET color = ? WHERE id = ?', color, existing.id);
+    return { id: existing.id, previous: existing.color };
+  }
+  const result = await db.runAsync('INSERT INTO highlights (vkey, color, created_at) VALUES (?, ?, ?)', vkey, color, now);
+  return { id: result.lastInsertRowId, previous: null };
+}
+
+export async function removeHighlight(db: Db, id: number, now = nowIso()): Promise<void> {
+  await db.runAsync('UPDATE highlights SET deleted_at = ? WHERE id = ? AND deleted_at IS NULL', now, id);
+}
+
+/** 되돌리기: 지운 형광펜을 살리거나(color 없음), 바꾼 색을 이전 색으로 돌린다. */
+export async function restoreHighlight(db: Db, id: number, color?: HighlightColor): Promise<void> {
+  if (color) await db.runAsync('UPDATE highlights SET color = ?, deleted_at = NULL WHERE id = ?', color, id);
+  else await db.runAsync('UPDATE highlights SET deleted_at = NULL WHERE id = ?', id);
+}
+
+export async function chapterHighlights(db: Db, book: number, chapter: number): Promise<Map<number, { id: number; color: HighlightColor }>> {
+  const [from, to] = chapterRange(book, chapter);
+  const rows = await db.getAllAsync<{ id: number; vkey: number; color: HighlightColor }>(
+    'SELECT id, vkey, color FROM highlights WHERE vkey BETWEEN ? AND ? AND deleted_at IS NULL',
+    from,
+    to,
+  );
+  return new Map(rows.map((r) => [r.vkey, { id: r.id, color: r.color }]));
+}
+
+export async function listHighlights(db: Db): Promise<Highlight[]> {
+  const rows = await db.getAllAsync<{ id: number; vkey: number; color: HighlightColor; created_at: string }>(
+    'SELECT id, vkey, color, created_at FROM highlights WHERE deleted_at IS NULL ORDER BY created_at DESC, id DESC',
+  );
+  return rows.map((r) => ({ id: r.id, vkey: r.vkey, color: r.color, createdAt: r.created_at }));
+}
+
+// 메모: 한 절에 하나. 기기 밖으로 보내지 않는다.
+export type Note = { id: number; vkey: number; body: string; updatedAt: string };
+
+export async function getNote(db: Db, vkey: number): Promise<Note | null> {
+  const row = await db.getFirstAsync<{ id: number; vkey: number; body: string; updated_at: string }>(
+    'SELECT id, vkey, body, updated_at FROM notes WHERE vkey = ? AND deleted_at IS NULL',
+    vkey,
+  );
+  return row ? { id: row.id, vkey: row.vkey, body: row.body, updatedAt: row.updated_at } : null;
+}
+
+/** 자동 저장. 글이 비면 메모를 지운다(되돌릴 수 있게 deleted_at만 채운다). 저장된 메모 id(없으면 null)를 돌려준다. */
+export async function saveNote(db: Db, vkey: number, body: string, now = nowIso()): Promise<number | null> {
+  const existing = await getNote(db, vkey);
+  if (body.trim() === '') {
+    if (existing) await removeNote(db, existing.id, now);
+    return null;
+  }
+  if (existing) {
+    await db.runAsync('UPDATE notes SET body = ?, updated_at = ? WHERE id = ?', body, now, existing.id);
+    return existing.id;
+  }
+  const result = await db.runAsync('INSERT INTO notes (vkey, body, created_at, updated_at) VALUES (?, ?, ?, ?)', vkey, body, now, now);
+  return result.lastInsertRowId;
+}
+
+export async function removeNote(db: Db, id: number, now = nowIso()): Promise<void> {
+  await db.runAsync('UPDATE notes SET deleted_at = ? WHERE id = ? AND deleted_at IS NULL', now, id);
+}
+
+/** 되돌리기. 그 사이 같은 절에 새 메모가 생겼으면 살리지 않는다(한 절에 메모 하나). */
+export async function restoreNote(db: Db, id: number): Promise<void> {
+  await db.runAsync(
+    'UPDATE notes SET deleted_at = NULL WHERE id = ? AND NOT EXISTS (SELECT 1 FROM notes n WHERE n.vkey = notes.vkey AND n.deleted_at IS NULL)',
+    id,
+  );
+}
+
+export async function chapterNotes(db: Db, book: number, chapter: number): Promise<Set<number>> {
+  const [from, to] = chapterRange(book, chapter);
+  const rows = await db.getAllAsync<{ vkey: number }>('SELECT vkey FROM notes WHERE vkey BETWEEN ? AND ? AND deleted_at IS NULL', from, to);
+  return new Set(rows.map((r) => r.vkey));
+}
+
+export async function listNotes(db: Db): Promise<Note[]> {
+  const rows = await db.getAllAsync<{ id: number; vkey: number; body: string; updated_at: string }>(
+    'SELECT id, vkey, body, updated_at FROM notes WHERE deleted_at IS NULL ORDER BY updated_at DESC, id DESC',
+  );
+  return rows.map((r) => ({ id: r.id, vkey: r.vkey, body: r.body, updatedAt: r.updated_at }));
+}
+
 // 최근에 찾은 낱말
 export type RecentSearch = { query: string; searchedAt: string };
 

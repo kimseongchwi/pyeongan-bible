@@ -9,7 +9,8 @@ import { test } from 'node:test';
 import { nodeDb } from '../testing/nodeDb.ts';
 import { migrateUserDb, USER_DB_VERSION } from './migrations.ts';
 import {
-  addBookmark, addRecentSearch, chapterBookmarks, clearRecentSearches, getLastPosition, listRecentSearches, restoreRecentSearches, getSetting, listBookmarks, listRecentChapters, purgeDeleted,
+  addBookmark, addRecentSearch, chapterBookmarks, chapterHighlights, chapterNotes, clearRecentSearches, getLastPosition, getNote,
+  listHighlights, listNotes, listRecentSearches, removeHighlight, removeNote, restoreHighlight, restoreNote, restoreRecentSearches, saveNote, setHighlight, getSetting, listBookmarks, listRecentChapters, purgeDeleted,
   removeBookmark, restoreBookmark, setLastPosition, setSetting,
 } from './records.ts';
 
@@ -121,4 +122,35 @@ test('최근에 찾은 낱말 모두 지우기와 되돌리기', async () => {
   assert.equal((await listRecentSearches(db)).length, 0);
   await restoreRecentSearches(db, removed);
   assert.deepEqual((await listRecentSearches(db)).map((s) => s.query), ['목자', '사랑']);
+});
+
+test('형광펜: 칠하기, 색 바꾸기와 되돌리기, 지우기와 되돌리기', async () => {
+  const db = await freshDb();
+  const first = await setHighlight(db, 43003016, 'yellow');
+  assert.equal(first.previous, null);
+  const change = await setHighlight(db, 43003016, 'green');
+  assert.deepEqual(change, { id: first.id, previous: 'yellow' });
+  assert.equal((await chapterHighlights(db, 43, 3)).get(43003016)?.color, 'green');
+  await restoreHighlight(db, change.id, 'yellow');
+  assert.equal((await chapterHighlights(db, 43, 3)).get(43003016)?.color, 'yellow');
+  await removeHighlight(db, first.id);
+  assert.equal((await listHighlights(db)).length, 0);
+  await restoreHighlight(db, first.id);
+  assert.deepEqual((await listHighlights(db)).map((h) => [h.vkey, h.color]), [[43003016, 'yellow']]);
+});
+
+test('메모: 자동 저장, 비우면 지워지고 되돌리기, 한 절에 하나', async () => {
+  const db = await freshDb();
+  const id = await saveNote(db, 19023001, '첫 메모', '2026-11-21T01:00:00.000Z');
+  assert.equal(await saveNote(db, 19023001, '고친 메모', '2026-11-21T02:00:00.000Z'), id);
+  assert.equal((await getNote(db, 19023001))?.body, '고친 메모');
+  assert.deepEqual([...(await chapterNotes(db, 19, 23))], [19023001]);
+  assert.equal(await saveNote(db, 19023001, '   '), null);
+  assert.equal(await getNote(db, 19023001), null);
+  await restoreNote(db, id!);
+  assert.equal((await listNotes(db))[0].body, '고친 메모');
+  await removeNote(db, id!);
+  await saveNote(db, 19023001, '새 메모');
+  await restoreNote(db, id!); // 새 메모가 있으니 예전 메모는 살리지 않는다
+  assert.deepEqual((await listNotes(db)).map((n) => n.body), ['새 메모']);
 });

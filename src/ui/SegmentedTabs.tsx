@@ -10,12 +10,14 @@ type Props<T extends string> = {
   value: T;
   onChange: (value: T) => void;
   accessibilityLabel: string;
+  /** 한 줄에 몇 개씩 놓을지. 넷 이상이면 2를 주어 두 줄로 놓는다(좁은 폰에서 글자가 쪼개지지 않게). */
+  columns?: number;
 };
 
-export function SegmentedTabs<T extends string>({ options, value, onChange, accessibilityLabel }: Props<T>) {
+export function SegmentedTabs<T extends string>({ options, value, onChange, accessibilityLabel, columns }: Props<T>) {
   const { c } = useTheme();
   return (
-    <View accessibilityRole="tablist" accessibilityLabel={accessibilityLabel} style={styles.row}>
+    <View accessibilityRole="tablist" accessibilityLabel={accessibilityLabel} style={[styles.row, columns ? styles.wrap : null]}>
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -27,6 +29,7 @@ export function SegmentedTabs<T extends string>({ options, value, onChange, acce
             onPress={() => onChange(o.value)}
             style={({ pressed }) => [
               styles.tab,
+              columns ? { flexGrow: 1, flexBasis: `${Math.floor(100 / columns) - 3}%` } : null,
               { backgroundColor: on ? c.primary : c.surface, borderColor: on ? c.primary : c['line-strong'], opacity: pressed ? 0.85 : 1 },
             ]}>
             <KeepAllText text={on ? `✓ ${o.label}` : o.label} tone={on ? 'on-primary' : 'ink'} />
@@ -39,6 +42,7 @@ export function SegmentedTabs<T extends string>({ options, value, onChange, acce
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing['space-2'] },
+  wrap: { flexWrap: 'wrap' },
   tab: {
     flex: 1,
     minHeight: size['touch-primary'],

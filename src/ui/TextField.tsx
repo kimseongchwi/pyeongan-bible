@@ -20,11 +20,13 @@ export function TextField(props: Props) {
       {...props}
       placeholderTextColor={c['ink-muted']}
       maxFontSizeMultiplier={MAX_SYSTEM_FONT_MULTIPLIER}
-      style={[styles.input, { fontSize, color: c.ink, borderColor: c['line-strong'], backgroundColor: c.surface }]}
+      style={[styles.input, props.multiline && styles.multiline, { fontSize, color: c.ink, borderColor: c['line-strong'], backgroundColor: c.surface }]}
     />
   );
 }
 
 const styles = StyleSheet.create({
   input: { flex: 1, minWidth: 0, minHeight: size['touch-primary'], paddingHorizontal: spacing['space-4'], borderWidth: 2, borderRadius: radius['radius-md'] },
+  // 여러 줄(메모): 넉넉한 높이, 위에서부터 쓴다.
+  multiline: { flex: 0, minHeight: 200, paddingVertical: spacing['space-3'], textAlignVertical: 'top', lineHeight: Math.round(fontSize * 1.5) },
 });

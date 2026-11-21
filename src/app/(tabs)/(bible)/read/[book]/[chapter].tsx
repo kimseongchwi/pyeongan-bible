@@ -3,22 +3,35 @@
  * - 읽는 동안 화면이 꺼지지 않는다.
  * - 화면 맨 위에 보이는 절을 읽던 위치로 저장한다(스크롤이 멈추고 1초 뒤).
  * - 주소의 v(절 번호)가 있으면 그 절이 맨 위에 오게 연다.
- * - 절을 누르면 절 메뉴(목업 ⑤-1): 책갈피·복사·보내기. 한 뒤에는 10초 동안 [되돌리기].
+ * - 절을 누르면 절 메뉴(목업 ⑤-1): 책갈피·형광펜·메모·복사·보내기. 한 뒤에는 10초 동안 [되돌리기].
+ * - 형광펜을 칠한 절은 본문에 그 색 바탕, 책갈피·메모가 있는 절은 번호 앞에 표시.
  * - [듣기]는 V1에서 더한다.
  * - 성경 탭 안에 있어 아래 탭 바가 함께 보인다. [이전 장][다음 장]은 탭 바 바로 위에 둔다.
  */
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useKeepAwake } from 'expo-keep-awake';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getChapter, type VerseRow } from '@/data/bible/queries';
 import { useBibleDb, useUserDb } from '@/data/DataProvider';
 import { useDisplaySettings } from '@/stores/displaySettings';
-import { addBookmark, chapterBookmarks, removeBookmark, restoreBookmark, setLastPosition } from '@/data/user/records';
+import {
+  addBookmark,
+  chapterBookmarks,
+  chapterHighlights,
+  chapterNotes,
+  removeBookmark,
+  removeHighlight,
+  restoreBookmark,
+  restoreHighlight,
+  setHighlight,
+  setLastPosition,
+  type HighlightColor,
+} from '@/data/user/records';
 import { chapterTitle, nextChapter, prevChapter } from '@/features/reader/chapterNav';
 import { goBack, openChapter, toOrigin } from '@/features/reader/routes';
 import { BOOKS } from '@/lib/books';
@@ -52,6 +65,8 @@ export default function Reader() {
 
   const [verses, setVerses] = useState<VerseRow[]>([]);
   const [bookmarks, setBookmarks] = useState<Map<number, number>>(new Map());
+  const [highlights, setHighlights] = useState<Map<number, { id: number; color: HighlightColor }>>(new Map());
+  const [notes, setNotes] = useState<Set<number>>(new Set());
   const [selected, setSelected] = useState<VerseRow | null>(null);
   const [snack, setSnack] = useState<Snack | null>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -62,21 +77,36 @@ export default function Reader() {
   const scrolledToTarget = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const loadBookmarks = useCallback(() => chapterBookmarks(user, book, chapter).then(setBookmarks), [user, book, chapter]);
+  // 책갈피·형광펜·메모 표시를 함께 읽는다.
+  const loadMarks = useCallback(
+    () =>
+      Promise.all([chapterBookmarks(user, book, chapter), chapterHighlights(user, book, chapter), chapterNotes(user, book, chapter)]).then(([b, h, n]) => {
+        setBookmarks(b);
+        setHighlights(h);
+        setNotes(n);
+      }),
+    [user, book, chapter],
+  );
+  // 메모 쓰기 화면에서 돌아오면 메모 표시를 새로 읽는다.
+  useFocusEffect(
+    useCallback(() => {
+      void loadMarks();
+    }, [loadMarks]),
+  );
 
   useEffect(() => {
     if (!valid) return;
     scrolledToTarget.current = false;
     offsets.current.clear();
     heights.current.clear();
-    void loadBookmarks();
+    void loadMarks();
     void getChapter(bible, book, chapter).then((rows) => {
       setVerses(rows);
       // 장을 열면 바로 읽던 위치로 저장한다(절이 없으면 첫 절).
       const start = rows.find((r) => targetVerse !== undefined && r.verse <= targetVerse && targetVerse <= Number(r.label.split('-').pop())) ?? rows[0];
       if (start) void setLastPosition(user, start.vkey);
     });
-  }, [bible, user, book, chapter, targetVerse, valid, loadBookmarks]);
+  }, [bible, user, book, chapter, targetVerse, valid, loadMarks]);
 
   useEffect(() => () => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -137,19 +167,38 @@ export default function Reader() {
       const id = bookmarks.get(row.vkey);
       if (id !== undefined) {
         await removeBookmark(user, id);
-        await loadBookmarks();
-        showSnack('책갈피를 뺐어요', () => void restoreBookmark(user, id).then(loadBookmarks));
+        await loadMarks();
+        showSnack('책갈피를 뺐어요', () => void restoreBookmark(user, id).then(loadMarks));
       } else {
         const newId = await addBookmark(user, row.vkey);
-        await loadBookmarks();
-        showSnack('책갈피에 넣었어요', () => void removeBookmark(user, newId).then(loadBookmarks));
+        await loadMarks();
+        showSnack('책갈피에 넣었어요', () => void removeBookmark(user, newId).then(loadMarks));
       }
+    } else if (action === 'memo') {
+      router.push({ pathname: '/memo/[vkey]', params: from ? { vkey: String(row.vkey), from } : { vkey: String(row.vkey) } });
     } else if (action === 'copy') {
       await Clipboard.setStringAsync(shareText(book, chapter, row.label, row.text));
       showSnack('복사했어요');
     } else {
       await Share.share({ message: shareText(book, chapter, row.label, row.text) });
     }
+  };
+
+  const onHighlight = async (color: HighlightColor | null) => {
+    const row = selected;
+    if (!row) return;
+    setSelected(null);
+    const current = highlights.get(row.vkey);
+    if (color === null) {
+      if (!current) return;
+      await removeHighlight(user, current.id);
+      await loadMarks();
+      showSnack('형광펜을 지웠어요', () => void restoreHighlight(user, current.id).then(loadMarks));
+      return;
+    }
+    const { id, previous } = await setHighlight(user, row.vkey, color);
+    await loadMarks();
+    showSnack('형광펜을 칠했어요', () => void (previous ? restoreHighlight(user, id, previous) : removeHighlight(user, id)).then(loadMarks));
   };
 
   const here = { book, chapter };
@@ -178,6 +227,8 @@ export default function Reader() {
         contentContainerStyle={styles.page}>
         {verses.map((row) => {
           const marked = bookmarks.has(row.vkey);
+          const hasNote = notes.has(row.vkey);
+          const hl = highlights.get(row.vkey);
           const on = selected?.vkey === row.vkey;
           return (
             <View key={row.vkey} onLayout={(e) => onVerseLayout(row, e.nativeEvent.layout.y, e.nativeEvent.layout.height)} style={styles.verseBlock}>
@@ -188,20 +239,21 @@ export default function Reader() {
               ) : null}
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`${row.label}절${marked ? ', 책갈피' : ''}. ${row.omitted ? '없음' : row.text}`}
+                accessibilityLabel={`${row.label}절${marked ? ', 책갈피' : ''}${hl ? ', 형광펜' : ''}${hasNote ? ', 메모' : ''}. ${row.omitted ? '없음' : row.text}`}
                 accessibilityHint="누르면 절 메뉴가 열려요"
                 disabled={!!row.omitted}
                 onPress={() => selectVerse(row)}
                 style={({ pressed }) => [styles.verse, { backgroundColor: on || pressed ? c['primary-soft'] : 'transparent' }]}>
-                {/* 책갈피를 넣은 절은 절 번호 바로 앞에 책갈피 표시를 둔다. 절 번호를 숨겨도 책갈피 표시는 남긴다. */}
-                {showNumbers || marked ? (
+                {/* 책갈피·메모가 있는 절은 절 번호 바로 앞에 표시를 둔다. 절 번호를 숨겨도 표시는 남긴다. */}
+                {showNumbers || marked || hasNote ? (
                   <AppText variant="verse-number" tone="ink-muted" style={showNumbers ? styles.number : undefined}>
                     {marked ? <MaterialCommunityIcons name="bookmark" size={numberSize} color={c.primary} /> : null}
+                    {hasNote ? <MaterialCommunityIcons name="note-text" size={numberSize} color={c.primary} /> : null}
                     {showNumbers ? row.label : null}
                   </AppText>
                 ) : null}
                 <AppText variant="read" tone={row.omitted ? 'ink-muted' : 'ink'} style={styles.text}>
-                  {row.omitted ? '(없음)' : row.text}
+                  {row.omitted ? '(없음)' : hl ? <Text style={{ backgroundColor: c[`hl-${hl.color}`] }}>{row.text}</Text> : row.text}
                 </AppText>
               </Pressable>
             </View>
@@ -233,7 +285,10 @@ export default function Reader() {
       <VerseActionSheet
         title={selected ? verseRef(book, chapter, selected.label) : null}
         bookmarked={selected ? bookmarks.has(selected.vkey) : false}
+        highlight={selected ? (highlights.get(selected.vkey)?.color ?? null) : null}
+        hasNote={selected ? notes.has(selected.vkey) : false}
         onAction={(a) => void onAction(a)}
+        onHighlight={(color) => void onHighlight(color)}
         onClose={() => setSelected(null)}
       />
     </SafeAreaView>

@@ -9,7 +9,7 @@ import { spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
 const inHome = (path: string) => path === '/' || path === '/display';
-const inBible = (path: string) => path === '/books' || path.startsWith('/book/') || path.startsWith('/read/');
+const inBible = (path: string) => path === '/books' || path.startsWith('/book/') || path.startsWith('/read/') || path.startsWith('/memo/');
 
 export default function TabLayout() {
   const { c } = useTheme();
