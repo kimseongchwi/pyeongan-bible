@@ -5,7 +5,7 @@
  * - 주소의 v(절 번호)가 있으면 그 절이 맨 위에 오게 연다.
  * - 절을 누르면 절 메뉴(목업 ⑤-1): 책갈피·형광펜·메모·복사·보내기. 한 뒤에는 10초 동안 [되돌리기].
  * - 형광펜을 칠한 절은 본문에 그 색 바탕, 책갈피·메모가 있는 절은 번호 앞에 표시.
- * - [듣기]는 V1에서 더한다.
+ * - [듣기]: 화면 위 절부터 휴대폰 음성으로 읽는다(목업 ⑦). 장 끝이면 다음 장으로 넘어가 이어 읽는다.
  * - 성경 탭 안에 있어 아래 탭 바가 함께 보인다. [이전 장][다음 장]은 탭 바 바로 위에 둔다.
  */
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -33,10 +33,12 @@ import {
   type HighlightColor,
 } from '@/data/user/records';
 import { chapterTitle, nextChapter, prevChapter } from '@/features/reader/chapterNav';
+import { useReadAloud } from '@/features/audio/useReadAloud';
 import { goBack, openChapter, toOrigin } from '@/features/reader/routes';
 import { BOOKS } from '@/lib/books';
 import { shareText, verseRef } from '@/lib/verseText';
 import { AppText } from '@/ui/AppText';
+import { AudioPanel } from '@/ui/AudioPanel';
 import { BigButton } from '@/ui/BigButton';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { verseNumberMetrics } from '@/ui/scale';
@@ -56,7 +58,7 @@ export default function Reader() {
   const showNumbers = useDisplaySettings((s) => s.showVerseNumbers);
   const bible = useBibleDb();
   const user = useUserDb();
-  const params = useLocalSearchParams<{ book: string; chapter: string; v?: string; from?: string }>();
+  const params = useLocalSearchParams<{ book: string; chapter: string; v?: string; from?: string; play?: string }>();
   const book = Number(params.book);
   const chapter = Number(params.chapter);
   const targetVerse = params.v ? Number(params.v) : undefined;
@@ -157,7 +159,8 @@ export default function Reader() {
     }, 1000);
   };
 
-  const showSnack = (message: string, onUndo?: () => void) => setSnack({ id: Date.now(), message, onUndo });
+  // 같은 띠를 새로 띄우려면 id를 바꾼다(앞 띠의 id에 1을 더한다).
+  const showSnack = (message: string, onUndo?: () => void) => setSnack((prev) => ({ id: (prev?.id ?? 0) + 1, message, onUndo }));
 
   const onAction = async (action: VerseAction) => {
     const row = selected;
@@ -205,6 +208,44 @@ export default function Reader() {
   const prev = valid ? prevChapter(here) : null;
   const next = valid ? nextChapter(here) : null;
 
+  /** 지금 화면 맨 위에 보이는 절의 순서(듣기를 여기서부터 시작한다) */
+  const topVerseIndex = () => {
+    let top = 0;
+    verses.forEach((row, i) => {
+      const offset = offsets.current.get(row.vkey);
+      if (offset !== undefined && offset <= scrollY.current + 1) top = i;
+    });
+    return top;
+  };
+
+  // 듣기(목업 ⑦): 읽는 절을 강조하고 화면을 따라 옮긴다. 장 끝이면 다음 장으로 넘어가 이어 읽는다.
+  const audio = useReadAloud({
+    verses,
+    onVerse: (i) => {
+      const row = verses[i];
+      const y = row ? offsets.current.get(row.vkey) : undefined;
+      if (y !== undefined) scrollRef.current?.scrollTo({ y: Math.max(0, y - spacing['space-2']), animated: true });
+    },
+    onChapterEnd: () => {
+      if (next) openChapter(next.book, next.chapter, undefined, { mode: 'replace', from, play: true });
+      else showSnack('성경 끝까지 읽었어요');
+    },
+    onSleepDone: () => showSnack('취침 타이머로 멈췄어요'),
+  });
+  const reading = audio.active && audio.index >= 0 ? verses[audio.index] : undefined;
+
+  // 다음 장으로 넘어와 열린 경우(play=1): 본문을 불러오면 첫 절부터 이어 읽는다.
+  const autoPlayed = useRef(false);
+  useEffect(() => {
+    if (params.play === '1' && verses.length > 0 && !autoPlayed.current) {
+      autoPlayed.current = true;
+      audio.start(0);
+    }
+  }, [params.play, verses, audio]);
+
+  const goChapter = (target: { book: number; chapter: number } | null) =>
+    target && openChapter(target.book, target.chapter, undefined, { mode: 'replace', from, play: audio.active && audio.playing });
+
   if (!valid) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
@@ -229,7 +270,7 @@ export default function Reader() {
           const marked = bookmarks.has(row.vkey);
           const hasNote = notes.has(row.vkey);
           const hl = highlights.get(row.vkey);
-          const on = selected?.vkey === row.vkey;
+          const on = selected?.vkey === row.vkey || reading?.vkey === row.vkey;
           return (
             <View key={row.vkey} onLayout={(e) => onVerseLayout(row, e.nativeEvent.layout.y, e.nativeEvent.layout.height)} style={styles.verseBlock}>
               {row.title ? (
@@ -261,27 +302,45 @@ export default function Reader() {
         })}
       </ScrollView>
       {snack ? <UndoSnackbar key={snack.id} message={snack.message} onUndo={snack.onUndo} onClose={() => setSnack(null)} /> : null}
-      <View style={[styles.bar, { borderTopColor: c.line, backgroundColor: c.paper }]}>
-        <View style={styles.grow}>
-          <BigButton
-            block
-            label="이전 장"
-            accessibilityLabel={prev ? `이전 장, ${chapterTitle(prev)}` : '이전 장 없음'}
-            disabled={!prev}
-            onPress={() => prev && openChapter(prev.book, prev.chapter, undefined, { mode: 'replace', from })}
-          />
+      {audio.active ? (
+        <AudioPanel
+          status={reading ? `${chapterTitle(here)} · ${reading.label}절 ${audio.playing ? '읽는 중' : '멈춤'}` : `${chapterTitle(here)} 듣기`}
+          playing={audio.playing}
+          onToggle={audio.toggle}
+          onPrev={prev ? () => goChapter(prev) : null}
+          onNext={next ? () => goChapter(next) : null}
+          rate={audio.rate}
+          onRate={audio.setRate}
+          sleepLabel={audio.sleepLabel}
+          onSleep={audio.cycleSleep}
+          onClose={audio.close}
+        />
+      ) : (
+        <View style={[styles.bar, { borderTopColor: c.line, backgroundColor: c.paper }]}>
+          <View style={styles.grow}>
+            <BigButton
+              block
+              label="이전 장"
+              accessibilityLabel={prev ? `이전 장, ${chapterTitle(prev)}` : '이전 장 없음'}
+              disabled={!prev}
+              onPress={() => goChapter(prev)}
+            />
+          </View>
+          <View style={styles.grow}>
+            <BigButton block label="듣기" accessibilityLabel="듣기, 화면 위 절부터 읽어 줘요" onPress={() => audio.start(topVerseIndex())} />
+          </View>
+          <View style={styles.grow}>
+            <BigButton
+              block
+              variant="primary"
+              label="다음 장"
+              accessibilityLabel={next ? `다음 장, ${chapterTitle(next)}` : '다음 장 없음'}
+              disabled={!next}
+              onPress={() => goChapter(next)}
+            />
+          </View>
         </View>
-        <View style={styles.grow}>
-          <BigButton
-            block
-            variant="primary"
-            label="다음 장"
-            accessibilityLabel={next ? `다음 장, ${chapterTitle(next)}` : '다음 장 없음'}
-            disabled={!next}
-            onPress={() => next && openChapter(next.book, next.chapter, undefined, { mode: 'replace', from })}
-          />
-        </View>
-      </View>
+      )}
       <VerseActionSheet
         title={selected ? verseRef(book, chapter, selected.label) : null}
         bookmarked={selected ? bookmarks.has(selected.vkey) : false}

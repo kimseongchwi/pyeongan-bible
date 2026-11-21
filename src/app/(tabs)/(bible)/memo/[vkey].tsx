@@ -1,5 +1,5 @@
 /**
- * 메모 쓰기(목업 ⑤-3). 절 메뉴의 [메모], 내 기록의 메모 칸에서 연다.
+ * 메모 쓰기(목업 ⑤-3). 절 메뉴의 [메모], 기록의 메모 칸에서 연다.
  * - 쓰는 대로 저장한다(멈추고 0.8초 뒤, 화면을 떠날 때). 저장 버튼은 없다.
  * - 메모는 이 휴대폰 밖으로 보내지 않는다.
  * - [메모 지우기]는 확인 창 없이 바로 지우고 10초 동안 [되돌리기]를 보여 준다.
@@ -92,8 +92,7 @@ export default function Memo() {
           <AppText variant="read">{verse?.text ?? ''}</AppText>
         </View>
         <View style={styles.section}>
-          <AppText>내 메모</AppText>
-          <TextField accessibilityLabel="내 메모" multiline value={body} onChangeText={onChange} placeholder="이 말씀에 남길 생각을 적어요" />
+          <TextField accessibilityLabel="메모" multiline value={body} onChangeText={onChange} placeholder="이 말씀에 남길 생각을 적어요" />
           <AppText tone="ink-muted">적으면 바로 저장돼요.</AppText>
         </View>
         {body.trim() !== '' ? <BigButton block label="메모 지우기" onPress={() => void remove()} /> : null}

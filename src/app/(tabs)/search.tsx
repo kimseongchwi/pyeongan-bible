@@ -127,6 +127,7 @@ export default function Search() {
                 }}
               />
             ))}
+            <AppText tone="ink-muted">최근 5개까지 보여요.</AppText>
             <BigButton block label="찾은 낱말 지우기" onPress={() => void clearRecent()} />
           </View>
         ) : null}

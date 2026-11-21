@@ -12,7 +12,7 @@
     "Reader.dc.html": { "x": 1880, "y": 0, "w": 390, "h": 844, "title": "⑤ 본문 읽기" },
     "ReaderSelect.dc.html": { "x": 2350, "y": 0, "w": 390, "h": 844, "title": "⑤ 절을 고른 상태" },
     "Search.dc.html": { "x": 2820, "y": 0, "w": 390, "h": 844, "title": "⑥ 말씀 검색", "is_interactive": true },
-    "Records.dc.html": { "x": 0, "y": 1264, "w": 390, "h": 844, "title": "⑧ 내 기록", "is_interactive": true },
+    "Records.dc.html": { "x": 0, "y": 1264, "w": 390, "h": 844, "title": "⑧ 기록", "is_interactive": true },
     "Display.dc.html": { "x": 470, "y": 1264, "w": 390, "h": 844, "title": "⑪ 화면 설정", "is_interactive": true },
     "Audio.dc.html": { "x": 940, "y": 1264, "w": 390, "h": 844, "title": "⑦ 듣기 (V1)", "is_interactive": true },
     "Plan.dc.html": { "x": 1410, "y": 1264, "w": 390, "h": 844, "title": "⑨ 통독 (V1)" },

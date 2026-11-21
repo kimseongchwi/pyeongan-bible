@@ -10,7 +10,7 @@ type Props = { label: string; value: number; min: number; max: number; onChange:
 export function ScaleStepper({ label, value, min, max, onChange }: Props) {
   return (
     <View style={styles.box} accessibilityLabel={`${label} 크기`}>
-      <AppText>{label}</AppText>
+      <AppText variant="ui-title">{label}</AppText>
       <View style={styles.row}>
         <View style={styles.grow}>
           <BigButton block label="작게" accessibilityLabel={`${label} 작게`} disabled={value <= min} onPress={() => onChange(value - 1)} />

@@ -1,6 +1,7 @@
-/** 같은 줄에 놓인 몇 개 중 하나 고르기(디자인 시스템 TestamentTabs·SegmentedButtons). 고른 것은 ✓와 진한 바탕. */
+/** 같은 줄에 놓인 몇 개 중 하나 고르기(디자인 시스템 TestamentTabs·SegmentedButtons). 고른 것은 진한 바탕과 모서리의 ✓. */
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { AppText } from './AppText';
 import { KeepAllText } from './KeepAllText';
 import { radius, size, spacing } from './tokens';
 import { useTheme } from './useTheme';
@@ -32,7 +33,9 @@ export function SegmentedTabs<T extends string>({ options, value, onChange, acce
               columns ? { flexGrow: 1, flexBasis: `${Math.floor(100 / columns) - 3}%` } : null,
               { backgroundColor: on ? c.primary : c.surface, borderColor: on ? c.primary : c['line-strong'], opacity: pressed ? 0.85 : 1 },
             ]}>
-            <KeepAllText text={on ? `✓ ${o.label}` : o.label} tone={on ? 'on-primary' : 'ink'} />
+            {/* ✓는 왼쪽 위 모서리에 둔다. 글자 앞에 붙이면 줄이 바뀌어 그 줄 버튼 높이가 달라진다. */}
+            {on ? <AppText variant="verse-number" tone="on-primary" style={styles.check} accessibilityElementsHidden importantForAccessibility="no">✓</AppText> : null}
+            <KeepAllText text={o.label} tone={on ? 'on-primary' : 'ink'} />
           </Pressable>
         );
       })}
@@ -51,4 +54,5 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderRadius: radius['radius-md'],
   },
+  check: { position: 'absolute', top: 2, left: 8, fontSize: 14, lineHeight: 18, fontWeight: '700' },
 });

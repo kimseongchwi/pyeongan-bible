@@ -66,7 +66,7 @@
           key: t.id, type: 'button', role: 'tab', 'aria-selected': on,
           className: cx('pb-tab', 'ui-button', on && 'is-selected'),
           onClick: function () { st[1](t.id); if (props.onChange) props.onChange(t.id); }
-        }, on ? '✓ ' + t.label : t.label);
+        }, on ? h('span', { className: 'pb-check', 'aria-hidden': 'true' }, '✓') : null, t.label);
       }));
   }
 
@@ -144,7 +144,7 @@
     var v = st[0];
     var name = props.label || '글자';
     return h('div', { className: 'pb-stepper', role: 'group', 'aria-label': name + ' 크기' },
-      props.label ? h('p', { className: 'pb-stepper__label ui-body' }, props.label) : null,
+      props.label ? h('p', { className: 'pb-stepper__label ui-title' }, props.label) : null,
       h(BigButton, { 'aria-label': name + ' 작게', disabled: v <= min, onClick: function () { st[1](Math.max(min, v - 1)); } }, '작게'),
       h('span', { className: 'pb-stepper__value ui-button', 'aria-live': 'polite' }, v + ' / ' + max),
       h(BigButton, { 'aria-label': name + ' 크게', disabled: v >= max, onClick: function () { st[1](Math.min(max, v + 1)); } }, '크게'));
@@ -154,7 +154,7 @@
     var options = props.options || [];
     var st = useState(props.value || options[0]);
     return h('div', { className: 'pb-seg', role: 'radiogroup', 'aria-label': props.label },
-      props.label ? h('p', { className: 'pb-seg__label ui-body' }, props.label) : null,
+      props.label ? h('p', { className: 'pb-seg__label ui-title' }, props.label) : null,
       h('div', { className: 'pb-seg__row' },
         options.map(function (o) {
           var on = o === st[0];
@@ -162,7 +162,7 @@
             key: o, type: 'button', role: 'radio', 'aria-checked': on,
             className: cx('pb-seg__opt', 'ui-button', on && 'is-selected'),
             onClick: function () { st[1](o); if (props.onChange) props.onChange(o); }
-          }, on ? '✓ ' + o : o);
+          }, on ? h('span', { className: 'pb-check', 'aria-hidden': 'true' }, '✓') : null, o);
         })));
   }
 
@@ -197,9 +197,10 @@
         h(BigButton, { variant: 'primary', onClick: function () { st[1](!playing); } }, playing ? '■ 멈추기' : '▶ 듣기'),
         h(BigButton, { onClick: props.onNext }, '다음 장')),
       h(SegmentedButtons, { label: '빠르기', options: ['느리게', '보통', '빠르게'], value: props.speed || '보통' }),
+      // 취침 타이머는 누를 때마다 끄기 → 15분 → 30분 → 60분. 목소리 바꾸기는 휴대폰 설정에 맡긴다(2026-11-21).
       h('div', { className: 'pb-audio__row' },
         h(BigButton, { sub: props.timer || '30분' }, '취침 타이머'),
-        h(BigButton, {}, '목소리 바꾸기')));
+        h(BigButton, { onClick: props.onClose }, '듣기 끝내기')));
   }
 
   // 탭 아이콘(24px, 선 그림). 고른 탭은 면을 채운다. 아이콘 세트를 정하면 바꾼다.
@@ -220,7 +221,7 @@
       { id: 'home', label: '홈' },
       { id: 'bible', label: '성경' },
       { id: 'search', label: '검색' },
-      { id: 'records', label: '내 기록' }
+      { id: 'records', label: '기록' }
     ];
     var st = useState(props.value || items[0].id);
     return h('nav', { className: 'pb-tabbar', 'aria-label': '주요 화면' },

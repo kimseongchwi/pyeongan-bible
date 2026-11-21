@@ -1,5 +1,5 @@
 /**
- * 내 기록(목업 ⑧): 책갈피 · 형광펜 · 메모 · 읽은 말씀.
+ * 기록(목업 ⑧): 책갈피 · 형광펜 · 메모 · 읽은 말씀.
  * - 지우기는 확인 창 없이 바로 지우고, 10초 동안 [되돌리기]를 보여 준다. 지운 기록은 30일 뒤 실제로 지운다(화면에는 따로 알리지 않는다).
  * - 책갈피·형광펜을 누르면 그 절을, 메모를 누르면 메모 쓰기 화면을 연다.
  * - 이 탭으로 돌아올 때마다 목록을 새로 읽는다(본문에서 기록을 남기고 왔을 수 있다).
@@ -43,7 +43,6 @@ type Kind = 'bookmark' | 'highlight' | 'note';
 type Item = { id: number; vkey: number; where: string; text: string; when: string; color?: HighlightColor; note?: string };
 type HistoryItem = { book: number; chapter: number; when: string };
 
-const COLOR_NAMES: Record<HighlightColor, string> = { yellow: '노란색', green: '초록색', blue: '파란색' };
 const KIND_NAMES: Record<Kind, string> = { bookmark: '책갈피', highlight: '형광펜', note: '메모' };
 const REMOVED: Record<Kind, string> = { bookmark: '책갈피를 지웠어요', highlight: '형광펜을 지웠어요', note: '메모를 지웠어요' };
 
@@ -121,7 +120,7 @@ export default function Records() {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScreenHeader title="내 기록" />
+      <ScreenHeader title="기록" />
       <ScrollView contentContainerStyle={styles.page}>
         <SegmentedTabs
           accessibilityLabel="기록 종류"
@@ -154,7 +153,7 @@ export default function Records() {
                     <Text style={{ backgroundColor: c[`hl-${i.color ?? 'yellow'}`] }}>{i.text}</Text>
                   </AppText>
                 ),
-                (i) => `${COLOR_NAMES[i.color ?? 'yellow']} · ${i.when}`,
+                (i) => i.when,
                 '누르면 그 절을 열어요',
               )
           : null}

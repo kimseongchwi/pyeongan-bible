@@ -66,7 +66,7 @@ export default function Display() {
           }}
         />
         <View style={styles.section}>
-          <AppText>줄 간격</AppText>
+          <AppText variant="ui-title">줄 간격</AppText>
           <SegmentedTabs
             accessibilityLabel="줄 간격"
             value={s.lineSpacing}
@@ -75,7 +75,7 @@ export default function Display() {
           />
         </View>
         <View style={styles.section}>
-          <AppText>글꼴</AppText>
+          <AppText variant="ui-title">글꼴</AppText>
           <SegmentedTabs
             accessibilityLabel="글꼴"
             value={s.readFont}
@@ -87,7 +87,7 @@ export default function Display() {
           />
         </View>
         <View style={styles.section}>
-          <AppText>절 번호</AppText>
+          <AppText variant="ui-title">절 번호</AppText>
           <SegmentedTabs
             accessibilityLabel="절 번호"
             value={s.showVerseNumbers ? 'show' : 'hide'}
@@ -99,7 +99,7 @@ export default function Display() {
           />
         </View>
         <View style={styles.section}>
-          <AppText>바탕색</AppText>
+          <AppText variant="ui-title">바탕색</AppText>
           <SegmentedTabs accessibilityLabel="바탕색" value={s.background} onChange={s.setBackground} options={BACKGROUND_OPTIONS} />
           <AppText tone="ink-muted">휴대폰 설정을 따르면 휴대폰이 어두운 모드일 때 앱도 어두워져요.</AppText>
         </View>

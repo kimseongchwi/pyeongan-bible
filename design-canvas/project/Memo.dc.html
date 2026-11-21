@@ -24,8 +24,7 @@ body{margin:0}
       <span class="ui-button" style="color: var(--primary);">요한복음 3:16</span>
       <span class="read-20" style="color: var(--ink);">하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 저를 믿는 자마다 멸망치 않고 영생을 얻게 하려 하심이니라</span>
     </section>
-    <label for="memo" class="ui-body" style="color: var(--ink);">내 메모</label>
-    <textarea id="memo" class="ui-button" rows="6" style="box-sizing: border-box; width: 100%; min-height: 200px; padding: 12px 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); font-weight: 400; resize: none;">[예시] 오늘 아침 묵상한 말씀.</textarea>
+    <textarea id="memo" aria-label="메모" class="ui-button" rows="6" style="box-sizing: border-box; width: 100%; min-height: 200px; padding: 12px 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); font-weight: 400; resize: none;">[예시] 오늘 아침 묵상한 말씀.</textarea>
     <p class="ui-body" style="margin: 0; color: var(--ink-muted);">적으면 바로 저장돼요.</p>
     <x-import component-from-global-scope="Pyeongan.BigButton" block="{{yes}}">메모 지우기</x-import>
   </main>
