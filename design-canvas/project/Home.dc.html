@@ -19,14 +19,22 @@ body{margin:0}
 <div data-theme="{{theme}}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-sans);">
   <header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line);">
     <h1 class="ui-headline" style="margin: 0; color: var(--ink);">평안성경</h1>
-    <x-import component-from-global-scope="Pyeongan.BigButton">글자·화면</x-import>
+    <x-import component-from-global-scope="Pyeongan.BigButton">화면 설정</x-import>
   </header>
   <main style="flex-grow: 1; display: flex; flex-direction: column; gap: 24px; padding: 20px 20px 24px;">
     <x-import component-from-global-scope="Pyeongan.ContinueCard" reference="요한복음 3장 16절" ago="어제 저녁에 읽었어요" action-label="계속 읽기"></x-import>
-    <section aria-label="최근에 읽은 곳" style="display: flex; flex-direction: column; gap: 8px;">
-      <h2 class="ui-title" style="margin: 0; color: var(--ink);">최근에 읽은 곳</h2>
-      <x-import component-from-global-scope="Pyeongan.BigButton" block="{{yes}}" sub="11월 16일">시편 23편</x-import>
-      <x-import component-from-global-scope="Pyeongan.BigButton" block="{{yes}}" sub="11월 15일">로마서 8장</x-import>
+    <section aria-label="읽은 말씀" style="display: flex; flex-direction: column; gap: 8px;">
+      <h2 class="ui-title" style="margin: 0; color: var(--ink);">읽은 말씀</h2>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button type="button" class="row" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 12px 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span class="ui-button" style="color: var(--ink);">시편 23편</span>
+          <span class="ui-body" style="color: var(--ink-muted);">11월 16일</span>
+        </button>
+        <button type="button" class="row" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 12px 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span class="ui-button" style="color: var(--ink);">로마서 8장</span>
+          <span class="ui-body" style="color: var(--ink-muted);">11월 15일</span>
+        </button>
+      </div>
     </section>
     <div style="flex-grow: 1;"></div>
   </main>

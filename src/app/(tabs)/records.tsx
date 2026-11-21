@@ -1,5 +1,5 @@
 /**
- * 내 기록(목업 ⑨): 책갈피와 읽은 곳.
+ * 내 기록(목업 ⑨): 책갈피와 읽은 말씀.
  * - 지우기는 확인 창 없이 바로 지우고, 10초 동안 [되돌리기]를 보여 준다. 지운 기록은 30일 뒤 실제로 지운다(화면에는 따로 알리지 않는다).
  * - 형광펜·메모 칸은 V1에서 더한다.
  * - 이 탭으로 돌아올 때마다 목록을 새로 읽는다(본문에서 책갈피를 넣고 왔을 수 있다).
@@ -19,6 +19,7 @@ import { verseRef } from '@/lib/verseText';
 import { fromVkey } from '@/lib/vkey';
 import { AppText } from '@/ui/AppText';
 import { BigButton } from '@/ui/BigButton';
+import { ChapterRow } from '@/ui/ChapterRow';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { SegmentedTabs } from '@/ui/SegmentedTabs';
 import { radius, size, spacing } from '@/ui/tokens';
@@ -75,7 +76,7 @@ export default function Records() {
           onChange={setTab}
           options={[
             { value: 'bookmarks', label: '책갈피' },
-            { value: 'history', label: '읽은 곳' },
+            { value: 'history', label: '읽은 말씀' },
           ]}
         />
 
@@ -110,19 +111,16 @@ export default function Records() {
 
         {tab === 'history' && history ? (
           history.length === 0 ? (
-            <Empty title="아직 읽은 곳이 없어요" body="성경을 읽으면 여기에 차례로 남아요." button="성경 읽으러 가기" onPress={() => router.push('/books')} />
+            <Empty title="아직 읽은 말씀이 없어요" body="성경을 읽으면 여기에 차례로 남아요." button="성경 읽으러 가기" onPress={() => router.push('/books')} />
           ) : (
             <View style={styles.list}>
               {history.map((h) => (
-                <Pressable
+                <ChapterRow
                   key={`${h.book}:${h.chapter}`}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${chapterTitle(h)}, ${h.when}`}
+                  title={chapterTitle(h)}
+                  when={h.when}
                   onPress={() => openChapter(h.book, h.chapter, undefined, { from: '/records' })}
-                  style={({ pressed }) => [styles.row, styles.historyRow, rowStyle, { opacity: pressed ? 0.85 : 1 }]}>
-                  <AppText variant="ui-button">{chapterTitle(h)}</AppText>
-                  <AppText tone="ink-muted">{h.when}</AppText>
-                </Pressable>
+                />
               ))}
             </View>
           )
@@ -161,7 +159,6 @@ const styles = StyleSheet.create({
   withAction: { flexDirection: 'row', gap: spacing['space-2'], alignItems: 'stretch' },
   grow: { flex: 1 },
   row: { gap: spacing['space-1'], minHeight: size['touch-primary'], paddingHorizontal: spacing['space-4'], paddingVertical: spacing['space-3'], borderWidth: 2, borderRadius: radius['radius-md'] },
-  historyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' },
   empty: { gap: spacing['space-3'], paddingVertical: spacing['space-6'], alignItems: 'center' },
   center: { textAlign: 'center' },
 });

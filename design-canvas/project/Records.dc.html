@@ -85,12 +85,12 @@ const st = this.state || {};
 const tab = st.tab || '책갈피';
 return {
 theme: this.props.dark ? 'dark' : 'light',
-tabs: ['책갈피', '형광펜', '메모', '읽은 곳'],
+tabs: ['책갈피', '형광펜', '메모', '읽은 말씀'],
 pickTab: (t) => this.setState({ tab: t }),
 isBookmarks: tab === '책갈피',
 isHighlights: tab === '형광펜',
 isMemos: tab === '메모',
-isHistory: tab === '읽은 곳',
+isHistory: tab === '읽은 말씀',
 n10: 10
 };
 }

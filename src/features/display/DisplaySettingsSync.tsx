@@ -1,4 +1,4 @@
-/** 글자·화면 설정을 user.db에서 불러오고, 바뀔 때마다 저장한다. 화면에는 아무것도 그리지 않는다. */
+/** 화면 설정을 user.db에서 불러오고, 바뀔 때마다 저장한다. 화면에는 아무것도 그리지 않는다. */
 import { useEffect } from 'react';
 
 import { useUserDb } from '@/data/DataProvider';

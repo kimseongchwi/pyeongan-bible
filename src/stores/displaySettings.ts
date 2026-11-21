@@ -1,4 +1,4 @@
-/** 글자·화면 설정. user.db에 저장하는 일은 src/features/display/DisplaySettingsSync가 한다. */
+/** 화면 설정. user.db에 저장하는 일은 src/features/display/DisplaySettingsSync가 한다. */
 import { create } from 'zustand';
 
 import {

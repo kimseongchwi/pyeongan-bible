@@ -1,7 +1,7 @@
-/** 성경 찾기: 장절 바로 가기, 최근에 읽은 곳(장), 구약·신약 성경 고르기(목업 ③) */
+/** 성경 찾기: 장절 바로 가기, 읽은 말씀(장), 구약·신약 성경 고르기(목업 ③) */
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { findVerse } from '@/data/bible/queries';
@@ -11,15 +11,16 @@ import { chapterTitle, type ChapterRef } from '@/features/reader/chapterNav';
 import { openBook, openChapter } from '@/features/reader/routes';
 import { PARSE_ERROR_MESSAGES, parseReference } from '@/features/search/referenceParser';
 import { BOOKS } from '@/lib/books';
+import { relativeDay } from '@/lib/relativeTime';
 import { AppText } from '@/ui/AppText';
 import { BigButton } from '@/ui/BigButton';
+import { ChapterRow } from '@/ui/ChapterRow';
 import { ChoiceGrid } from '@/ui/ChoiceGrid';
-import { MAX_SYSTEM_FONT_MULTIPLIER, readMetrics } from '@/ui/scale';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { SegmentedTabs } from '@/ui/SegmentedTabs';
-import { radius, size, spacing } from '@/ui/tokens';
+import { TextField } from '@/ui/TextField';
+import { spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
-import { useDisplaySettings } from '@/stores/displaySettings';
 
 type Testament = 'ot' | 'nt';
 
@@ -27,10 +28,9 @@ export default function Books() {
   const { c } = useTheme();
   const bible = useBibleDb();
   const user = useUserDb();
-  const readStep = useDisplaySettings((s) => s.readStep);
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
-  const [recent, setRecent] = useState<ChapterRef[]>([]);
+  const [recent, setRecent] = useState<(ChapterRef & { when: string })[]>([]);
   const [testament, setTestament] = useState<Testament>('ot');
 
   // 처음 열 때 마지막으로 읽은 책이 신약이면 신약 칸을 펼친다.
@@ -40,10 +40,10 @@ export default function Books() {
     });
   }, [user]);
 
-  // 본문을 읽고 돌아올 때마다 최근에 읽은 곳을 새로 읽는다.
+  // 본문을 읽고 돌아올 때마다 읽은 말씀을 새로 읽는다.
   useFocusEffect(
     useCallback(() => {
-      void listRecentChapters(user, 3).then(setRecent);
+      void listRecentChapters(user, 3).then((rows) => setRecent(rows.map((r) => ({ book: r.book, chapter: r.chapter, when: relativeDay(r.readAt) }))));
     }, [user]),
   );
 
@@ -66,7 +66,7 @@ export default function Books() {
       <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         <View style={styles.section}>
           <View style={styles.row}>
-            <TextInput
+            <TextField
               accessibilityLabel="장·절로 바로 가기"
               value={query}
               onChangeText={(t) => {
@@ -76,14 +76,8 @@ export default function Books() {
               onSubmitEditing={go}
               returnKeyType="go"
               placeholder="예: 요3:16"
-              placeholderTextColor={c['ink-muted']}
-              maxFontSizeMultiplier={MAX_SYSTEM_FONT_MULTIPLIER}
-              style={[
-                styles.input,
-                { fontSize: readMetrics(readStep).fontSize * 0.85, color: c.ink, borderColor: c['line-strong'], backgroundColor: c.surface },
-              ]}
             />
-            <BigButton variant="primary" label="가기" onPress={go} />
+            <BigButton variant="primary" label="이동" onPress={go} />
           </View>
           {error ? (
             <AppText tone="primary" accessibilityLiveRegion="polite">
@@ -97,13 +91,11 @@ export default function Books() {
         {recent.length > 0 && (
           <View style={[styles.section, styles.divided, { borderTopColor: c.line }]}>
             <AppText variant="ui-title" accessibilityRole="header">
-              최근에 읽은 곳
+              읽은 말씀
             </AppText>
-            <View style={styles.wrap}>
-              {recent.map((r) => (
-                <BigButton key={`${r.book}:${r.chapter}`} label={chapterTitle(r)} onPress={() => openChapter(r.book, r.chapter)} />
-              ))}
-            </View>
+            {recent.map((r) => (
+              <ChapterRow key={`${r.book}:${r.chapter}`} title={chapterTitle(r)} when={r.when} onPress={() => openChapter(r.book, r.chapter)} />
+            ))}
           </View>
         )}
 
@@ -131,8 +123,5 @@ const styles = StyleSheet.create({
   page: { gap: spacing['space-4'], padding: spacing.gutter, paddingBottom: spacing['space-8'] },
   section: { gap: spacing['space-2'] },
   row: { flexDirection: 'row', gap: spacing['space-2'], alignItems: 'stretch' },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing['space-2'] },
   divided: { paddingTop: spacing['space-3'], borderTopWidth: 1 },
-  // minWidth 0: 좁은 화면에서 입력칸이 줄어들어 옆 버튼을 밀어내지 않게 한다.
-  input: { flex: 1, minWidth: 0, minHeight: size['touch-primary'], paddingHorizontal: spacing['space-4'], borderWidth: 2, borderRadius: radius['radius-md'] },
 });

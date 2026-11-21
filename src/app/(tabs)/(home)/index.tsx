@@ -1,4 +1,4 @@
-/** 홈(목업 ② 홈): 이어 읽기 카드, 최근에 읽은 곳. 성경·검색·내 기록은 아래 탭 바로 간다. */
+/** 홈(목업 ② 홈): 이어 읽기 카드, 읽은 말씀. 성경·검색·내 기록은 아래 탭 바로 간다. */
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -13,6 +13,7 @@ import { relativeDay } from '@/lib/relativeTime';
 import { fromVkey } from '@/lib/vkey';
 import { AppText } from '@/ui/AppText';
 import { BigButton } from '@/ui/BigButton';
+import { ChapterRow } from '@/ui/ChapterRow';
 import { radius, spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
@@ -52,7 +53,7 @@ export default function Home() {
         <AppText variant="ui-headline" accessibilityRole="header" style={styles.grow}>
           평안성경
         </AppText>
-        <BigButton label="글자·화면" onPress={() => router.push('/display')} />
+        <BigButton label="화면 설정" onPress={() => router.push('/display')} />
       </View>
       <ScrollView contentContainerStyle={styles.page}>
         {last ? (
@@ -75,9 +76,9 @@ export default function Home() {
 
         {recent.length > 0 && (
           <View style={styles.section}>
-            <AppText variant="ui-title">최근에 읽은 곳</AppText>
+            <AppText variant="ui-title">읽은 말씀</AppText>
             {recent.map((r) => (
-              <BigButton key={`${r.book}-${r.chapter}`} block label={chapterTitle(r)} sub={r.when} onPress={() => openChapter(r.book, r.chapter, undefined, { from: '/' })} />
+              <ChapterRow key={`${r.book}-${r.chapter}`} title={chapterTitle(r)} when={r.when} onPress={() => openChapter(r.book, r.chapter, undefined, { from: '/' })} />
             ))}
           </View>
         )}

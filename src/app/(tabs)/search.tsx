@@ -3,7 +3,7 @@
  * "요3:16"처럼 장절을 넣으면 그 구절로 바로 가는 버튼도 함께 보여 준다.
  */
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { countVerses, searchTerms, searchVerses, type SearchHit, type Testament } from '@/data/bible/search';
@@ -16,9 +16,9 @@ import { fromVkey } from '@/lib/vkey';
 import { AppText } from '@/ui/AppText';
 import { BigButton } from '@/ui/BigButton';
 import { HighlightedText } from '@/ui/HighlightedText';
-import { MAX_SYSTEM_FONT_MULTIPLIER, uiMetrics } from '@/ui/scale';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { SegmentedTabs } from '@/ui/SegmentedTabs';
+import { TextField } from '@/ui/TextField';
 import { radius, size, spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
@@ -53,7 +53,6 @@ export default function Search() {
   const ref = parseReference(query);
   const jump = ref.ok && ref.ref.chapter !== undefined ? ref.ref : null;
 
-  const inputSize = uiMetrics('ui-button');
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
@@ -61,16 +60,13 @@ export default function Search() {
       <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         <View style={styles.section}>
           <View style={styles.row}>
-            <TextInput
+            <TextField
               accessibilityLabel="찾을 낱말"
               value={query}
               onChangeText={setQuery}
               onSubmitEditing={() => run(query, testament)}
               returnKeyType="search"
               placeholder="예: 사랑, 목자"
-              placeholderTextColor={c['ink-muted']}
-              maxFontSizeMultiplier={MAX_SYSTEM_FONT_MULTIPLIER}
-              style={[styles.input, { fontSize: inputSize.fontSize, color: c.ink, borderColor: c['line-strong'], backgroundColor: c.surface }]}
             />
             <BigButton variant="primary" label="찾기" onPress={() => run(query, testament)} />
           </View>
@@ -142,7 +138,5 @@ const styles = StyleSheet.create({
   page: { gap: spacing['space-4'], padding: spacing.gutter, paddingBottom: spacing['space-8'] },
   section: { gap: spacing['space-2'] },
   row: { flexDirection: 'row', gap: spacing['space-2'] },
-  // minWidth 0: 좁은 화면에서 입력칸이 줄어들어 [찾기] 버튼을 밀어내지 않게 한다.
-  input: { flex: 1, minWidth: 0, minHeight: size['touch-primary'], paddingHorizontal: spacing['space-4'], borderWidth: 2, borderRadius: radius['radius-md'] },
   hit: { gap: spacing['space-1'], minHeight: size['touch-primary'], paddingHorizontal: spacing['space-4'], paddingVertical: spacing['space-3'], borderWidth: 2, borderRadius: radius['radius-md'] },
 });
