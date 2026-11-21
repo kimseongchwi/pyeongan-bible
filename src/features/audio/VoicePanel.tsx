@@ -1,12 +1,11 @@
 /**
  * 듣기 목소리(목업 ⑬, 내 정보 > 목소리). 이 휴대폰에서 고를 수 있는 목소리를 보여 주고,
- * 누르면 그 목소리로 고르고 한 줄 읽어 준다. 기본은 '평안 목소리'(있을 때).
+ * 누르면 그 목소리로 고르고 한 줄 읽어 준다. 기본은 '기본 목소리'(있을 때).
  */
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { VoiceChoice } from '@/lib/voices';
-import { DEFAULT_VOICE } from '@/lib/voices';
 import { useDisplaySettings } from '@/stores/displaySettings';
 import { AppText } from '@/ui/AppText';
 import { radius, size, spacing } from '@/ui/tokens';
@@ -24,7 +23,7 @@ export function VoicePanel() {
     void listVoiceChoices().then(setChoices);
   }, []);
 
-  // 고른 목소리가 이 휴대폰에 없으면 '휴대폰 기본 목소리'에 표시한다.
+  // 고른 목소리가 이 휴대폰에 없으면 '휴대폰 설정 목소리'에 표시한다.
   const selected = choices?.some((ch) => ch.value === voice) ? voice : '';
 
   return (
@@ -50,7 +49,6 @@ export function VoicePanel() {
               { borderColor: on ? c.primary : c['line-strong'], backgroundColor: c.surface, opacity: pressed ? 0.85 : 1 },
             ]}>
             <AppText variant="ui-button">{on ? `✓ ${ch.name}` : ch.name}</AppText>
-            {ch.value === DEFAULT_VOICE ? <AppText tone="ink-muted">기본</AppText> : null}
             {ch.value === '' ? <AppText tone="ink-muted">휴대폰 설정을 따라요</AppText> : null}
           </Pressable>
         );
