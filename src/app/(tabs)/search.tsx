@@ -2,6 +2,7 @@
  * 말씀 검색(목업 ⑥). 낱말이 본문 어디에 있든 찾고, 찾은 낱말은 노랗게 칠한다. 결과는 성경 순서대로 50개씩.
  * "요3:16"처럼 장절을 넣으면 그 구절로 바로 가는 버튼도 함께 보여 준다.
  * 입력칸이 비어 있으면 결과 대신 최근에 찾은 낱말 다섯 개를 보여 준다(기기 안에만 저장).
+ * 다른 탭에 다녀와도 찾은 결과는 그대로 둔다. 낱말이 있으면 입력칸 안 오른쪽 [지우기]로 처음 화면으로 돌아간다(2026-11-21).
  */
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -69,6 +70,14 @@ export default function Search() {
     setUndo({ key: Date.now(), items });
   };
 
+  /** [지우기]: 낱말과 결과를 지우고 처음 화면(최근에 찾은 낱말)으로 */
+  const reset = () => {
+    setQuery('');
+    setResult(null);
+    setMessage('');
+    setTestament('all');
+  };
+
   const more = async () => {
     if (!result) return;
     const next = await searchVerses(bible, result.query, result.testament, PAGE, result.hits.length);
@@ -94,6 +103,8 @@ export default function Search() {
               onSubmitEditing={() => run(query, testament)}
               returnKeyType="search"
               placeholder="예: 사랑, 목자"
+              onClear={reset}
+              clearLabel="찾은 낱말과 결과 지우기"
             />
             <BigButton variant="primary" label="찾기" onPress={() => run(query, testament)} />
           </View>

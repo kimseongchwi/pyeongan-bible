@@ -43,7 +43,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "bible:build": "node tools/bible-pipeline/build.mjs",
-    "test": "node --test src/**/*.test.ts"
+    "test": "node --test src/**/*.test.ts",
+    "licenses:build": "node tools/licenses/build.mjs"
   },
   "private": true
 }
