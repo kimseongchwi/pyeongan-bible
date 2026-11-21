@@ -7,6 +7,7 @@
  *   그래서 처음에 FIRST_BATCH절, 그 뒤로는 절을 하나 읽기 시작할 때마다 ADD_PER_STEP절씩만 더해 AHEAD_VERSES절까지 채운다.
  * - 한 번에 한 '회차'만 읽는다. 멈추거나 새로 시작하면 회차 번호가 바뀌고, 지난 회차의 알림은 무시한다.
  * - Android에는 일시정지가 없다. [멈추기] 뒤 다시 들으면 처음(또는 고른 절)부터 읽는다.
+ * - 읽을 때만 마디 끝에 쉼표를 넣어 잠깐 쉬게 한다(lib/readAloud withPauses). 화면 본문은 그대로다.
  * - 목소리는 내 정보 > 목소리에서 고른다(기본 '기본 목소리', lib/voices). 고른 목소리가 휴대폰에 없으면 휴대폰 설정 목소리로 읽는다.
  */
 import * as Speech from 'expo-speech';
@@ -14,7 +15,7 @@ import * as Speech from 'expo-speech';
 import { getChapter, type VerseRow } from '@/data/bible/queries';
 import type { Db } from '@/data/db';
 import { nextChapter, type ChapterRef } from '@/lib/chapterNav';
-import { speakableText } from '@/lib/readAloud';
+import { speakableText, withPauses } from '@/lib/readAloud';
 import { fromVkey } from '@/lib/vkey';
 import { resolveVoice, voiceChoices, type VoiceChoice } from '@/lib/voices';
 import { useDisplaySettings } from '@/stores/displaySettings';
@@ -27,10 +28,11 @@ const FIRST_BATCH = 5;
 /** 절 하나를 읽기 시작할 때마다 더 넣는 절 수 */
 const ADD_PER_STEP = 3;
 /**
- * 높낮이는 휴대폰 기본(1.0), 빠르기는 조금 천천히(0.9).
- * 2026-11-21: 높낮이 0.8은 듣기 거북했고, 1.0 빠르기는 띄어쓰기에서 쉬지 않고 붙여 읽는 것처럼 들렸다(어머님 폰).
+ * 높낮이·빠르기는 휴대폰 기본(1.0).
+ * 2026-11-21: 높낮이 0.8은 듣기 거북했다. 빠르기 1.0이 붙여 읽는 것처럼 들려 0.9로 늦췄다가,
+ * 마디 끝 쉼표(withPauses)로 쉬게 한 뒤 다시 1.0으로 돌렸다.
  */
-const VOICE: Speech.SpeechOptions = { language: 'ko-KR', rate: 0.9, pitch: 1.0 };
+const VOICE: Speech.SpeechOptions = { language: 'ko-KR', rate: 1.0, pitch: 1.0 };
 
 /** 휴대폰에 든 한국어 목소리 id(한 번만 찾는다) */
 let koreanIds: string[] | null = null;
@@ -79,7 +81,7 @@ async function topUp(id: number, max: number) {
       const last = pending.length === 0 && nextToLoad === null;
       queuedAhead += 1;
       added += 1;
-      Speech.speak(speakableText(row) ?? '', {
+      Speech.speak(withPauses(speakableText(row) ?? ''), {
         ...voiceOptions(),
         onStart: () => {
           if (id !== session) return;
