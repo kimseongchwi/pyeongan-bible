@@ -112,7 +112,11 @@
     var size = props.size || 24;
     var text = props.highlight ? h('mark', { className: 'pb-hl pb-hl--' + props.highlight }, props.text) : props.text;
     return h('p', { className: cx('pb-verse', props.selected && 'is-selected'), 'aria-selected': props.selected ? true : undefined },
-      h('span', { className: 'pb-verse__num verse-number' }, props.number),
+      // 책갈피를 넣은 절은 절 번호 바로 앞에 작은 책갈피 표시(primary)를 둔다.
+      h('span', { className: 'pb-verse__num verse-number' },
+        props.bookmarked ? h('svg', { width: 12, height: 12, viewBox: '0 0 24 24', role: 'img', 'aria-label': '책갈피', style: { marginRight: 2, verticalAlign: '-1px', color: 'var(--primary)' } },
+          h('path', { d: 'M6 2h12v20l-6-5-6 5z', fill: 'currentColor' })) : null,
+        props.number),
       h('span', { className: 'pb-verse__text read-' + size }, text));
   }
 

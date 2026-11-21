@@ -51,6 +51,9 @@ export default function Reader() {
   const [snack, setSnack] = useState<Snack | null>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const offsets = useRef(new Map<number, number>());
+  const heights = useRef(new Map<number, number>());
+  const scrollY = useRef(0);
+  const viewHeight = useRef(0);
   const scrolledToTarget = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -60,6 +63,7 @@ export default function Reader() {
     if (!valid) return;
     scrolledToTarget.current = false;
     offsets.current.clear();
+    heights.current.clear();
     void loadBookmarks();
     void getChapter(bible, book, chapter).then((rows) => {
       setVerses(rows);
@@ -73,8 +77,29 @@ export default function Reader() {
     if (saveTimer.current) clearTimeout(saveTimer.current);
   }, []);
 
-  const onVerseLayout = (row: VerseRow, y: number) => {
+  /**
+   * 절을 누르면 메뉴를 열기 전에 그 절이 메뉴에 가리지 않게 스크롤한다.
+   * 메뉴는 화면 아래쪽을 덮으므로, 절이 본문 칸의 위쪽 45% 안에 다 들어 있지 않으면 절을 맨 위로 올린다.
+   */
+  const selectVerse = (row: VerseRow) => {
+    const y = offsets.current.get(row.vkey);
+    const height = heights.current.get(row.vkey) ?? 0;
+    if (y !== undefined) {
+      const top = scrollY.current;
+      const visibleBottom = top + viewHeight.current * 0.45;
+      if (y < top || y + height > visibleBottom) {
+        scrollRef.current?.scrollTo({ y: Math.max(0, y - spacing['space-2']), animated: true });
+        // 스크롤이 끝난 뒤에 메뉴를 연다(메뉴가 먼저 뜨면 어느 절인지 안 보인다).
+        setTimeout(() => setSelected(row), 300);
+        return;
+      }
+    }
+    setSelected(row);
+  };
+
+  const onVerseLayout = (row: VerseRow, y: number, height: number) => {
     offsets.current.set(row.vkey, y);
+    heights.current.set(row.vkey, height);
     if (scrolledToTarget.current || targetVerse === undefined) return;
     const last = Number(row.label.split('-').pop());
     if (row.verse <= targetVerse && targetVerse <= last) {
@@ -85,6 +110,7 @@ export default function Reader() {
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = e.nativeEvent.contentOffset.y;
+    scrollY.current = y;
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       let top: number | undefined;
@@ -137,13 +163,20 @@ export default function Reader() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }} edges={['top', 'left', 'right']}>
       <ScreenHeader title={chapterTitle(here)} onBack={() => goBack('/books', from)} />
-      <ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={200} contentContainerStyle={styles.page}>
+      <ScrollView
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={100}
+        onLayout={(e) => {
+          viewHeight.current = e.nativeEvent.layout.height;
+        }}
+        contentContainerStyle={styles.page}>
         <AppText tone="ink-muted">개역한글판 · 절을 누르면 책갈피·복사·보내기를 할 수 있어요</AppText>
         {verses.map((row) => {
           const marked = bookmarks.has(row.vkey);
           const on = selected?.vkey === row.vkey;
           return (
-            <View key={row.vkey} onLayout={(e) => onVerseLayout(row, e.nativeEvent.layout.y)} style={styles.verseBlock}>
+            <View key={row.vkey} onLayout={(e) => onVerseLayout(row, e.nativeEvent.layout.y, e.nativeEvent.layout.height)} style={styles.verseBlock}>
               {row.title ? (
                 <AppText variant="read" tone="ink-muted">
                   {row.title}
@@ -154,14 +187,13 @@ export default function Reader() {
                 accessibilityLabel={`${row.label}절${marked ? ', 책갈피' : ''}. ${row.omitted ? '없음' : row.text}`}
                 accessibilityHint="누르면 절 메뉴가 열려요"
                 disabled={!!row.omitted}
-                onPress={() => setSelected(row)}
+                onPress={() => selectVerse(row)}
                 style={({ pressed }) => [styles.verse, { backgroundColor: on || pressed ? c['primary-soft'] : 'transparent' }]}>
-                <View style={styles.numberBox}>
-                  <AppText variant="verse-number" tone="ink-muted" style={styles.number}>
-                    {row.label}
-                  </AppText>
-                  {marked ? <MaterialCommunityIcons name="bookmark" size={18} color={c.primary} /> : null}
-                </View>
+                {/* 책갈피를 넣은 절은 절 번호 바로 앞에 책갈피 표시를 둔다. */}
+                <AppText variant="verse-number" tone="ink-muted" style={styles.number}>
+                  {marked ? <MaterialCommunityIcons name="bookmark" size={14} color={c.primary} /> : null}
+                  {row.label}
+                </AppText>
                 <AppText variant="read" tone={row.omitted ? 'ink-muted' : 'ink'} style={styles.text}>
                   {row.omitted ? '(없음)' : row.text}
                 </AppText>
@@ -193,7 +225,7 @@ export default function Reader() {
         </View>
       </View>
       <VerseActionSheet
-        title={selected ? `${verseRef(book, chapter, selected.label)} (개역한글)` : null}
+        title={selected ? verseRef(book, chapter, selected.label) : null}
         bookmarked={selected ? bookmarks.has(selected.vkey) : false}
         onAction={(a) => void onAction(a)}
         onClose={() => setSelected(null)}
@@ -206,8 +238,7 @@ const styles = StyleSheet.create({
   page: { gap: spacing['space-1'], paddingHorizontal: spacing.gutter, paddingVertical: spacing['space-4'] },
   verseBlock: { gap: spacing['space-1'] },
   verse: { flexDirection: 'row', gap: spacing['space-2'], alignItems: 'baseline', paddingVertical: spacing['space-2'], marginHorizontal: -spacing['space-2'], paddingHorizontal: spacing['space-2'], borderRadius: radius['radius-sm'] },
-  numberBox: { minWidth: 26, alignItems: 'flex-end' },
-  number: { textAlign: 'right' },
+  number: { minWidth: 26, textAlign: 'right' },
   text: { flex: 1 },
   bar: { flexDirection: 'row', gap: spacing['space-2'], paddingHorizontal: spacing.gutter, paddingVertical: spacing['space-3'], borderTopWidth: 1 },
   grow: { flex: 1 },

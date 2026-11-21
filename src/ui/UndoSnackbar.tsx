@@ -65,9 +65,10 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    // 좁은 화면에서도 문구와 [되돌리기]를 한 줄에 둔다. 문구가 길면 문구 칸 안에서만 줄을 바꾼다.
     gap: spacing['space-2'],
-    marginHorizontal: spacing.gutter,
+    marginHorizontal: spacing['space-2'],
     marginBottom: spacing['space-2'],
     paddingLeft: spacing['space-4'],
     paddingRight: spacing['space-2'],
@@ -75,6 +76,6 @@ const styles = StyleSheet.create({
     minHeight: size['touch-primary'],
     borderRadius: radius['radius-md'],
   },
-  message: { flexGrow: 1, flexShrink: 1, paddingVertical: spacing['space-2'] },
-  action: { minHeight: size['touch-min'], justifyContent: 'center', paddingHorizontal: spacing['space-2'] },
+  message: { flex: 1, paddingVertical: spacing['space-2'] },
+  action: { flexShrink: 0, minHeight: size['touch-min'], justifyContent: 'center', paddingHorizontal: spacing['space-2'] },
 });

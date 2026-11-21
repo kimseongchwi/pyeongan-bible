@@ -82,9 +82,6 @@ export default function Home() {
           </View>
         )}
 
-        <AppText tone="ink-muted" style={styles.center}>
-          개역한글판 · 인터넷 없이도 읽어요
-        </AppText>
       </ScrollView>
     </SafeAreaView>
   );
@@ -96,5 +93,4 @@ const styles = StyleSheet.create({
   page: { gap: spacing['space-6'], padding: spacing.gutter, paddingBottom: spacing['space-8'] },
   card: { gap: spacing['space-2'], padding: spacing['space-4'], borderRadius: radius['radius-lg'] },
   section: { gap: spacing['space-2'] },
-  center: { textAlign: 'center' },
 });

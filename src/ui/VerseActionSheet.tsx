@@ -16,7 +16,7 @@ import { useTheme } from './useTheme';
 export type VerseAction = 'bookmark' | 'copy' | 'share';
 
 type Props = {
-  /** 예: "요한복음 3:16 (개역한글)". 없으면 닫혀 있다. */
+  /** 예: "요한복음 3:16". 없으면 닫혀 있다. */
   title: string | null;
   bookmarked: boolean;
   onAction: (action: VerseAction) => void;
