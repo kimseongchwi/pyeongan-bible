@@ -1,6 +1,6 @@
 /**
  * 절 메뉴(디자인 시스템 VerseActionSheet). 절을 누르면 아래에서 올라온다.
- * 버튼은 책갈피·형광펜·메모·복사·공유·여기부터 듣기 여섯 개(쉬운 설명은 옛말 풀이를 만들 때 더한다).
+ * 버튼은 책갈피·형광펜·메모·복사·공유·듣기(이 절부터) 여섯 개(쉬운 설명은 옛말 풀이를 만들 때 더한다).
  * [형광펜]을 누르면 같은 자리에서 색 고르기(노란색·초록색·파란색·형광펜 지우기)로 바뀐다(목업 ⑤-2).
  * 데이터에는 닿지 않고, 누른 것을 화면에 알려 주기만 한다.
  */
@@ -42,20 +42,21 @@ export function VerseActionSheet({ title, bookmarked, highlight, hasNote, onActi
     onClose();
   };
 
-  const actions: { key: VerseAction | 'highlight'; icon: keyof typeof MaterialCommunityIcons.glyphMap; label: string }[] = [
+  // 칸 글자는 작은 휴대폰(360dp)에서도 한 줄에 들게 짧게 쓴다. 자세한 뜻은 화면 읽기 문구(a11y)로 알려 준다.
+  const actions: { key: VerseAction | 'highlight'; icon: keyof typeof MaterialCommunityIcons.glyphMap; label: string; a11y?: string }[] = [
     { key: 'bookmark', icon: bookmarked ? 'bookmark-remove-outline' : 'bookmark-outline', label: bookmarked ? '책갈피 빼기' : '책갈피' },
     { key: 'highlight', icon: 'marker', label: '형광펜' },
     { key: 'memo', icon: 'note-edit-outline', label: hasNote ? '메모 보기' : '메모' },
     { key: 'copy', icon: 'content-copy', label: '복사' },
     { key: 'share', icon: 'share-variant-outline', label: '공유' },
-    { key: 'listen', icon: 'volume-high', label: '여기부터 듣기' },
+    { key: 'listen', icon: 'volume-high', label: '듣기', a11y: '이 절부터 듣기' },
   ];
 
-  const tile = (key: string, label: string, onPress: () => void, top: React.ReactNode, selected = false) => (
+  const tile = (key: string, label: string, onPress: () => void, top: React.ReactNode, selected = false, a11y = label) => (
     <Pressable
       key={key}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={a11y}
       accessibilityState={{ selected }}
       onPress={onPress}
       style={({ pressed }) => [
@@ -103,8 +104,8 @@ export function VerseActionSheet({ title, bookmarked, highlight, hasNote, onActi
           </>
         ) : (
           <View style={styles.grid}>
-            {actions.map((a) =>
-              tile(a.key, a.label, () => (a.key === 'highlight' ? setPicking(true) : onAction(a.key)), <MaterialCommunityIcons name={a.icon} size={28} color={c.primary} />),
+            {actions.map(({ a11y, ...a }) =>
+              tile(a.key, a.label, () => (a.key === 'highlight' ? setPicking(true) : onAction(a.key)), <MaterialCommunityIcons name={a.icon} size={28} color={c.primary} />, false, a11y ?? a.label),
             )}
           </View>
         )}

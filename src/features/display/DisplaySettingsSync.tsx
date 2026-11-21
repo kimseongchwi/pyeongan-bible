@@ -6,7 +6,7 @@ import { getSetting, setSetting } from '@/data/user/records';
 import { BACKGROUNDS, DEFAULT_DISPLAY, READ_FONTS, useDisplaySettings, type Background, type ReadFont } from '@/stores/displaySettings';
 import { isLineSpacing, isReadStep } from '@/ui/scale';
 
-const KEYS = ['readStep', 'lineSpacing', 'background', 'showVerseNumbers', 'readFont', 'firstRunDone'] as const;
+const KEYS = ['readStep', 'lineSpacing', 'background', 'showVerseNumbers', 'readFont', 'speechVoice', 'firstRunDone'] as const;
 
 export function DisplaySettingsSync() {
   const db = useUserDb();
@@ -14,7 +14,7 @@ export function DisplaySettingsSync() {
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
     (async () => {
-      const [step, spacing, background, showVerseNumbers, readFont, firstRunDone] = await Promise.all(KEYS.map((k) => getSetting(db, k)));
+      const [step, spacing, background, showVerseNumbers, readFont, speechVoice, firstRunDone] = await Promise.all(KEYS.map((k) => getSetting(db, k)));
       const n = Number(step);
       useDisplaySettings.getState().hydrate({
         readStep: isReadStep(n) ? n : DEFAULT_DISPLAY.readStep,
@@ -22,6 +22,7 @@ export function DisplaySettingsSync() {
         background: BACKGROUNDS.includes(background as Background) ? (background as Background) : DEFAULT_DISPLAY.background,
         showVerseNumbers: showVerseNumbers === null ? DEFAULT_DISPLAY.showVerseNumbers : showVerseNumbers === 'true',
         readFont: READ_FONTS.includes(readFont as ReadFont) ? (readFont as ReadFont) : DEFAULT_DISPLAY.readFont,
+        speechVoice: speechVoice ?? DEFAULT_DISPLAY.speechVoice,
         firstRunDone: firstRunDone === 'true',
       });
       unsubscribe = useDisplaySettings.subscribe((s, prev) => {

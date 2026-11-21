@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>개인정보 처리방침</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/pyeongan/tokens.css">
+<link rel="stylesheet" href="ds/pyeongan/components/bundle.css">
+<script src="ds/pyeongan/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;family=Noto+Serif+KR:wght@400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-sans);">
+  <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="개인정보 처리방침" back-label="뒤로 가기"></x-import>
+  <main style="flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 24px;">
+    <p class="ui-body" style="margin: 0; color: var(--ink);">평안성경은 개인정보를 모으지 않아요. 회원 가입과 로그인이 없고, 이름·연락처·위치를 묻지 않아요.</p>
+    <section style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line);">
+      <h2 class="ui-title" style="margin: 0; color: var(--ink);">휴대폰에 저장하는 것</h2>
+      <p class="ui-body" style="margin: 0; color: var(--ink);">책갈피, 형광펜, 메모, 읽은 말씀, 통독 계획, 화면·목소리 설정은 이 휴대폰 안에 저장해요.</p>
+      <p class="ui-body" style="margin: 0; color: var(--ink);">앱은 이 기록을 다른 곳으로 보내지 않아요. 만든 사람도 볼 수 없어요.</p>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line);">
+      <h2 class="ui-title" style="margin: 0; color: var(--ink);">휴대폰 백업</h2>
+      <p class="ui-body" style="margin: 0; color: var(--ink);">휴대폰의 Google 백업이 켜져 있으면, 위 기록이 내 Google 계정 백업에 함께 담길 수 있어요.</p>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line);">
+      <h2 class="ui-title" style="margin: 0; color: var(--ink);">듣기</h2>
+      <p class="ui-body" style="margin: 0; color: var(--ink);">휴대폰에 들어 있는 음성 기능으로 성경 본문을 읽어요. 메모와 기록은 음성 기능에 보내지 않아요.</p>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line);">
+      <h2 class="ui-title" style="margin: 0; color: var(--ink);">광고와 사용 기록</h2>
+      <p class="ui-body" style="margin: 0; color: var(--ink);">광고를 보여 주지 않고, 사용 기록을 모으거나 분석하지 않아요.</p>
+    </section>
+  </main>
+  <x-import component-from-global-scope="Pyeongan.TabBar" value="records"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.dark ? 'dark' : 'light', n2: 2, tabs: ['책갈피', '형광펜', '메모', '읽은 말씀', '화면 설정', '목소리', '앱 정보'] };
+}
+}
+</script>
+</body>
+</html>

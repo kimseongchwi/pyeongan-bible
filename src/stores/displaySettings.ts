@@ -7,6 +7,7 @@ import {
   type LineSpacing,
   type ReadStep,
 } from '../ui/scale.ts';
+import { DEFAULT_VOICE } from '../lib/voices.ts';
 
 /** 바탕: light는 늘 밝게(기본), dark는 늘 어둡게, system은 휴대폰 밝기 설정을 따른다(2026-11-21 결정). */
 export type Background = 'light' | 'dark' | 'system';
@@ -23,6 +24,8 @@ export type DisplayValues = {
   showVerseNumbers: boolean;
   /** 본문 글꼴: sans 고딕(기본, 휴대폰 기본 글꼴) · serif 명조 */
   readFont: ReadFont;
+  /** 듣기 목소리(lib/voices): 이름 세 글자 또는 identifier, 빈 글이면 휴대폰 기본 목소리 */
+  speechVoice: string;
   /** 첫 실행 글자 크기 화면(목업 ①)을 마쳤는지 */
   firstRunDone: boolean;
 };
@@ -35,6 +38,7 @@ type DisplaySettings = DisplayValues & {
   setBackground: (background: Background) => void;
   setShowVerseNumbers: (show: boolean) => void;
   setReadFont: (font: ReadFont) => void;
+  setSpeechVoice: (voice: string) => void;
   finishFirstRun: () => void;
   hydrate: (values: DisplayValues) => void;
 };
@@ -45,6 +49,7 @@ export const DEFAULT_DISPLAY: DisplayValues = {
   background: 'light',
   showVerseNumbers: true,
   readFont: 'sans',
+  speechVoice: DEFAULT_VOICE,
   firstRunDone: false,
 };
 
@@ -56,6 +61,7 @@ export const useDisplaySettings = create<DisplaySettings>()((set) => ({
   setBackground: (background) => set({ background }),
   setShowVerseNumbers: (showVerseNumbers) => set({ showVerseNumbers }),
   setReadFont: (readFont) => set({ readFont }),
+  setSpeechVoice: (speechVoice) => set({ speechVoice }),
   finishFirstRun: () => set({ firstRunDone: true }),
   hydrate: (values) => set({ ...values, loaded: true }),
 }));

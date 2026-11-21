@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>내 정보</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/pyeongan/tokens.css">
+<link rel="stylesheet" href="ds/pyeongan/components/bundle.css">
+<script src="ds/pyeongan/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;family=Noto+Serif+KR:wght@400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-sans);">
+  <x-import component-from-global-scope="Pyeongan.ScreenHeader" title="내 정보" back-label=""></x-import>
+  <main style="flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; padding: 16px 20px 24px;">
+    <section aria-label="내 기록" style="display: flex; flex-direction: column; gap: 8px;">
+      <h2 class="ui-title" style="margin: 0; color: var(--ink);">내 기록</h2>
+      <button type="button" class="row" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 12px 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+        <span aria-hidden="true" style="width: 26px; text-align: center; color: var(--primary); font-size: 20px;">◆</span>
+        <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">책갈피</span>
+        <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+      </button>
+      <button type="button" class="row" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 12px 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+        <span aria-hidden="true" style="width: 26px; text-align: center; color: var(--primary); font-size: 20px;">▬</span>
+        <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">형광펜</span>
+        <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+      </button>
+      <button type="button" class="row" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 12px 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+        <span aria-hidden="true" style="width: 26px; text-align: center; color: var(--primary); font-size: 20px;">✎</span>
+        <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">메모</span>
+        <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+      </button>
+      <button type="button" class="row" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 12px 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+        <span aria-hidden="true" style="width: 26px; text-align: center; color: var(--primary); font-size: 20px;">↺</span>
+        <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">읽은 말씀</span>
+        <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+      </button>
+    </section>
+    <section aria-label="설정" style="display: flex; flex-direction: column; gap: 8px;">
+      <h2 class="ui-title" style="margin: 0; color: var(--ink);">설정</h2>
+      <button type="button" class="row" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 12px 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+        <span aria-hidden="true" style="width: 26px; text-align: center; color: var(--primary); font-size: 20px;">가</span>
+        <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">화면 설정</span>
+        <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+      </button>
+      <button type="button" class="row" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 12px 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+        <span aria-hidden="true" style="width: 26px; text-align: center; color: var(--primary); font-size: 20px;">♪</span>
+        <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">목소리</span>
+        <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+      </button>
+      <button type="button" class="row" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 12px 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+        <span aria-hidden="true" style="width: 26px; text-align: center; color: var(--primary); font-size: 20px;">i</span>
+        <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">앱 정보</span>
+        <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+      </button>
+    </section>
+  </main>
+  <x-import component-from-global-scope="Pyeongan.TabBar" value="records"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.dark ? 'dark' : 'light' };
+}
+}
+</script>
+</body>
+</html>

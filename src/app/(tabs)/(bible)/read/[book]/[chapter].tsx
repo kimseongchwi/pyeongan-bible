@@ -3,9 +3,9 @@
  * - 읽는 동안 화면이 꺼지지 않는다.
  * - 화면 맨 위에 보이는 절을 읽던 위치로 저장한다(스크롤이 멈추고 1초 뒤).
  * - 주소의 v(절 번호)가 있으면 그 절이 맨 위에 오게 연다.
- * - 절을 누르면 절 메뉴(목업 ⑤-1): 책갈피·형광펜·메모·복사·공유·여기부터 듣기. 한 뒤에는 10초 동안 [되돌리기].
+ * - 절을 누르면 절 메뉴(목업 ⑤-1): 책갈피·형광펜·메모·복사·공유·듣기(이 절부터). 한 뒤에는 10초 동안 [되돌리기].
  * - 형광펜을 칠한 절은 본문에 그 색 바탕, 책갈피·메모가 있는 절은 번호 앞에 표시.
- * - [▶ 듣기]: 1절부터 휴대폰 음성으로 읽고 버튼이 [■ 멈추기]로 바뀐다(목업 ⑦). 장 끝이면 다음 장으로 넘어가 이어 읽고, 화면이 꺼져도 이어 읽는다.
+ * - [▶ 듣기]: 1절부터 휴대폰 음성으로 읽고 버튼이 [■ 멈추기]로 바뀐다(목업 ⑦). 아래 바의 아이콘은 글자 위에 둔다(작은 휴대폰에서 두 줄로 꺾이지 않게). 장 끝이면 다음 장으로 넘어가 이어 읽고, 화면이 꺼져도 이어 읽는다.
  * - 성경 탭 안에 있어 아래 탭 바가 함께 보인다. [이전 장][다음 장]은 탭 바 바로 위에 둔다.
  */
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -36,7 +36,7 @@ import { chapterTitle, nextChapter, prevChapter } from '@/lib/chapterNav';
 import { startListening, stopListening } from '@/features/audio/speech';
 import { goBack, openChapter, toOrigin } from '@/features/reader/routes';
 import { BOOKS } from '@/lib/books';
-import { fromVkey, toVkey } from '@/lib/vkey';
+import { fromVkey } from '@/lib/vkey';
 import { useListening } from '@/stores/listening';
 import { shareText, verseRef } from '@/lib/verseText';
 import { AppText } from '@/ui/AppText';
@@ -253,10 +253,10 @@ export default function Reader() {
 
   const listenFrom = (vkey: number) => void startListening(bible, vkey);
 
-  // 듣는 중에 [이전 장]·[다음 장]을 누르면 그 장 1절부터 이어 듣는다.
+  // 듣는 중에 [이전 장]·[다음 장]을 누르면 바로 멈추고 그 장을 연다(2026-11-21).
   const goChapter = (target: { book: number; chapter: number } | null) => {
     if (!target) return;
-    if (playing) listenFrom(toVkey({ ...target, verse: 1 }));
+    if (playing) stopListening();
     openChapter(target.book, target.chapter, undefined, { mode: 'replace', from });
   };
 
@@ -320,6 +320,8 @@ export default function Reader() {
         <View style={styles.grow}>
           <BigButton
             block
+            dense
+            icon="chevron-left"
             label="이전 장"
             accessibilityLabel={prev ? `이전 장, ${chapterTitle(prev)}` : '이전 장 없음'}
             disabled={!prev}
@@ -329,7 +331,9 @@ export default function Reader() {
         <View style={styles.grow}>
           <BigButton
             block
-            label={playing ? '■ 멈추기' : '▶ 듣기'}
+            dense
+            icon={playing ? 'stop' : 'play'}
+            label={playing ? '멈추기' : '듣기'}
             accessibilityLabel={playing ? '멈추기' : '듣기, 1절부터 읽어 줘요'}
             onPress={() => (playing ? stopListening() : verses[0] && listenFrom(verses[0].vkey))}
           />
@@ -337,6 +341,8 @@ export default function Reader() {
         <View style={styles.grow}>
           <BigButton
             block
+            dense
+            icon="chevron-right"
             variant="primary"
             label="다음 장"
             accessibilityLabel={next ? `다음 장, ${chapterTitle(next)}` : '다음 장 없음'}

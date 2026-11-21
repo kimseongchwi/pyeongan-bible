@@ -1,0 +1,25 @@
+/** 내 정보 > 앱 정보 > 개인정보 처리방침 */
+import { ScrollView, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { PrivacyPolicy } from '@/features/about/legal';
+import { goBack } from '@/features/reader/routes';
+import { ScreenHeader } from '@/ui/ScreenHeader';
+import { spacing } from '@/ui/tokens';
+import { useTheme } from '@/ui/useTheme';
+
+export default function Screen() {
+  const { c } = useTheme();
+  return (
+    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
+      <ScreenHeader title="개인정보 처리방침" onBack={() => goBack('/')} />
+      <ScrollView contentContainerStyle={styles.page}>
+        <PrivacyPolicy />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { padding: spacing.gutter, paddingBottom: spacing['space-8'] },
+});

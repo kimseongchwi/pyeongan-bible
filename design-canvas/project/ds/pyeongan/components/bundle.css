@@ -1,0 +1,129 @@
+/* 평안성경 — 컴포넌트 스타일. 값은 모두 tokens.css의 변수와 글자 스타일 클래스(ui-*, read-*)에서 온다. */
+
+body { margin: 0; font-family: var(--font-sans); background: var(--paper); color: var(--ink); }
+.pb-stack { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--gutter); }
+.pb-inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+
+/* BigButton */
+.pb-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); box-sizing: border-box; min-height: var(--touch-primary); min-width: var(--touch-min); padding: var(--space-2) var(--space-4); border: 2px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); text-align: center; cursor: pointer; word-break: keep-all; }
+.pb-tab, .pb-seg__opt, .pb-chip { word-break: keep-all; }
+/* 고른 것의 ✓는 왼쪽 위 모서리에 둔다. 글자 자리를 차지하지 않아, 고를 때 줄이 바뀌어 버튼 높이가 달라지지 않는다(2026-11-21). */
+.pb-tab, .pb-seg__opt { position: relative; }
+.pb-check { position: absolute; top: 4px; left: 8px; font-size: 14px; line-height: 1; }
+.pb-btn--primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.pb-btn--block { display: flex; width: 100%; }
+.pb-btn--large { min-height: var(--touch-large); }
+.pb-btn:disabled { background: var(--paper); border-color: var(--line); color: var(--ink-muted); cursor: default; }
+.pb-btn__icon { font-size: 1.1em; line-height: 1; }
+.pb-btn__text { display: flex; flex-direction: column; align-items: center; }
+
+/* ReaderBottomBar */
+.pb-readerbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); padding: var(--space-3) var(--gutter); border-top: 1px solid var(--line); background: var(--paper); }
+.pb-readerbar .pb-btn { flex-direction: column; gap: 2px; padding-left: var(--space-2); padding-right: var(--space-2); }
+
+/* ScreenHeader */
+.pb-header { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--gutter) var(--space-3); border-bottom: 1px solid var(--line); background: var(--paper); }
+.pb-header__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--touch-min); }
+.pb-header__back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--touch-min); min-width: var(--touch-min); margin-left: calc(-1 * var(--space-2)); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--primary); word-break: keep-all; cursor: pointer; }
+.pb-header__chev { font-size: 1.6em; line-height: 1; }
+.pb-header__title { margin: 0; text-align: left; color: var(--ink); }
+
+/* TestamentTabs */
+.pb-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.pb-tab { min-height: var(--touch-primary); padding: 0 var(--space-3); border: 2px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); cursor: pointer; }
+.pb-tab.is-selected { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
+/* BookGrid */
+.pb-bookgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.pb-book { min-height: var(--touch-primary); padding: var(--space-2); border: 2px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); cursor: pointer; word-break: keep-all; overflow-wrap: anywhere; }
+.pb-book.is-selected { background: var(--primary-soft); border-color: var(--primary); }
+
+/* NumberGrid */
+.pb-numgrid { display: grid; gap: var(--space-2); }
+.pb-num { min-height: var(--touch-primary); border: 2px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); cursor: pointer; }
+.pb-num.is-selected { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
+/* ContinueCard */
+.pb-continue { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--primary-soft); }
+.pb-continue p { margin: 0; }
+.pb-continue__label, .pb-continue__meta { color: var(--ink-muted); }
+.pb-continue__ref { color: var(--ink); }
+.pb-continue .pb-btn { margin-top: var(--space-2); }
+
+/* VerseRow */
+.pb-verses { display: flex; flex-direction: column; gap: var(--space-1); }
+.pb-verse { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); color: var(--ink); }
+.pb-verse__num { flex: none; min-width: 1.6em; text-align: right; color: var(--ink-muted); }
+.pb-verse__text { min-width: 0; }
+.pb-verse.is-selected { background: var(--verse-selected); }
+.pb-verse.is-selected .pb-verse__num { min-width: 0; padding: var(--space-1) var(--space-2); border-radius: var(--radius-lg); background: var(--focus); color: var(--on-focus); }
+.pb-hl { padding: 0 2px; border-radius: 4px; color: var(--ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.pb-hl--yellow { background: var(--hl-yellow); }
+.pb-hl--green { background: var(--hl-green); }
+.pb-hl--blue { background: var(--hl-blue); }
+
+/* VerseActionSheet */
+.pb-sheet { padding: var(--space-4) var(--gutter) var(--space-6); border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--surface); box-shadow: var(--shadow-sheet); }
+.pb-sheet__title { margin: 0 0 var(--space-3); color: var(--ink-muted); }
+.pb-sheet__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.pb-sheet__grid .pb-btn { flex-direction: column; gap: var(--space-1); min-height: var(--touch-large); padding: var(--space-2); }
+
+/* ScaleStepper */
+.pb-stepper { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+.pb-stepper__label { grid-column: 1 / -1; margin: 0; color: var(--ink); }
+.pb-stepper__value { min-width: 4em; text-align: center; color: var(--ink); }
+
+/* SegmentedButtons */
+.pb-seg { display: flex; flex-direction: column; gap: var(--space-2); }
+.pb-seg__label { margin: 0; color: var(--ink); }
+.pb-seg__row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); }
+.pb-seg__row--wrap { grid-auto-flow: row; }
+.pb-seg__row--wrap .pb-seg__opt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.pb-seg__opt { min-height: var(--touch-primary); padding: 0 var(--space-2); border: 2px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); cursor: pointer; }
+.pb-seg__opt.is-selected { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
+/* UndoSnackbar */
+.pb-snackbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--touch-primary); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); border-radius: var(--radius-md); background: var(--snackbar); color: var(--on-snackbar); }
+.pb-snackbar__msg { margin: 0; color: var(--on-snackbar); }
+.pb-snackbar__action { min-height: var(--touch-min); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--snackbar-action); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+/* EmptyState */
+.pb-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-8) var(--gutter); text-align: center; }
+.pb-empty p { margin: 0; }
+.pb-empty__title { color: var(--ink); }
+.pb-empty__body { max-width: 22em; color: var(--ink-muted); }
+
+/* NoticeBanner */
+.pb-notice { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--notice); }
+.pb-notice__text { margin: 0; color: var(--ink); }
+.pb-notice__action { align-self: flex-start; min-height: var(--touch-min); padding: 0; border: 0; background: transparent; color: var(--primary); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+/* AudioPanel */
+.pb-audio { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4) var(--gutter) var(--space-6); border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--surface); box-shadow: var(--shadow-sheet); }
+.pb-audio__now { margin: 0; color: var(--ink); }
+.pb-audio__transport { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: var(--space-2); }
+.pb-audio__transport .pb-btn { padding-left: var(--space-2); padding-right: var(--space-2); }
+.pb-audio__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+
+/* AiCard */
+.pb-ai { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: 2px dashed var(--line-strong); border-radius: var(--radius-lg); background: var(--ai-card); }
+.pb-ai p { margin: 0; }
+.pb-ai__badge { align-self: flex-start; padding: var(--space-1) var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); }
+.pb-ai__body { color: var(--ink); }
+.pb-ai__refs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.pb-ai__refs-label { color: var(--ink-muted); }
+.pb-chip { min-height: var(--touch-min); padding: 0 var(--space-3); border: 2px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--primary); cursor: pointer; }
+.pb-ai__source { color: var(--ink-muted); }
+.pb-ai__actions { display: grid; grid-template-columns: 1fr; gap: var(--space-2); }
+
+/* 포커스 고리: 모든 누르는 요소 */
+.pb-btn:focus-visible, .pb-header__back:focus-visible, .pb-tab:focus-visible, .pb-book:focus-visible, .pb-num:focus-visible, .pb-seg__opt:focus-visible, .pb-chip:focus-visible, .pb-notice__action:focus-visible, .pb-snackbar__action:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pb-snackbar__action:focus-visible { outline-color: var(--snackbar-action); }
+
+/* TabBar: 화면 아래 주요 화면 넷(홈·성경·검색·내 기록). 고른 탭은 색과 위쪽 막대로 함께 알린다. */
+.pb-tabbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); padding: var(--space-1) var(--space-2) var(--space-2); border-top: 1px solid var(--line); background: var(--surface); }
+.pb-tabbar__item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: var(--touch-large); padding: var(--space-1) 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink-muted); word-break: keep-all; cursor: pointer; }
+.pb-tabbar__item.is-selected { color: var(--primary); font-weight: 700; }
+.pb-tabbar__icon { display: flex; align-items: center; justify-content: center; width: 60px; height: 34px; border-radius: 17px; }
+.pb-tabbar__item.is-selected .pb-tabbar__icon { background: var(--primary-soft); }
+.pb-tabbar__item:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

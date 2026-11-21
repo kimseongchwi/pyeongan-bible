@@ -12,15 +12,19 @@
     "Reader.dc.html": { "x": 1880, "y": 0, "w": 390, "h": 844, "title": "⑤ 본문 읽기" },
     "ReaderSelect.dc.html": { "x": 2350, "y": 0, "w": 390, "h": 844, "title": "⑤ 절을 고른 상태" },
     "Search.dc.html": { "x": 2820, "y": 0, "w": 390, "h": 844, "title": "⑥ 말씀 검색", "is_interactive": true },
-    "Records.dc.html": { "x": 0, "y": 1264, "w": 390, "h": 844, "title": "⑧ 기록", "is_interactive": true },
-    "Display.dc.html": { "x": 470, "y": 1264, "w": 390, "h": 844, "title": "⑪ 화면 설정", "is_interactive": true },
+    "Records.dc.html": { "x": 0, "y": 1264, "w": 390, "h": 844, "title": "⑧-1 내 정보 · 책갈피", "is_interactive": true },
+    "Display.dc.html": { "x": 470, "y": 1264, "w": 390, "h": 844, "title": "⑪ 내 정보 · 화면 설정", "is_interactive": true },
     "Audio.dc.html": { "x": 940, "y": 1264, "w": 390, "h": 844, "title": "⑦ 듣는 중", "is_interactive": true },
     "Plan.dc.html": { "x": 1410, "y": 1264, "w": 390, "h": 844, "title": "⑨ 통독 (V1)" },
     "Explain.dc.html": { "x": 1880, "y": 1264, "w": 390, "h": 844, "title": "⑩ 쉬운 설명 (V2)" },
     "SearchStart.dc.html": { "x": 2350, "y": 1264, "w": 390, "h": 844, "title": "⑥ 말씀 검색 · 처음" },
     "Highlight.dc.html": { "x": 2820, "y": 1264, "w": 390, "h": 844, "title": "⑤-2 형광펜 (V1)" },
     "Memo.dc.html": { "x": 3290, "y": 1264, "w": 390, "h": 844, "title": "⑤-3 메모 (V1)" },
-    "PlanChoose.dc.html": { "x": 3760, "y": 1264, "w": 390, "h": 844, "title": "⑨-1 통독 계획 고르기 (V1)" }
+    "PlanChoose.dc.html": { "x": 3760, "y": 1264, "w": 390, "h": 844, "title": "⑨-1 통독 계획 고르기 (V1)" },
+    "About.dc.html": { "x": 4230, "y": 1264, "w": 390, "h": 844, "title": "⑫ 내 정보 · 앱 정보" },
+    "Privacy.dc.html": { "x": 5640, "y": 1264, "w": 390, "h": 844, "title": "⑫-1 개인정보 처리방침" },
+    "Me.dc.html": { "x": 5170, "y": 1264, "w": 390, "h": 844, "title": "⑧ 내 정보" },
+    "Voice.dc.html": { "x": 4700, "y": 1264, "w": 390, "h": 844, "title": "⑬ 내 정보 · 목소리", "is_interactive": false }
   },
   "order": [
     "Main.dc.html",
@@ -38,7 +42,11 @@
     "Explain.dc.html",
     "Highlight.dc.html",
     "Memo.dc.html",
-    "PlanChoose.dc.html"
+    "PlanChoose.dc.html",
+    "About.dc.html",
+    "Voice.dc.html",
+    "Me.dc.html",
+    "Privacy.dc.html"
   ],
   "notes": {
     "row1": { "x": 0, "y": -300, "text": "MVP 흐름: 첫 실행 → 홈 → 성경 찾기 → 읽기 → 검색", "kind": "title1", "maxW": 3210 },

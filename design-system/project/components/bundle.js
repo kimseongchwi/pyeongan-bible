@@ -36,10 +36,11 @@
 
   function ReaderBottomBar(props) {
     return h('nav', { className: 'pb-readerbar', 'aria-label': '장 이동' },
-      h(BigButton, { onClick: props.onPrev }, '이전 장'),
+      // 기호는 글자 위에 따로 둔다. 글자 옆에 두면 작은 휴대폰(360dp)에서 "■ / 멈추기"처럼 두 줄로 꺾인다(2026-11-21).
+      h(BigButton, { icon: '‹', onClick: props.onPrev }, '이전 장'),
       // 듣는 중이면 가운데 버튼이 [■ 멈추기]로 바뀐다(2026-11-21).
-      h(BigButton, { onClick: props.onListen }, props.playing ? '■ 멈추기' : '▶ 듣기'),
-      h(BigButton, { variant: 'primary', onClick: props.onNext }, '다음 장'));
+      h(BigButton, { icon: props.playing ? '■' : '▶', onClick: props.onListen }, props.playing ? '멈추기' : '듣기'),
+      h(BigButton, { icon: '›', variant: 'primary', onClick: props.onNext }, '다음 장'));
   }
 
   function ScreenHeader(props) {
@@ -154,9 +155,11 @@
   function SegmentedButtons(props) {
     var options = props.options || [];
     var st = useState(props.value || options[0]);
+    // columns를 주면 여러 줄로 놓는다(내 정보의 7칸은 2열). 마지막 줄의 남는 칸은 줄을 꽉 채운다.
+    var cols = Number(props.columns) || 0;
     return h('div', { className: 'pb-seg', role: 'radiogroup', 'aria-label': props.label },
       props.label ? h('p', { className: 'pb-seg__label ui-title' }, props.label) : null,
-      h('div', { className: 'pb-seg__row' },
+      h('div', { className: cx('pb-seg__row', cols && 'pb-seg__row--wrap'), style: cols ? { gridTemplateColumns: 'repeat(' + cols + ', minmax(0, 1fr))' } : undefined },
         options.map(function (o) {
           var on = o === st[0];
           return h('button', {
@@ -195,7 +198,7 @@
       h('p', { className: 'pb-audio__now ui-body' }, (props.reference || '요한복음 3장') + ' · ' + (props.verse || 16) + '절 ' + (playing ? '읽는 중' : '멈춤')),
       h('div', { className: 'pb-audio__transport' },
         h(BigButton, { onClick: props.onPrev }, '이전 장'),
-        h(BigButton, { variant: 'primary', onClick: function () { st[1](!playing); } }, playing ? '■ 멈추기' : '▶ 듣기'),
+        h(BigButton, { variant: 'primary', onClick: function () { st[1](!playing); } }, playing ? '멈추기' : '듣기'),
         h(BigButton, { onClick: props.onNext }, '다음 장')),
       h(SegmentedButtons, { label: '빠르기', options: ['느리게', '보통', '빠르게'], value: props.speed || '보통' }),
       // 취침 타이머는 누를 때마다 끄기 → 15분 → 30분 → 60분. 목소리 바꾸기는 휴대폰 설정에 맡긴다(2026-11-21).
@@ -222,7 +225,7 @@
       { id: 'home', label: '홈' },
       { id: 'bible', label: '성경' },
       { id: 'search', label: '검색' },
-      { id: 'records', label: '기록' }
+      { id: 'records', label: '내 정보' }
     ];
     var st = useState(props.value || items[0].id);
     return h('nav', { className: 'pb-tabbar', 'aria-label': '주요 화면' },
