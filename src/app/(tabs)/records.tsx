@@ -1,6 +1,6 @@
 /**
  * 내 기록(목업 ⑨): 책갈피와 읽은 곳.
- * - 지우기는 확인 창 없이 바로 지우고, 10초 동안 [되돌리기]를 보여 준다. 지운 기록은 30일 동안 휴지통에 남는다.
+ * - 지우기는 확인 창 없이 바로 지우고, 10초 동안 [되돌리기]를 보여 준다. 지운 기록은 30일 뒤 실제로 지운다(화면에는 따로 알리지 않는다).
  * - 형광펜·메모 칸은 V1에서 더한다.
  * - 이 탭으로 돌아올 때마다 목록을 새로 읽는다(본문에서 책갈피를 넣고 왔을 수 있다).
  */
@@ -104,7 +104,6 @@ export default function Records() {
                   <BigButton label="지우기" accessibilityLabel={`${b.where} 책갈피 지우기`} onPress={() => void remove(b.id)} />
                 </View>
               ))}
-              <AppText tone="ink-muted">지운 기록은 30일 동안 휴지통에 남아요.</AppText>
             </View>
           )
         ) : null}
@@ -129,7 +128,6 @@ export default function Records() {
           )
         ) : null}
 
-        <AppText tone="ink-muted">기록은 이 휴대폰에 저장돼요. 휴대폰 백업이 켜져 있으면 함께 백업돼요.</AppText>
       </ScrollView>
       {undo ? (
         <UndoSnackbar

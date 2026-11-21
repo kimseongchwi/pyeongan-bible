@@ -8,9 +8,9 @@ import {
   type ReadStep,
 } from '../ui/scale.ts';
 
-/** 바탕: light는 늘 하얀색(기본), system은 휴대폰 밝기 설정을 따른다. */
-export type Background = 'light' | 'system';
-export const BACKGROUNDS: Background[] = ['light', 'system'];
+/** 바탕: light는 늘 밝게(기본), dark는 늘 어둡게, system은 휴대폰 밝기 설정을 따른다(2026-11-21 결정). */
+export type Background = 'light' | 'dark' | 'system';
+export const BACKGROUNDS: Background[] = ['light', 'dark', 'system'];
 
 export type DisplayValues = {
   readStep: ReadStep;

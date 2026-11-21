@@ -17,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getChapter, type VerseRow } from '@/data/bible/queries';
 import { useBibleDb, useUserDb } from '@/data/DataProvider';
+import { useDisplaySettings } from '@/stores/displaySettings';
 import { addBookmark, chapterBookmarks, removeBookmark, restoreBookmark, setLastPosition } from '@/data/user/records';
 import { chapterTitle, nextChapter, prevChapter } from '@/features/reader/chapterNav';
 import { goBack, openChapter, toOrigin } from '@/features/reader/routes';
@@ -25,6 +26,7 @@ import { shareText, verseRef } from '@/lib/verseText';
 import { AppText } from '@/ui/AppText';
 import { BigButton } from '@/ui/BigButton';
 import { ScreenHeader } from '@/ui/ScreenHeader';
+import { verseNumberMetrics } from '@/ui/scale';
 import { radius, spacing } from '@/ui/tokens';
 import { UndoSnackbar } from '@/ui/UndoSnackbar';
 import { useTheme } from '@/ui/useTheme';
@@ -36,6 +38,8 @@ export default function Reader() {
   // 웹은 화면 켜 두기를 못 하거나 늦게 켜질 수 있어, 끌 때 나는 경고는 무시한다.
   useKeepAwake(undefined, { suppressDeactivateWarnings: true });
   const { c } = useTheme();
+  // 책갈피 표시는 절 번호와 같은 크기로 그린다.
+  const numberSize = verseNumberMetrics(useDisplaySettings((s) => s.readStep)).fontSize;
   const bible = useBibleDb();
   const user = useUserDb();
   const params = useLocalSearchParams<{ book: string; chapter: string; v?: string; from?: string }>();
@@ -171,7 +175,6 @@ export default function Reader() {
           viewHeight.current = e.nativeEvent.layout.height;
         }}
         contentContainerStyle={styles.page}>
-        <AppText tone="ink-muted">개역한글판 · 절을 누르면 책갈피·복사·보내기를 할 수 있어요</AppText>
         {verses.map((row) => {
           const marked = bookmarks.has(row.vkey);
           const on = selected?.vkey === row.vkey;
@@ -191,7 +194,7 @@ export default function Reader() {
                 style={({ pressed }) => [styles.verse, { backgroundColor: on || pressed ? c['primary-soft'] : 'transparent' }]}>
                 {/* 책갈피를 넣은 절은 절 번호 바로 앞에 책갈피 표시를 둔다. */}
                 <AppText variant="verse-number" tone="ink-muted" style={styles.number}>
-                  {marked ? <MaterialCommunityIcons name="bookmark" size={14} color={c.primary} /> : null}
+                  {marked ? <MaterialCommunityIcons name="bookmark" size={numberSize} color={c.primary} /> : null}
                   {row.label}
                 </AppText>
                 <AppText variant="read" tone={row.omitted ? 'ink-muted' : 'ink'} style={styles.text}>

@@ -39,7 +39,6 @@ body{margin:0}
           </button>
           <x-import component-from-global-scope="Pyeongan.BigButton" aria-label="요한복음 3:16 책갈피 지우기">지우기</x-import>
         </div>
-        <p class="ui-body" style="margin: 8px 0 0; color: var(--ink-muted);">지운 기록은 30일 동안 휴지통에 남아요.</p>
       </div>
     </sc-if>
     <sc-if value="{{isHighlights}}" hint-placeholder-val="{{false}}">
@@ -70,7 +69,6 @@ body{margin:0}
         </button>
       </div>
     </sc-if>
-    <p class="ui-body" style="margin: 0; color: var(--ink-muted);">기록은 이 휴대폰에 저장돼요. 휴대폰 백업이 켜져 있으면 함께 백업돼요.</p>
   </main>
   <sc-if value="{{isBookmarks}}" hint-placeholder-val="{{true}}">
     <div style="position: absolute; left: 20px; right: 20px; bottom: 100px;">

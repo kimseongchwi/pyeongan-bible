@@ -1,7 +1,7 @@
 /**
  * 글자·화면 설정(목업 ⑪). 바꾸는 즉시 위 미리 보기와 앱 전체에 적용되고 user.db에 저장된다.
  * 고르는 것은 본문 글자뿐이고 메뉴·버튼 글자는 한 크기로 고정한다(2026-11-20 결정). 절 번호는 본문을 따라 커진다.
- * 바탕은 하얀색(기본)과 휴대폰 설정 따르기 두 가지다. 글꼴(명조)은 글꼴 파일을 넣은 뒤 더한다.
+ * 바탕은 밝게(기본)·어둡게·휴대폰 설정 따르기 세 가지다. 글꼴(명조)은 글꼴 파일을 넣은 뒤 더한다.
  */
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -20,7 +20,8 @@ import { radius, spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
 const BACKGROUND_OPTIONS: { value: Background; label: string }[] = [
-  { value: 'light', label: '하얀색' },
+  { value: 'light', label: '밝게' },
+  { value: 'dark', label: '어둡게' },
   { value: 'system', label: '휴대폰 설정 따르기' },
 ];
 
@@ -39,8 +40,8 @@ export default function Display() {
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
       <ScreenHeader title="글자·화면" onBack={() => goBack('/')} />
       <ScrollView contentContainerStyle={styles.page}>
-        <View style={[styles.preview, { borderColor: c['line-strong'], backgroundColor: c.paper }]} accessibilityLabel="미리 보기">
-          <AppText tone="ink-muted">미리 보기 · 창세기 1:1~3 (개역한글)</AppText>
+        <View style={[styles.preview, { borderColor: c.line, backgroundColor: c.surface }]} accessibilityLabel="미리 보기">
+          <AppText tone="ink-muted">미리 보기 · 창세기 1:1~3</AppText>
           {sample.map((v) => (
             <View key={v.vkey} style={styles.verse}>
               <AppText variant="verse-number" tone="ink-muted" style={styles.number}>

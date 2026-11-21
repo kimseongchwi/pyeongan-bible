@@ -42,7 +42,7 @@ export default function Welcome() {
         </View>
 
         <View style={[styles.preview, { borderColor: c.line, backgroundColor: c.surface }]} accessibilityLabel="미리 보기">
-          <AppText tone="ink-muted">미리 보기 · 창세기 1:1 (개역한글)</AppText>
+          <AppText tone="ink-muted">미리 보기 · 창세기 1:1</AppText>
           {sample ? (
             <View style={styles.verse}>
               <AppText variant="verse-number" tone="ink-muted" style={styles.number}>

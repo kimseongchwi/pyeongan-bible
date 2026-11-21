@@ -48,7 +48,9 @@
     return h('header', { className: 'pb-header' },
       (back || props.right) ? h('div', { className: 'pb-header__top' },
         back ? h('button', { type: 'button', className: 'pb-header__back ui-button', onClick: props.onBack, 'aria-label': back },
-          h('span', { className: 'pb-header__chev', 'aria-hidden': 'true' }, '‹'), back) : h('span', null),
+          // 꺾쇠는 '뒤로 가기' 글자와 같은 높이로, 글자 가운데에 맞춘다.
+          h('svg', { width: '1.2em', height: '1.2em', viewBox: '0 0 24 24', 'aria-hidden': 'true', style: { flex: 'none', marginLeft: '-0.2em' } },
+            h('path', { d: 'M15 5l-7 7 7 7', fill: 'none', stroke: 'currentColor', strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round' })), back) : h('span', null),
         props.right ? h('div', { className: 'pb-header__right' }, props.right) : null) : null,
       h('h1', { className: 'pb-header__title ui-title' }, props.title));
   }
