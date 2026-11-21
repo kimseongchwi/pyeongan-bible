@@ -1,7 +1,7 @@
 /** 성경 찾기: 장절 바로 가기, 최근에 읽은 말씀(5장까지), 구약·신약 성경 고르기(목업 ③) */
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Keyboard, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { findVerse } from '@/data/bible/queries';
@@ -48,6 +48,7 @@ export default function Books() {
   );
 
   const go = async () => {
+    Keyboard.dismiss();
     const parsed = parseReference(query);
     if (!parsed.ok) return setError(PARSE_ERROR_MESSAGES[parsed.error]);
     const { book, chapter, verse } = parsed.ref;

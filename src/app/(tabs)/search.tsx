@@ -5,7 +5,7 @@
  */
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { countVerses, searchTerms, searchVerses, type SearchHit, type Testament } from '@/data/bible/search';
@@ -51,6 +51,8 @@ export default function Search() {
   );
 
   const run = async (q: string, t: Testament) => {
+    // [찾기]를 누르면 자판을 내려 찾은 결과가 화면에 보이게 한다.
+    Keyboard.dismiss();
     const terms = searchTerms(q);
     if (terms.length === 0) return setMessage('찾을 낱말을 넣어 주세요.');
     if (terms.every((w) => w.length < 2)) return setMessage('한 글자로는 너무 많이 나와요. 두 글자 이상 넣어 주세요.');

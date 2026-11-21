@@ -12,7 +12,7 @@ import { useTheme } from './useTheme';
 
 type Props = Omit<PressableProps, 'children' | 'style'> & {
   label: string;
-  /** 버튼 아래 줄의 보조 설명(예: 취침 타이머 "30분") */
+  /** 버튼 아래 줄의 보조 설명(예: 성경 통독의 "신약 통독") */
   sub?: string;
   variant?: 'primary' | 'secondary';
   size?: 'normal' | 'large';

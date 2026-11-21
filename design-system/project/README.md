@@ -95,7 +95,7 @@
 | 읽기 | `ContinueCard`, `VerseRow`, `VerseActionSheet` |
 | 설정 | `ScaleStepper`, `SegmentedButtons` |
 | 알림·안내 | `UndoSnackbar`, `EmptyState`, `NoticeBanner` |
-| 듣기·도움말 | `AudioPanel`(V1), `AiCard`(V2) |
+| 듣기·도움말 | `ReaderBottomBar`의 [듣기]·절 메뉴 [듣기](`AudioPanel`은 쓰지 않음), `AiCard`(V2) |
 
 ## React Native로 옮기는 법
 

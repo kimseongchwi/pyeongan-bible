@@ -218,7 +218,7 @@ export default function Reader() {
   const prev = valid ? prevChapter(here) : null;
   const next = valid ? nextChapter(here) : null;
 
-  // 듣기(목업 ⑦): 읽기는 화면과 따로 돈다(features/audio/speech). 화면이 꺼져도 미리 넣어 둔 장까지 이어 읽는다.
+  // 듣기(목업 ⑦): 읽기는 화면과 따로 돈다(features/audio/speech). 화면이 꺼져도 미리 넣어 둔 절까지 이어 읽는다.
   // 이 화면은 읽는 절을 강조하고 따라 내려가며, 읽기가 다음 장으로 넘어가면 그 장을 연다.
   const playing = useListening((s) => s.playing);
   const readingKey = useListening((s) => s.vkey);

@@ -33,3 +33,9 @@ test('읽을 때만 쉼표: 마디 끝 낱말 뒤에만, 절 끝·문장부호 �
   assert.equal(withPauses('SAMPLE이뇨 한즉 SAMPLE'), 'SAMPLE이뇨 한즉 SAMPLE');
   assert.equal(withPauses('SAMPLE더라 하나님이'), 'SAMPLE더라, 하나님이');
 });
+
+test('사람 이름(~냐)과 "사대"에는 쉼표를 넣지 않는다', () => {
+  assert.equal(withPauses('SAMPLE 스가냐 SAMPLE'), 'SAMPLE 스가냐 SAMPLE');
+  assert.equal(withPauses('SAMPLE 사대 SAMPLE'), 'SAMPLE 사대 SAMPLE');
+  assert.equal(withPauses('SAMPLE이 가라사대 SAMPLE'), 'SAMPLE이 가라사대, SAMPLE');
+});

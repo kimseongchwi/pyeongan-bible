@@ -24,7 +24,7 @@ export type DisplayValues = {
   showVerseNumbers: boolean;
   /** 본문 글꼴: sans 고딕(기본, 휴대폰 기본 글꼴) · serif 명조 */
   readFont: ReadFont;
-  /** 듣기 목소리(lib/voices): 이름 세 글자 또는 identifier, 빈 글이면 휴대폰 기본 목소리 */
+  /** 듣기 목소리(lib/voices): 이름 세 글자(koc·kob·kod), 빈 글이면 휴대폰 설정 목소리 */
   speechVoice: string;
   /** 첫 실행 글자 크기 화면(목업 ①)을 마쳤는지 */
   firstRunDone: boolean;

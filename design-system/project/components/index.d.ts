@@ -59,7 +59,7 @@ export declare function VerseActionSheet(props: VerseActionSheetProps): React.Re
 export interface ScaleStepperProps { label?: string; value?: number; min?: number; max?: number }
 export declare function ScaleStepper(props: ScaleStepperProps): React.ReactElement;
 
-/** 서너 개 중 하나 고르기(줄 간격, 바탕, 빠르기). 선택은 채움 + ✓. */
+/** 서너 개 중 하나 고르기(줄 간격, 바탕, 글꼴). 선택은 채움 + ✓. columns를 주면 여러 줄. */
 export interface SegmentedButtonsProps { label?: string; options: string[]; value?: string; onChange?: (value: string) => void }
 export declare function SegmentedButtons(props: SegmentedButtonsProps): React.ReactElement;
 
@@ -75,7 +75,7 @@ export declare function EmptyState(props: EmptyStateProps): React.ReactElement;
 export interface NoticeBannerProps { children?: React.ReactNode; actionLabel?: string; onAction?: () => void }
 export declare function NoticeBanner(props: NoticeBannerProps): React.ReactElement;
 
-/** 듣기 판(V1): 이전 장·멈추기·다음 장, 빠르기, 취침 타이머, 목소리. */
+/** 듣기 판(쓰지 않음, 2026-11-21): 듣기는 ReaderBottomBar의 [듣기]·[멈추기]로 한다. */
 export interface AudioPanelProps { reference?: string; verse?: number; speed?: '느리게' | '보통' | '빠르게'; timer?: string; onPrev?: () => void; onNext?: () => void }
 export declare function AudioPanel(props: AudioPanelProps): React.ReactElement;
 
@@ -83,7 +83,7 @@ export declare function AudioPanel(props: AudioPanelProps): React.ReactElement;
 export interface AiCardProps { children?: React.ReactNode; citations?: string[]; source?: string; onReport?: () => void; onMore?: () => void }
 export declare function AiCard(props: AiCardProps): React.ReactElement;
 
-/** 화면 아래 주요 화면 바: 홈·성경·검색·내 기록. 본문 읽기처럼 자기 버튼 바가 있는 화면에서는 숨긴다. */
+/** 화면 아래 주요 화면 바: 홈·성경·검색·내 정보. 본문 읽기처럼 자기 버튼 바가 있는 화면에서는 숨긴다. */
 export interface TabBarProps { items?: { id: string; label: string }[]; value?: string; onChange?: (id: string) => void }
 export declare function TabBar(props: TabBarProps): React.ReactElement;
 
