@@ -1,14 +1,15 @@
-/** 홈(목업 ② 홈): 이어 읽기 카드, 읽은 말씀. 성경·검색·기록은 아래 탭 바로 간다. */
+/** 홈(목업 ② 홈): 이어 읽기 카드, 성경 통독, 최근에 읽은 말씀. 성경·검색·기록은 아래 탭 바로 간다. */
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useUserDb } from '@/data/DataProvider';
-import { getLastPosition, listRecentChapters } from '@/data/user/records';
+import { chaptersReadSince, getLastPosition, getPlan, listRecentChapters } from '@/data/user/records';
 import { chapterTitle } from '@/features/reader/chapterNav';
 import { openChapter } from '@/features/reader/routes';
 import { BOOKS } from '@/lib/books';
+import { planInfo, planProgress, portionTitle } from '@/lib/readingPlan';
 import { relativeDay } from '@/lib/relativeTime';
 import { fromVkey } from '@/lib/vkey';
 import { AppText } from '@/ui/AppText';
@@ -25,6 +26,7 @@ export default function Home() {
   const user = useUserDb();
   const [last, setLast] = useState<Last | null>(null);
   const [recent, setRecent] = useState<Recent[]>([]);
+  const [todayPlan, setTodayPlan] = useState<string | null>(null);
 
   // 본문을 읽고 돌아올 때마다 새로 고친다.
   useFocusEffect(
@@ -41,6 +43,11 @@ export default function Home() {
             .slice(0, 3)
             .map((r) => ({ book: r.book, chapter: r.chapter, when: relativeDay(r.readAt) })),
         );
+        // 통독: 계획이 없으면 null, 있으면 오늘 분량("민수기 24~26장", 다 읽었으면 빈 글)
+        const active = await getPlan(user);
+        const plan = active ? planInfo(active.plan) : undefined;
+        if (!active || !plan) setTodayPlan(null);
+        else setTodayPlan(portionTitle(planProgress(plan, await chaptersReadSince(user, active.startedAt)).today));
       })();
     }, [user]),
   );
@@ -73,6 +80,19 @@ export default function Home() {
             <AppText tone="ink-muted">다른 책은 아래 [성경]에서 골라요.</AppText>
           </View>
         )}
+
+        {/* 성경 통독(목업 ② 홈, ⑨): 계획이 있으면 오늘 분량, 없으면 시작하기 */}
+        <View style={styles.section}>
+          <AppText variant="ui-title" accessibilityRole="header">
+            성경 통독
+          </AppText>
+          <BigButton
+            block
+            label={todayPlan === null ? '통독 시작하기' : '통독 이어 읽기'}
+            sub={todayPlan === null ? '계획을 골라 시작해요' : todayPlan || '다 읽었어요'}
+            onPress={() => router.push('/plan')}
+          />
+        </View>
 
         {recent.length > 0 && (
           <View style={styles.section}>

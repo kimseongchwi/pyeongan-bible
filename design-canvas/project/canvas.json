@@ -19,7 +19,8 @@
     "Explain.dc.html": { "x": 1880, "y": 1264, "w": 390, "h": 844, "title": "⑩ 쉬운 설명 (V2)" },
     "SearchStart.dc.html": { "x": 2350, "y": 1264, "w": 390, "h": 844, "title": "⑥ 말씀 검색 · 처음" },
     "Highlight.dc.html": { "x": 2820, "y": 1264, "w": 390, "h": 844, "title": "⑤-2 형광펜 (V1)" },
-    "Memo.dc.html": { "x": 3290, "y": 1264, "w": 390, "h": 844, "title": "⑤-3 메모 (V1)" }
+    "Memo.dc.html": { "x": 3290, "y": 1264, "w": 390, "h": 844, "title": "⑤-3 메모 (V1)" },
+    "PlanChoose.dc.html": { "x": 3760, "y": 1264, "w": 390, "h": 844, "title": "⑨-1 통독 계획 고르기 (V1)" }
   },
   "order": [
     "Main.dc.html",
@@ -36,7 +37,8 @@
     "Plan.dc.html",
     "Explain.dc.html",
     "Highlight.dc.html",
-    "Memo.dc.html"
+    "Memo.dc.html",
+    "PlanChoose.dc.html"
   ],
   "notes": {
     "row1": { "x": 0, "y": -300, "text": "MVP 흐름: 첫 실행 → 홈 → 성경 찾기 → 읽기 → 검색", "kind": "title1", "maxW": 3210 },

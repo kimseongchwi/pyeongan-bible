@@ -33,6 +33,10 @@ export const MIGRATIONS: string[] = [
   `
   CREATE TABLE search_history (query TEXT PRIMARY KEY, searched_at TEXT NOT NULL);
   `,
+  // 3: 성경 통독 계획(한 번에 하나)
+  `
+  CREATE TABLE reading_plan (id INTEGER PRIMARY KEY CHECK (id = 1), plan TEXT NOT NULL, started_at TEXT NOT NULL);
+  `,
 ];
 
 export const USER_DB_VERSION = MIGRATIONS.length;

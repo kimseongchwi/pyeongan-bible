@@ -8,7 +8,7 @@ import { TabButton } from '@/ui/TabButton';
 import { spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
-const inHome = (path: string) => path === '/' || path === '/display';
+const inHome = (path: string) => path === '/' || path === '/display' || path === '/plan';
 const inBible = (path: string) => path === '/books' || path.startsWith('/book/') || path.startsWith('/read/') || path.startsWith('/memo/');
 
 export default function TabLayout() {

@@ -5,10 +5,10 @@
  */
 import { router } from 'expo-router';
 
-/** 본문을 연 다른 탭 */
-export type Origin = '/' | '/search' | '/records';
+/** 본문을 연 다른 탭(또는 홈 탭의 통독 화면) */
+export type Origin = '/' | '/search' | '/records' | '/plan';
 
-const ORIGINS: readonly string[] = ['/', '/search', '/records'];
+const ORIGINS: readonly string[] = ['/', '/search', '/records', '/plan'];
 
 export function toOrigin(value: string | undefined): Origin | undefined {
   return value !== undefined && ORIGINS.includes(value) ? (value as Origin) : undefined;

@@ -23,6 +23,10 @@ body{margin:0}
   </header>
   <main style="flex-grow: 1; display: flex; flex-direction: column; gap: 24px; padding: 20px 20px 24px;">
     <x-import component-from-global-scope="Pyeongan.ContinueCard" reference="요한복음 3장 16절" ago="어제 저녁에 읽었어요" action-label="계속 읽기"></x-import>
+    <section aria-label="성경 통독" style="display: flex; flex-direction: column; gap: 8px;">
+      <h2 class="ui-title" style="margin: 0; color: var(--ink);">성경 통독</h2>
+      <x-import component-from-global-scope="Pyeongan.BigButton" block="{{yes}}" sub="오늘 민수기 24~26장">통독 이어 읽기</x-import>
+    </section>
     <section aria-label="최근에 읽은 말씀" style="display: flex; flex-direction: column; gap: 8px;">
       <h2 class="ui-title" style="margin: 0; color: var(--ink);">최근에 읽은 말씀</h2>
       <div style="display: flex; flex-direction: column; gap: 8px;">

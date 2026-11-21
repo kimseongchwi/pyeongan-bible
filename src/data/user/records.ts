@@ -224,6 +224,47 @@ export async function restoreRecentSearches(db: Db, items: RecentSearch[]): Prom
   }
 }
 
+// 성경 통독 계획: 한 번에 하나. 계획을 시작한 뒤 연 장을 읽은 것으로 센다.
+export type ActivePlan = { plan: string; startedAt: string };
+
+export async function getPlan(db: Db): Promise<ActivePlan | null> {
+  const row = await db.getFirstAsync<{ plan: string; started_at: string }>('SELECT plan, started_at FROM reading_plan WHERE id = 1');
+  return row ? { plan: row.plan, startedAt: row.started_at } : null;
+}
+
+/** 새 계획으로 시작(이미 있던 계획은 바뀐다). 되돌리기에 쓸 이전 계획을 돌려준다. */
+export async function startPlan(db: Db, plan: string, now = nowIso()): Promise<ActivePlan | null> {
+  const previous = await getPlan(db);
+  await db.runAsync(
+    'INSERT INTO reading_plan (id, plan, started_at) VALUES (1, ?, ?) ON CONFLICT (id) DO UPDATE SET plan = excluded.plan, started_at = excluded.started_at',
+    plan,
+    now,
+  );
+  return previous;
+}
+
+/** 통독 그만하기. 되돌리기에 쓸 계획을 돌려준다. */
+export async function endPlan(db: Db): Promise<ActivePlan | null> {
+  const previous = await getPlan(db);
+  await db.runAsync('DELETE FROM reading_plan WHERE id = 1');
+  return previous;
+}
+
+/** 되돌리기: 이전 계획(없었으면 null)으로 돌린다. 시작한 날짜도 그대로라 읽은 기록이 이어진다. */
+export async function restorePlan(db: Db, previous: ActivePlan | null): Promise<void> {
+  if (!previous) {
+    await db.runAsync('DELETE FROM reading_plan WHERE id = 1');
+    return;
+  }
+  await startPlan(db, previous.plan, previous.startedAt);
+}
+
+/** since 뒤에 연 장('책:장') */
+export async function chaptersReadSince(db: Db, since: string): Promise<Set<string>> {
+  const rows = await db.getAllAsync<{ book: number; chapter: number }>('SELECT book, chapter FROM reading_history WHERE read_at >= ?', since);
+  return new Set(rows.map((r) => `${r.book}:${r.chapter}`));
+}
+
 /** 지운 지 days일이 지난 기록을 실제로 지운다. */
 export async function purgeDeleted(db: Db, now = nowIso(), days = 30): Promise<number> {
   const cutoff = new Date(Date.parse(now) - days * 24 * 60 * 60 * 1000).toISOString();

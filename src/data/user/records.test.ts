@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { nodeDb } from '../testing/nodeDb.ts';
 import { migrateUserDb, USER_DB_VERSION } from './migrations.ts';
 import {
-  addBookmark, addRecentSearch, chapterBookmarks, chapterHighlights, chapterNotes, clearRecentSearches, getLastPosition, getNote,
+  addBookmark, addRecentSearch, chapterBookmarks, chapterHighlights, chapterNotes, chaptersReadSince, clearRecentSearches, endPlan, getLastPosition, getNote, getPlan, restorePlan, startPlan,
   listHighlights, listNotes, listRecentSearches, removeHighlight, removeNote, restoreHighlight, restoreNote, restoreRecentSearches, saveNote, setHighlight, getSetting, listBookmarks, listRecentChapters, purgeDeleted,
   removeBookmark, restoreBookmark, setLastPosition, setSetting,
 } from './records.ts';
@@ -153,4 +153,20 @@ test('메모: 자동 저장, 비우면 지워지고 되돌리기, 한 절에 하
   await saveNote(db, 19023001, '새 메모');
   await restoreNote(db, id!); // 새 메모가 있으니 예전 메모는 살리지 않는다
   assert.deepEqual((await listNotes(db)).map((n) => n.body), ['새 메모']);
+});
+
+test('통독 계획: 시작, 바꾸기와 되돌리기, 그만하기, 시작 뒤 읽은 장', async () => {
+  const db = await freshDb();
+  assert.equal(await getPlan(db), null);
+  await setLastPosition(db, 1001001, '2026-11-01T00:00:00.000Z'); // 시작 전에 읽은 장은 세지 않는다
+  assert.equal(await startPlan(db, 'bible-1y', '2026-11-10T00:00:00.000Z'), null);
+  await setLastPosition(db, 1002001, '2026-11-11T00:00:00.000Z');
+  assert.deepEqual([...(await chaptersReadSince(db, '2026-11-10T00:00:00.000Z'))], ['1:2']);
+  const prev = await startPlan(db, 'nt-3m', '2026-11-12T00:00:00.000Z');
+  await restorePlan(db, prev);
+  assert.deepEqual(await getPlan(db), { plan: 'bible-1y', startedAt: '2026-11-10T00:00:00.000Z' });
+  const ended = await endPlan(db);
+  assert.equal(await getPlan(db), null);
+  await restorePlan(db, ended);
+  assert.equal((await getPlan(db))?.plan, 'bible-1y');
 });
