@@ -46,10 +46,13 @@ export function VoicePanel() {
             }}
             style={({ pressed }) => [
               styles.row,
-              { borderColor: on ? c.primary : c['line-strong'], backgroundColor: c.surface, opacity: pressed ? 0.85 : 1 },
+              // 고른 목소리는 다른 고르기 칸처럼 진한 바탕 + ✓로 보인다.
+              { borderColor: on ? c.primary : c['line-strong'], backgroundColor: on ? c.primary : c.surface, opacity: pressed ? 0.85 : 1 },
             ]}>
-            <AppText variant="ui-button">{on ? `✓ ${ch.name}` : ch.name}</AppText>
-            {ch.value === '' ? <AppText tone="ink-muted">휴대폰 설정을 따라요</AppText> : null}
+            <AppText variant="ui-button" tone={on ? 'on-primary' : 'ink'}>
+              {on ? `✓ ${ch.name}` : ch.name}
+            </AppText>
+            {ch.value === '' ? <AppText tone={on ? 'on-primary' : 'ink-muted'}>휴대폰 설정을 따라요</AppText> : null}
           </Pressable>
         );
       })}

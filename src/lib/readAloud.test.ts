@@ -27,4 +27,9 @@ test('읽을 때만 쉼표: 마디 끝 낱말 뒤에만, 절 끝·문장부호 �
   assert.equal(withPauses('SAMPLE을 위하여 SAMPLE하고 SAMPLE'), 'SAMPLE을 위하여 SAMPLE하고 SAMPLE');
   assert.equal(withPauses('SAMPLE이 가로되, SAMPLE'), 'SAMPLE이 가로되, SAMPLE');
   assert.equal(withPauses('SAMPLE 열매 SAMPLE'), 'SAMPLE 열매 SAMPLE');
+  // 문장 끝말: 다음 낱말이 옮기는 말(하시니·하고·한즉)이면 쉬지 않는다
+  assert.equal(withPauses('SAMPLE하더라 SAMPLE이'), 'SAMPLE하더라, SAMPLE이');
+  assert.equal(withPauses('SAMPLE하라 하시니라'), 'SAMPLE하라 하시니라');
+  assert.equal(withPauses('SAMPLE이뇨 한즉 SAMPLE'), 'SAMPLE이뇨 한즉 SAMPLE');
+  assert.equal(withPauses('SAMPLE더라 하나님이'), 'SAMPLE더라, 하나님이');
 });
