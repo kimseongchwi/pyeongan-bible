@@ -31,6 +31,8 @@ const GROUPS: { title: string; rows: Row[] }[] = [
     rows: [
       { href: '/display', label: '화면 설정', icon: 'format-size' },
       { href: '/voice', label: '목소리', icon: 'volume-high' },
+      { href: '/help', label: '도움말', icon: 'help-circle-outline' },
+      { href: '/faq', label: '자주 묻는 질문', icon: 'frequently-asked-questions' },
       { href: '/about', label: '앱 정보', icon: 'information-outline' },
     ],
   },

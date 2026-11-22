@@ -148,3 +148,9 @@ export async function tryVoice(choice: string) {
   if (id !== session) return;
   Speech.speak('태초에 하나님이 천지를 창조하시니라', voice ? { ...VOICE, voice } : VOICE);
 }
+
+/** 목소리 들어 보기를 멈춘다(목소리 화면을 떠날 때). 회차를 바꿔 늦게 온 알림도 무시한다. */
+export function stopPreview() {
+  session += 1;
+  void Speech.stop();
+}

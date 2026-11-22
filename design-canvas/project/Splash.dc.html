@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시작 화면</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/pyeongan/tokens.css">
+<link rel="stylesheet" href="ds/pyeongan/components/bundle.css">
+<script src="ds/pyeongan/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;family=Noto+Serif+KR:wght@400&amp;display=swap">
+<style>
+body{margin:0}
+.icon{border-radius:31px;display:block;animation:rise 2.6s ease-out infinite}
+.name{animation:fadeup 2.6s ease-out infinite}
+.sub{animation:fadeup2 2.6s ease-out infinite}
+@keyframes rise{0%{transform:scale(.92);opacity:.85}25%,85%{transform:scale(1);opacity:1}100%{opacity:0}}
+@keyframes fadeup{0%,10%{opacity:0;transform:translateY(8px)}30%,85%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes fadeup2{0%,20%{opacity:0;transform:translateY(8px)}40%,85%{opacity:1;transform:none}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.icon,.name,.sub{animation:none}}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; background: var(--paper); color: var(--ink); font-family: var(--font-sans);">
+  <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="0" fill="#6b3e1d"/><g fill="#e0b07a"><rect x="491" y="196" width="42" height="168" rx="10"/><rect x="448" y="238" width="128" height="40" rx="10"/></g>
+  <path d="M512 400 C 446 364 344 356 252 380 L 252 720 C 344 698 446 708 512 760 Z" fill="#fbf8f1"/><path d="M512 400 C 578 364 680 356 772 380 L 772 720 C 680 698 578 708 512 760 Z" fill="#fbf8f1"/>
+  <path d="M512 404 L512 756" stroke="#6b3e1d" stroke-width="10" stroke-linecap="round"/>
+  <g stroke="#d8c6aa" stroke-width="10" stroke-linecap="round"><path d="M300 456 L466 470"/><path d="M300 512 L466 526"/><path d="M300 568 L466 582"/><path d="M300 624 L430 636"/><path d="M724 456 L558 470"/><path d="M724 512 L558 526"/><path d="M724 568 L558 582"/><path d="M724 624 L594 636"/></g></svg></div>
+  <div style="position:absolute;left:0;right:0;top:calc(50% + 92px);display:flex;flex-direction:column;align-items:center;gap:6px;">
+    <p class="ui-headline name" style="margin:0;color:var(--ink);">평안성경</p>
+    <p class="ui-body sub" style="margin:0;color:var(--ink-muted);">큰 글씨로 편하게 읽는 성경</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: this.props.dark ? 'dark' : 'light' };
+}
+}
+</script>
+</body>
+</html>

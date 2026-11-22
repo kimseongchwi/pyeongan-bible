@@ -1,8 +1,9 @@
 /**
  * 듣기 목소리(목업 ⑬, 내 정보 > 목소리). 이 휴대폰에서 고를 수 있는 목소리를 보여 주고,
- * 누르면 그 목소리로 고르고 한 줄 읽어 준다. 기본은 '기본 목소리'(있을 때).
+ * 누르면 그 목소리로 고르고 한 줄 읽어 준다. 화면을 떠나면 읽던 소리를 바로 끊는다. 기본은 '기본 목소리'(있을 때).
  */
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { VoiceChoice } from '@/lib/voices';
@@ -11,7 +12,7 @@ import { AppText } from '@/ui/AppText';
 import { radius, size, spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
-import { listVoiceChoices, tryVoice } from './speech';
+import { listVoiceChoices, stopPreview, tryVoice } from './speech';
 
 export function VoicePanel() {
   const { c } = useTheme();
@@ -22,6 +23,9 @@ export function VoicePanel() {
   useEffect(() => {
     void listVoiceChoices().then(setChoices);
   }, []);
+
+  // 화면을 떠나면(뒤로 가기·다른 탭) 들어 보던 소리를 바로 끊는다.
+  useFocusEffect(useCallback(() => () => stopPreview(), []));
 
   // 고른 목소리가 이 휴대폰에 없으면 '휴대폰 설정 목소리'에 표시한다.
   const selected = choices?.some((ch) => ch.value === voice) ? voice : '';
