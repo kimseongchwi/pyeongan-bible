@@ -1,4 +1,4 @@
-/** 홈(목업 ② 홈): 마지막으로 읽은 말씀(위치 + [이어 읽기]), 성경 통독(오늘 분량), 최근에 읽은 말씀. 성경·검색·기록은 아래 탭 바로 간다. */
+/** 홈(목업 ② 홈): 마지막으로 읽은 말씀(위치 + [이어 읽기]), 성경 통독(오늘 분량), 최근에 읽은 말씀(없으면 많이 읽는 말씀). 성경·검색·기록은 아래 탭 바로 간다. */
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -20,6 +20,15 @@ import { useTheme } from '@/ui/useTheme';
 
 type Last = { book: number; chapter: number; verse: number };
 type Recent = { book: number; chapter: number; when: string };
+
+/** 최근에 읽은 말씀이 없을 때 보여 줄 많이 읽는 말씀(책 번호·장·짧은 소개). 소개는 본문 인용이 아니라 이름표다. */
+const POPULAR: { book: number; chapter: number; about: string }[] = [
+  { book: 19, chapter: 23, about: '목자 되신 하나님' },
+  { book: 19, chapter: 1, about: '복 있는 사람' },
+  { book: 43, chapter: 3, about: '하나님의 사랑' },
+  { book: 40, chapter: 5, about: '산상수훈' },
+  { book: 46, chapter: 13, about: '사랑의 장' },
+];
 
 export default function Home() {
   const { c } = useTheme();
@@ -97,15 +106,24 @@ export default function Home() {
           />
         </View>
 
-        {recent.length > 0 && (
+        {recent.length > 0 ? (
           <View style={styles.section}>
             <AppText variant="ui-title">최근에 읽은 말씀</AppText>
             {recent.map((r) => (
               <ChapterRow key={`${r.book}-${r.chapter}`} title={chapterTitle(r)} when={r.when} onPress={() => openChapter(r.book, r.chapter, undefined, { from: '/' })} />
             ))}
           </View>
+        ) : (
+          // 처음 쓸 때(최근에 읽은 말씀이 없을 때) 아래가 비지 않게 많이 읽는 말씀을 보여 준다(목업 ② 처음 쓸 때, 2026-11-22).
+          <View style={styles.section}>
+            <AppText variant="ui-title" accessibilityRole="header">
+              많이 읽는 말씀
+            </AppText>
+            {POPULAR.map((r) => (
+              <ChapterRow key={`${r.book}-${r.chapter}`} title={chapterTitle(r)} when={r.about} onPress={() => openChapter(r.book, r.chapter, undefined, { from: '/' })} />
+            ))}
+          </View>
         )}
-
       </ScrollView>
     </SafeAreaView>
   );

@@ -6,6 +6,8 @@
   "pages": [],
   "boards": {
     "Main.dc.html": { "x": 0, "y": 0, "w": 390, "h": 844, "title": "① 초기 설정 · 글자 크기", "is_interactive": true },
+    "HomeFirst.dc.html": { "x": 3760, "y": 0, "w": 390, "h": 844, "title": "② 홈 · 처음 쓸 때" },
+    "SearchFirst.dc.html": { "x": 4230, "y": 0, "w": 390, "h": 844, "title": "⑥ 말씀 검색 · 처음 쓸 때" },
     "Home.dc.html": { "x": 470, "y": 0, "w": 390, "h": 844, "title": "② 홈" },
     "Books.dc.html": { "x": 940, "y": 0, "w": 390, "h": 844, "title": "③ 성경 권 선택", "is_interactive": true },
     "Chapters.dc.html": { "x": 1410, "y": 0, "w": 390, "h": 844, "title": "④ 장·절 선택" },
@@ -50,7 +52,9 @@
     "Me.dc.html",
     "Privacy.dc.html",
     "Brand.dc.html",
-    "Splash.dc.html"
+    "Splash.dc.html",
+    "HomeFirst.dc.html",
+    "SearchFirst.dc.html"
   ],
   "notes": {
     "row1": { "x": 0, "y": -300, "text": "MVP 흐름: 첫 실행 → 홈 → 성경 찾기 → 읽기 → 검색", "kind": "title1", "maxW": 3210 },
@@ -58,6 +62,6 @@
     "about": { "x": 3290, "y": 0, "w": 380, "size": "m", "text": "본문 문구는 대한성서공회 개역한글판과 대조했어요(2026-11-18 확인).\n\n검색 결과, 기록 목록, 낱말 풀이, AI 도움말 문장은 화면을 보여 주기 위한 예시예요.\n\n아이콘은 자리표시 기호이고, 글꼴은 휴대폰 기본 글꼴 대신 Noto Sans KR로 보여요.\n\n화면마다 있는 Tweaks에서 dark를 켜면 어두운 바탕으로 바뀌어요." }
   },
   "designSystems": [
-    { "title": "평안성경", "namespace": "pyeongan", "artifact": "https://claude.ai/artifact/Bh58vxeb2V8WUeo7vFwmDG", "version": "1795172509-c2dc", "copiedAt": "2026-11-20T11:02:00Z" }
+    { "title": "평안성경", "namespace": "pyeongan", "artifact": "https://claude.ai/artifact/Bh58vxeb2V8WUeo7vFwmDG", "version": "1795326722-849a", "copiedAt": "2026-11-22T05:52:00Z" }
   ]
 }

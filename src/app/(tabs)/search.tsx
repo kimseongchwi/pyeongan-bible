@@ -1,7 +1,7 @@
 /**
  * 말씀 검색(목업 ⑥). 낱말이 본문 어디에 있든 찾고, 찾은 낱말은 노랗게 칠한다. 결과는 성경 순서대로 50개씩.
  * "요3:16"처럼 장절을 넣으면 그 구절로 바로 가는 버튼도 함께 보여 준다.
- * 입력칸이 비어 있으면 결과 대신 최근에 찾은 낱말 다섯 개를 보여 준다(기기 안에만 저장).
+ * 입력칸이 비어 있으면 결과 대신 최근에 찾은 낱말 다섯 개를 보여 준다(기기 안에만 저장). 찾은 낱말이 없으면 찾는 법과 예시 낱말을 보여 준다.
  * 다른 탭에 다녀와도 찾은 결과는 그대로 둔다. 낱말이 있으면 입력칸 안 오른쪽 [지우기]로 처음 화면으로 돌아간다(2026-11-21).
  */
 import { useFocusEffect } from 'expo-router';
@@ -22,6 +22,7 @@ import { AppText } from '@/ui/AppText';
 import { BigButton } from '@/ui/BigButton';
 import { ChapterRow } from '@/ui/ChapterRow';
 import { HighlightedText } from '@/ui/HighlightedText';
+import { KeepAllText } from '@/ui/KeepAllText';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { SegmentedTabs } from '@/ui/SegmentedTabs';
 import { TextField } from '@/ui/TextField';
@@ -30,6 +31,8 @@ import { UndoSnackbar } from '@/ui/UndoSnackbar';
 import { useTheme } from '@/ui/useTheme';
 
 const PAGE = 50;
+/** 처음 쓸 때 눌러 볼 낱말. 개역한글 본문에 많이 나오는 낱말이다. */
+const EXAMPLE_WORDS = ['사랑', '평안', '목자', '믿음'];
 
 type Result = { query: string; testament: Testament; total: number; hits: SearchHit[] };
 
@@ -145,6 +148,33 @@ export default function Search() {
           </View>
         ) : null}
 
+        {/* 아직 찾은 낱말이 없을 때(처음 쓸 때): 찾는 법과 눌러 볼 수 있는 낱말(목업 ⑥ 처음 쓸 때, 2026-11-22) */}
+        {showRecent && recent.length === 0 ? (
+          <View style={[styles.section, styles.divided, { borderTopColor: c.line }]}>
+            <AppText variant="ui-title" accessibilityRole="header">
+              이렇게 찾아요
+            </AppText>
+            <KeepAllText variant="ui-body" align="start" text="낱말을 쓰고 [찾기]를 누르세요. 성경 전체에서 그 낱말이 든 구절을 찾아 드려요." />
+            <KeepAllText variant="ui-body" align="start" text="‘요3:16’처럼 쓰면 그 말씀으로 바로 갈 수 있어요." />
+            <AppText variant="ui-title" accessibilityRole="header" style={styles.examplesTitle}>
+              눌러서 찾아 보기
+            </AppText>
+            <View style={styles.examples}>
+              {EXAMPLE_WORDS.map((w) => (
+                <BigButton
+                  key={w}
+                  label={w}
+                  accessibilityLabel={`‘${w}’ 찾기`}
+                  onPress={() => {
+                    setQuery(w);
+                    void run(w, testament);
+                  }}
+                />
+              ))}
+            </View>
+          </View>
+        ) : null}
+
         {result && !showRecent ? (
           <View style={styles.section} accessibilityLiveRegion="polite">
             <AppText variant="ui-title">
@@ -207,5 +237,7 @@ const styles = StyleSheet.create({
   section: { gap: spacing['space-2'] },
   row: { flexDirection: 'row', gap: spacing['space-2'] },
   divided: { paddingTop: spacing['space-3'], borderTopWidth: 1 },
+  examplesTitle: { marginTop: spacing['space-2'] },
+  examples: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing['space-2'] },
   hit: { gap: spacing['space-1'], minHeight: size['touch-primary'], paddingHorizontal: spacing['space-4'], paddingVertical: spacing['space-3'], borderWidth: 2, borderRadius: radius['radius-md'] },
 });
