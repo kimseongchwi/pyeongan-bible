@@ -56,10 +56,409 @@ input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
     </section>
     <section aria-label="성경 고르기" style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line);">
       <h2 class="ui-title" style="margin: 0; color: var(--ink);">성경 고르기</h2>
-      <x-import component-from-global-scope="Pyeongan.TestamentTabs" value="nt" on-change="{{pickTestament}}"></x-import>
+      <x-import component-from-global-scope="Pyeongan.TestamentTabs" value="{{testament}}" on-change="{{pickTestament}}"></x-import>
     </section>
     <div style="flex: 1 1 0; min-height: 0; overflow-y: auto; padding-bottom: 20px;">
-      <x-import component-from-global-scope="Pyeongan.BookGrid" books="{{books}}" selected="{{selected}}" on-select="{{pickBook}}"></x-import>
+      <div style="display: {{otShow}}; flex-direction: column; gap: 8px;">
+        <button type="button" class="row" aria-label="창세기, 50장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">창</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">창세기</span>
+          <span class="ui-body" style="color: var(--ink-muted);">50장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="출애굽기, 40장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">출</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">출애굽기</span>
+          <span class="ui-body" style="color: var(--ink-muted);">40장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="레위기, 27장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">레</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">레위기</span>
+          <span class="ui-body" style="color: var(--ink-muted);">27장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="민수기, 36장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">민</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">민수기</span>
+          <span class="ui-body" style="color: var(--ink-muted);">36장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="신명기, 34장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">신</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">신명기</span>
+          <span class="ui-body" style="color: var(--ink-muted);">34장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="여호수아, 24장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">수</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">여호수아</span>
+          <span class="ui-body" style="color: var(--ink-muted);">24장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="사사기, 21장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">삿</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">사사기</span>
+          <span class="ui-body" style="color: var(--ink-muted);">21장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="룻기, 4장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">룻</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">룻기</span>
+          <span class="ui-body" style="color: var(--ink-muted);">4장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="사무엘상, 31장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">삼상</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">사무엘상</span>
+          <span class="ui-body" style="color: var(--ink-muted);">31장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="사무엘하, 24장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">삼하</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">사무엘하</span>
+          <span class="ui-body" style="color: var(--ink-muted);">24장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="열왕기상, 22장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">왕상</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">열왕기상</span>
+          <span class="ui-body" style="color: var(--ink-muted);">22장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="열왕기하, 25장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">왕하</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">열왕기하</span>
+          <span class="ui-body" style="color: var(--ink-muted);">25장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="역대상, 29장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">대상</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">역대상</span>
+          <span class="ui-body" style="color: var(--ink-muted);">29장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="역대하, 36장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">대하</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">역대하</span>
+          <span class="ui-body" style="color: var(--ink-muted);">36장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="에스라, 10장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">스</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">에스라</span>
+          <span class="ui-body" style="color: var(--ink-muted);">10장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="느헤미야, 13장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">느</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">느헤미야</span>
+          <span class="ui-body" style="color: var(--ink-muted);">13장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="에스더, 10장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">에</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">에스더</span>
+          <span class="ui-body" style="color: var(--ink-muted);">10장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="욥기, 42장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">욥</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">욥기</span>
+          <span class="ui-body" style="color: var(--ink-muted);">42장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="시편, 150편" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">시</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">시편</span>
+          <span class="ui-body" style="color: var(--ink-muted);">150편</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="잠언, 31장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">잠</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">잠언</span>
+          <span class="ui-body" style="color: var(--ink-muted);">31장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="전도서, 12장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">전</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">전도서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">12장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="아가, 8장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">아</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">아가</span>
+          <span class="ui-body" style="color: var(--ink-muted);">8장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="이사야, 66장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">사</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">이사야</span>
+          <span class="ui-body" style="color: var(--ink-muted);">66장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="예레미야, 52장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">렘</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">예레미야</span>
+          <span class="ui-body" style="color: var(--ink-muted);">52장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="예레미야애가, 5장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">애</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">예레미야애가</span>
+          <span class="ui-body" style="color: var(--ink-muted);">5장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="에스겔, 48장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">겔</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">에스겔</span>
+          <span class="ui-body" style="color: var(--ink-muted);">48장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="다니엘, 12장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">단</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">다니엘</span>
+          <span class="ui-body" style="color: var(--ink-muted);">12장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="호세아, 14장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">호</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">호세아</span>
+          <span class="ui-body" style="color: var(--ink-muted);">14장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="요엘, 3장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">욜</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">요엘</span>
+          <span class="ui-body" style="color: var(--ink-muted);">3장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="아모스, 9장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">암</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">아모스</span>
+          <span class="ui-body" style="color: var(--ink-muted);">9장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="오바댜, 1장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">옵</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">오바댜</span>
+          <span class="ui-body" style="color: var(--ink-muted);">1장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="요나, 4장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">욘</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">요나</span>
+          <span class="ui-body" style="color: var(--ink-muted);">4장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="미가, 7장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">미</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">미가</span>
+          <span class="ui-body" style="color: var(--ink-muted);">7장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="나훔, 3장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">나</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">나훔</span>
+          <span class="ui-body" style="color: var(--ink-muted);">3장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="하박국, 3장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">합</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">하박국</span>
+          <span class="ui-body" style="color: var(--ink-muted);">3장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="스바냐, 3장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">습</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">스바냐</span>
+          <span class="ui-body" style="color: var(--ink-muted);">3장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="학개, 2장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">학</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">학개</span>
+          <span class="ui-body" style="color: var(--ink-muted);">2장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="스가랴, 14장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">슥</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">스가랴</span>
+          <span class="ui-body" style="color: var(--ink-muted);">14장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="말라기, 4장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">말</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">말라기</span>
+          <span class="ui-body" style="color: var(--ink-muted);">4장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+      </div>
+      <div style="display: {{ntShow}}; flex-direction: column; gap: 8px;">
+        <button type="button" class="row" aria-label="마태복음, 28장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">마</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">마태복음</span>
+          <span class="ui-body" style="color: var(--ink-muted);">28장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="마가복음, 16장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">막</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">마가복음</span>
+          <span class="ui-body" style="color: var(--ink-muted);">16장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="누가복음, 24장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">눅</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">누가복음</span>
+          <span class="ui-body" style="color: var(--ink-muted);">24장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="요한복음, 21장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">요</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">요한복음</span>
+          <span class="ui-body" style="color: var(--ink-muted);">21장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="사도행전, 28장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">행</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">사도행전</span>
+          <span class="ui-body" style="color: var(--ink-muted);">28장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="로마서, 16장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">롬</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">로마서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">16장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="고린도전서, 16장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">고전</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">고린도전서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">16장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="고린도후서, 13장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">고후</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">고린도후서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">13장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="갈라디아서, 6장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">갈</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">갈라디아서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">6장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="에베소서, 6장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">엡</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">에베소서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">6장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="빌립보서, 4장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">빌</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">빌립보서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">4장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="골로새서, 4장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">골</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">골로새서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">4장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="데살로니가전서, 5장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">살전</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">데살로니가전서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">5장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="데살로니가후서, 3장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">살후</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">데살로니가후서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">3장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="디모데전서, 6장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">딤전</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">디모데전서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">6장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="디모데후서, 4장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">딤후</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">디모데후서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">4장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="디도서, 3장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">딛</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">디도서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">3장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="빌레몬서, 1장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">몬</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">빌레몬서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">1장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="히브리서, 13장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">히</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">히브리서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">13장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="야고보서, 5장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">약</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">야고보서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">5장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="베드로전서, 5장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">벧전</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">베드로전서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">5장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="베드로후서, 3장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">벧후</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">베드로후서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">3장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="요한일서, 5장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">요일</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">요한일서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">5장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="요한이서, 1장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">요이</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">요한이서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">1장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="요한삼서, 1장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">요삼</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">요한삼서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">1장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="유다서, 1장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">유</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">유다서</span>
+          <span class="ui-body" style="color: var(--ink-muted);">1장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+        <button type="button" class="row" aria-label="요한계시록, 22장" style="display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 16px 8px 8px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans);">
+          <span aria-hidden="true" class="ui-button" style="flex: 0 0 auto; min-width: 52px; height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--primary); color: var(--on-primary);">계</span>
+          <span class="ui-button" style="flex: 1 1 0; color: var(--ink);">요한계시록</span>
+          <span class="ui-body" style="color: var(--ink-muted);">22장</span>
+          <span aria-hidden="true" style="color: var(--ink-muted); font-size: 22px;">›</span>
+        </button>
+      </div>
     </div>
   </main>
   <x-import component-from-global-scope="Pyeongan.TabBar" value="bible"></x-import>
@@ -69,14 +468,13 @@ input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 class Component extends DCLogic {
 renderVals() {
 const st = this.state || {};
-const ot = ['창세기', '출애굽기', '레위기', '민수기', '신명기', '여호수아', '사사기', '룻기', '사무엘상', '사무엘하', '열왕기상', '열왕기하', '역대상', '역대하', '에스라', '느헤미야', '에스더', '욥기', '시편', '잠언', '전도서', '아가', '이사야', '예레미야', '예레미야애가', '에스겔', '다니엘', '호세아', '요엘', '아모스', '오바댜', '요나', '미가', '나훔', '하박국', '스바냐', '학개', '스가랴', '말라기'];
-const nt = ['마태복음', '마가복음', '누가복음', '요한복음', '사도행전', '로마서', '고린도전서', '고린도후서', '갈라디아서', '에베소서', '빌립보서', '골로새서', '데살로니가전서', '데살로니가후서', '디모데전서', '디모데후서', '디도서', '빌레몬서', '히브리서', '야고보서', '베드로전서', '베드로후서', '요한일서', '요한이서', '요한삼서', '유다서', '요한계시록'];
+const ot = st.testament === 'ot';
 return {
 theme: this.props.dark ? 'dark' : 'light',
-books: st.testament === 'ot' ? ot : nt,
-selected: st.selected || '요한복음',
-pickTestament: (id) => this.setState({ testament: id }),
-pickBook: (book) => this.setState({ selected: book })
+otShow: ot ? 'flex' : 'none',
+ntShow: ot ? 'none' : 'flex',
+testament: ot ? 'ot' : 'nt',
+pickTestament: (id) => this.setState({ testament: id })
 };
 }
 }

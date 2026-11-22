@@ -1,5 +1,5 @@
 /**
- * 고르는 칸들의 격자(디자인 시스템 BookGrid·NumberGrid). 칸은 56dp 이상, 고른 칸은 ✓와 색으로 함께 알린다.
+ * 고르는 칸들의 격자(디자인 시스템 NumberGrid. 장·절 격자는 같은 열 수로 둔다). 칸은 56dp 이상, 고른 칸은 ✓와 색으로 함께 알린다.
  * kind="book": 고른 칸이 연한 바탕, kind="number": 고른 칸이 진한 바탕.
  */
 import { Pressable, StyleSheet, View } from 'react-native';

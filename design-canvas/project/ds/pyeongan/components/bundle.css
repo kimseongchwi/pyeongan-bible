@@ -33,10 +33,13 @@ body { margin: 0; font-family: var(--font-sans); background: var(--paper); color
 .pb-tab { min-height: var(--touch-primary); padding: 0 var(--space-3); border: 2px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); cursor: pointer; }
 .pb-tab.is-selected { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 
-/* BookGrid */
-.pb-bookgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
-.pb-book { min-height: var(--touch-primary); padding: var(--space-2); border: 2px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); cursor: pointer; word-break: keep-all; overflow-wrap: anywhere; }
-.pb-book.is-selected { background: var(--primary-soft); border-color: var(--primary); }
+/* BookList */
+.pb-booklist { display: flex; flex-direction: column; gap: var(--space-2); }
+.pb-bookrow { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--touch-primary); padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2); border: 2px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans); }
+.pb-bookrow__abbr { flex: 0 0 auto; min-width: 52px; min-height: 40px; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); background: var(--primary); color: var(--on-primary); }
+.pb-bookrow__name { flex: 1 1 0; }
+.pb-bookrow__count { color: var(--ink-muted); }
+.pb-row__more { color: var(--ink-muted); font-size: 22px; }
 
 /* NumberGrid */
 .pb-numgrid { display: grid; gap: var(--space-2); }
@@ -62,11 +65,18 @@ body { margin: 0; font-family: var(--font-sans); background: var(--paper); color
 .pb-hl--green { background: var(--hl-green); }
 .pb-hl--blue { background: var(--hl-blue); }
 
-/* VerseActionSheet */
-.pb-sheet { padding: var(--space-4) var(--gutter) var(--space-6); border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--surface); box-shadow: var(--shadow-sheet); }
-.pb-sheet__title { margin: 0 0 var(--space-3); color: var(--ink-muted); }
-.pb-sheet__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
-.pb-sheet__grid .pb-btn { flex-direction: column; gap: var(--space-1); min-height: var(--touch-large); padding: var(--space-2); }
+/* VerseActionDialog */
+.pb-dialog-scrim { display: flex; align-items: center; justify-content: center; padding: var(--gutter); background: rgba(0, 0, 0, 0.35); }
+.pb-dialog { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; max-width: 480px; box-sizing: border-box; padding: var(--gutter) var(--space-4) var(--space-4); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sheet); }
+.pb-dialog__title { margin: 0 var(--space-1) var(--space-2); color: var(--ink); }
+.pb-dialog__close { margin-top: var(--space-2); }
+.pb-actionrow { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--touch-primary); padding: var(--space-3) var(--space-4); border: 2px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-sans); }
+.pb-actionrow.is-selected { border-color: var(--primary); }
+.pb-actionrow__icon { width: 28px; display: flex; justify-content: center; color: var(--primary); font-size: 20px; }
+.pb-actionrow__label { flex: 1 1 0; }
+.pb-actionrow__mark { color: var(--primary); }
+.pb-swatch { width: 28px; height: 16px; border-radius: 4px; }
+.pb-swatch.pb-hl--yellow { background: var(--hl-yellow); } .pb-swatch.pb-hl--green { background: var(--hl-green); } .pb-swatch.pb-hl--blue { background: var(--hl-blue); }
 
 /* ScaleStepper */
 .pb-stepper { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-3); }
@@ -117,7 +127,7 @@ body { margin: 0; font-family: var(--font-sans); background: var(--paper); color
 .pb-ai__actions { display: grid; grid-template-columns: 1fr; gap: var(--space-2); }
 
 /* 포커스 고리: 모든 누르는 요소 */
-.pb-btn:focus-visible, .pb-header__back:focus-visible, .pb-tab:focus-visible, .pb-book:focus-visible, .pb-num:focus-visible, .pb-seg__opt:focus-visible, .pb-chip:focus-visible, .pb-notice__action:focus-visible, .pb-snackbar__action:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pb-btn:focus-visible, .pb-header__back:focus-visible, .pb-tab:focus-visible, .pb-bookrow:focus-visible, .pb-actionrow:focus-visible, .pb-num:focus-visible, .pb-seg__opt:focus-visible, .pb-chip:focus-visible, .pb-notice__action:focus-visible, .pb-snackbar__action:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .pb-snackbar__action:focus-visible { outline-color: var(--snackbar-action); }
 
 /* TabBar: 화면 아래 주요 화면 넷(홈·성경·검색·내 기록). 고른 탭은 색과 위쪽 막대로 함께 알린다. */

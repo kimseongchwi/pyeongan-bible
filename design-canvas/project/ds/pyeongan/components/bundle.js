@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Pyeongan","components":[{"name":"BigButton"},{"name":"ReaderBottomBar"},{"name":"ScreenHeader"},{"name":"TestamentTabs"},{"name":"BookGrid"},{"name":"NumberGrid"},{"name":"ContinueCard"},{"name":"VerseRow"},{"name":"VerseActionSheet"},{"name":"ScaleStepper"},{"name":"SegmentedButtons"},{"name":"UndoSnackbar"},{"name":"EmptyState"},{"name":"NoticeBanner"},{"name":"AudioPanel"},{"name":"AiCard"},{"name":"TabBar"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Pyeongan","components":[{"name":"BigButton"},{"name":"ReaderBottomBar"},{"name":"ScreenHeader"},{"name":"TestamentTabs"},{"name":"BookList"},{"name":"NumberGrid"},{"name":"ContinueCard"},{"name":"VerseRow"},{"name":"VerseActionDialog"},{"name":"ScaleStepper"},{"name":"SegmentedButtons"},{"name":"UndoSnackbar"},{"name":"EmptyState"},{"name":"NoticeBanner"},{"name":"AudioPanel"},{"name":"AiCard"},{"name":"TabBar"}]} */
 (function () {
   // React는 그릴 때 찾는다: 번들이 React보다 먼저 실려도 깨지지 않게.
   function h() {
@@ -72,16 +72,19 @@
       }));
   }
 
-  function BookGrid(props) {
+  // 성경 고르기: 한 권에 한 줄. 왼쪽 약칭 표(종이 성경의 색인처럼), 이름, 장 수, ›(2026-11-22).
+  function BookList(props) {
     var books = props.books || [];
-    return h('div', { className: 'pb-bookgrid' },
+    return h('div', { className: 'pb-booklist' },
       books.map(function (b) {
-        var on = b === props.selected;
         return h('button', {
-          key: b, type: 'button', 'aria-pressed': on,
-          className: cx('pb-book', 'ui-button', on && 'is-selected'),
-          onClick: props.onSelect ? function () { props.onSelect(b); } : undefined
-        }, on ? '✓ ' + b : b);
+          key: b.name, type: 'button', className: 'pb-bookrow', 'aria-label': b.name + ', ' + b.count,
+          onClick: props.onSelect ? function () { props.onSelect(b.name); } : undefined
+        },
+          h('span', { className: 'pb-bookrow__abbr ui-button', 'aria-hidden': true }, b.abbr),
+          h('span', { className: 'pb-bookrow__name ui-button' }, b.name),
+          h('span', { className: 'pb-bookrow__count ui-body' }, b.count),
+          h('span', { className: 'pb-row__more', 'aria-hidden': true }, '›'));
       }));
   }
 
@@ -124,19 +127,28 @@
       h('span', { className: 'pb-verse__text read-' + size }, text));
   }
 
-  function VerseActionSheet(props) {
-    var actions = props.actions || [
-      { label: '책갈피', icon: '◆' },
-      { label: '형광펜', icon: '▬' },
-      { label: '메모', icon: '✎' },
-      { label: '복사', icon: '⧉' },
-      { label: '공유', icon: '↗' },
-      { label: '쉬운 설명', icon: '?' }
-    ];
-    return h('div', { className: 'pb-sheet', role: 'dialog', 'aria-label': (props.reference || '선택한 절') + ' 메뉴' },
-      props.reference ? h('p', { className: 'pb-sheet__title ui-body' }, props.reference) : null,
-      h('div', { className: 'pb-sheet__grid' },
-        actions.map(function (a) { return h(BigButton, { key: a.label, icon: a.icon }, a.label); })));
+  // 절 메뉴: 화면 가운데 대화 상자, 할 일을 한 줄씩(2026-11-22). picking이면 형광펜 색 고르기.
+  function VerseActionDialog(props) {
+    var ref = props.reference || '선택한 절';
+    var COLORS = [['yellow', '노란색'], ['green', '초록색'], ['blue', '파란색']];
+    function row(key, left, label, opts) {
+      opts = opts || {};
+      return h('button', { key: key, type: 'button', className: cx('pb-actionrow', opts.selected && 'is-selected'), 'aria-pressed': opts.selected ? true : undefined },
+        h('span', { className: 'pb-actionrow__icon', 'aria-hidden': true }, left),
+        h('span', { className: 'pb-actionrow__label ui-button' }, label),
+        opts.selected ? h('span', { className: 'pb-actionrow__mark ui-button' }, '✓ 칠함') : null,
+        opts.more ? h('span', { className: 'pb-row__more', 'aria-hidden': true }, '›') : null);
+    }
+    var rows = props.picking
+      ? COLORS.map(function (c) { return row(c[0], h('span', { className: 'pb-swatch pb-hl--' + c[0] }), c[1], { selected: props.highlight === c[0] }); })
+          .concat(props.highlight ? [row('clear', '⌫', '형광펜 지우기')] : [])
+      : [row('bookmark', '◆', props.bookmarked ? '책갈피 빼기' : '책갈피'), row('highlight', '▬', '형광펜', { more: true }),
+         row('memo', '✎', props.hasNote ? '메모 보기' : '메모'), row('copy', '⧉', '복사'), row('share', '↗', '공유'), row('listen', '▶', '이 절부터 듣기')];
+    return h('div', { className: 'pb-dialog-scrim' },
+      h('section', { className: 'pb-dialog', role: 'dialog', 'aria-modal': true, 'aria-label': ref + (props.picking ? ' 형광펜' : ' 메뉴') },
+        h('p', { className: 'pb-dialog__title ui-title' }, props.picking ? ref + ' · 형광펜' : ref),
+        rows,
+        h('div', { className: 'pb-dialog__close' }, h(BigButton, { block: true }, '닫기'))));
   }
 
   function ScaleStepper(props) {
@@ -258,11 +270,11 @@
     ReaderBottomBar: ReaderBottomBar,
     ScreenHeader: ScreenHeader,
     TestamentTabs: TestamentTabs,
-    BookGrid: BookGrid,
+    BookList: BookList,
     NumberGrid: NumberGrid,
     ContinueCard: ContinueCard,
     VerseRow: VerseRow,
-    VerseActionSheet: VerseActionSheet,
+    VerseActionDialog: VerseActionDialog,
     ScaleStepper: ScaleStepper,
     SegmentedButtons: SegmentedButtons,
     UndoSnackbar: UndoSnackbar,

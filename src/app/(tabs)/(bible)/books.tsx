@@ -1,4 +1,4 @@
-/** 성경 찾기: 장절 바로 가기, 최근에 읽은 말씀(5장까지), 구약·신약 성경 고르기(목업 ③) */
+/** 성경 찾기: 장절 바로 가기, 최근에 읽은 말씀(5장까지), 구약·신약 성경 고르기(한 권에 한 줄, 목업 ③) */
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, View } from 'react-native';
@@ -14,8 +14,8 @@ import { BOOKS } from '@/lib/books';
 import { relativeDay } from '@/lib/relativeTime';
 import { AppText } from '@/ui/AppText';
 import { BigButton } from '@/ui/BigButton';
+import { BookRow } from '@/ui/BookRow';
 import { ChapterRow } from '@/ui/ChapterRow';
-import { ChoiceGrid } from '@/ui/ChoiceGrid';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { SegmentedTabs } from '@/ui/SegmentedTabs';
 import { TextField } from '@/ui/TextField';
@@ -59,7 +59,7 @@ export default function Books() {
     openChapter(book, chapter, verse);
   };
 
-  const list = BOOKS.map((b, i) => ({ book: i + 1, name: b.name })).filter((b) => (testament === 'ot' ? b.book <= 39 : b.book > 39));
+  const list = BOOKS.map((b, i) => ({ book: i + 1, name: b.name, abbr: b.abbr, count: `${b.chapters}${b.osis === 'Ps' ? '편' : '장'}` })).filter((b) => (testament === 'ot' ? b.book <= 39 : b.book > 39));
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
@@ -120,7 +120,12 @@ export default function Books() {
             ]}
           />
         </View>
-        <ChoiceGrid columns={3} choices={list.map((b) => ({ key: String(b.book), label: b.name }))} onSelect={(key) => openBook(Number(key))} />
+        {/* 한 권에 한 줄: 약칭 표·이름·장 수(2026-11-22) */}
+        <View style={styles.section}>
+          {list.map((b) => (
+            <BookRow key={b.book} name={b.name} abbr={b.abbr} count={b.count} onPress={() => openBook(b.book)} />
+          ))}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

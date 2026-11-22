@@ -46,7 +46,7 @@ import { verseNumberMetrics } from '@/ui/scale';
 import { radius, spacing } from '@/ui/tokens';
 import { UndoSnackbar } from '@/ui/UndoSnackbar';
 import { useTheme } from '@/ui/useTheme';
-import { VerseActionSheet, type VerseAction } from '@/ui/VerseActionSheet';
+import { VerseActionDialog, type VerseAction } from '@/ui/VerseActionDialog';
 
 type Snack = { id: number; message: string; onUndo?: () => void };
 
@@ -351,7 +351,7 @@ export default function Reader() {
           />
         </View>
       </View>
-      <VerseActionSheet
+      <VerseActionDialog
         title={selected ? verseRef(book, chapter, selected.label) : null}
         bookmarked={selected ? bookmarks.has(selected.vkey) : false}
         highlight={selected ? (highlights.get(selected.vkey)?.color ?? null) : null}

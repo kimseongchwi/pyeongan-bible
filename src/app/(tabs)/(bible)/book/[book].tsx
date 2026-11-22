@@ -81,7 +81,7 @@ export default function ChapterPicker() {
             </AppText>
             <ChoiceGrid
               kind="number"
-              columns={6}
+              columns={5}
               choices={verses.map((v) => ({ key: String(v.verse), label: v.label, accessibilityLabel: `${v.label}절` }))}
               onSelect={(key) => openChapter(book, chapter, Number(key))}
             />
