@@ -33,6 +33,8 @@ const ADD_PER_STEP = 3;
  * 마디 끝 쉼표(withPauses)로 쉬게 한 뒤 다시 1.0으로 돌렸다.
  */
 const VOICE: Speech.SpeechOptions = { language: 'ko-KR', rate: 1.0, pitch: 1.0 };
+/** 내 정보 > 목소리에서 고른 빠르기(2026-11-24, 0.1 단위). 듣기를 시작할 때 읽어 이번 회차 내내 쓴다. */
+const withRate = (options: Speech.SpeechOptions): Speech.SpeechOptions => ({ ...options, rate: useDisplaySettings.getState().speechRate });
 
 /** 휴대폰에 든 한국어 목소리 id(한 번만 찾는다) */
 let koreanIds: string[] | null = null;
@@ -48,7 +50,9 @@ async function voiceIds(): Promise<string[]> {
 
 /** 이번 회차에 쓸 목소리(없으면 휴대폰 설정 목소리) */
 let chosenVoice: string | undefined;
-const voiceOptions = (): Speech.SpeechOptions => (chosenVoice ? { ...VOICE, voice: chosenVoice } : VOICE);
+/** 이번 회차에 쓸 빠르기(시작할 때 정한다) */
+let chosenRate = VOICE.rate;
+const voiceOptions = (): Speech.SpeechOptions => ({ ...VOICE, rate: chosenRate, ...(chosenVoice ? { voice: chosenVoice } : {}) });
 
 let session = 0;
 let db: Db | null = null;
@@ -106,6 +110,7 @@ export async function startListening(bible: Db, vkey: number) {
   db = bible;
   void Speech.stop();
   useListening.setState({ playing: true, vkey });
+  chosenRate = useDisplaySettings.getState().speechRate;
   chosenVoice = resolveVoice(useDisplaySettings.getState().speechVoice, await voiceIds());
   if (id !== session) return;
   const at = fromVkey(vkey);
@@ -146,7 +151,7 @@ export async function tryVoice(choice: string) {
   const id = session;
   const voice = resolveVoice(choice, await voiceIds());
   if (id !== session) return;
-  Speech.speak('태초에 하나님이 천지를 창조하시니라', voice ? { ...VOICE, voice } : VOICE);
+  Speech.speak('태초에 하나님이 천지를 창조하시니라', withRate(voice ? { ...VOICE, voice } : VOICE));
 }
 
 /** 목소리 들어 보기를 멈춘다(목소리 화면을 떠날 때). 회차를 바꿔 늦게 온 알림도 무시한다. */

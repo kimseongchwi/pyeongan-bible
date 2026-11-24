@@ -7,6 +7,7 @@ import {
   type LineSpacing,
   type ReadStep,
 } from '../ui/scale.ts';
+import { DEFAULT_RATE } from '../lib/speechRate.ts';
 import { DEFAULT_VOICE } from '../lib/voices.ts';
 
 /** 바탕: light는 늘 밝게(기본), dark는 늘 어둡게, system은 휴대폰 밝기 설정을 따른다(2026-11-21 결정). */
@@ -26,6 +27,8 @@ export type DisplayValues = {
   readFont: ReadFont;
   /** 듣기 목소리(lib/voices): 이름 세 글자(koc·kob·kod), 빈 글이면 휴대폰 설정 목소리 */
   speechVoice: string;
+  /** 듣기 빠르기(lib/speechRate): 0.5~2.0, 0.1 단위, 1.0이 휴대폰 기본 */
+  speechRate: number;
   /** 첫 실행 글자 크기 화면(목업 ①)을 마쳤는지 */
   firstRunDone: boolean;
 };
@@ -39,6 +42,7 @@ type DisplaySettings = DisplayValues & {
   setShowVerseNumbers: (show: boolean) => void;
   setReadFont: (font: ReadFont) => void;
   setSpeechVoice: (voice: string) => void;
+  setSpeechRate: (rate: number) => void;
   finishFirstRun: () => void;
   hydrate: (values: DisplayValues) => void;
 };
@@ -50,6 +54,7 @@ export const DEFAULT_DISPLAY: DisplayValues = {
   showVerseNumbers: true,
   readFont: 'sans',
   speechVoice: DEFAULT_VOICE,
+  speechRate: DEFAULT_RATE,
   firstRunDone: false,
 };
 
@@ -62,6 +67,7 @@ export const useDisplaySettings = create<DisplaySettings>()((set) => ({
   setShowVerseNumbers: (showVerseNumbers) => set({ showVerseNumbers }),
   setReadFont: (readFont) => set({ readFont }),
   setSpeechVoice: (speechVoice) => set({ speechVoice }),
+  setSpeechRate: (speechRate) => set({ speechRate }),
   finishFirstRun: () => set({ firstRunDone: true }),
   hydrate: (values) => set({ ...values, loaded: true }),
 }));
