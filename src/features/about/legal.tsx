@@ -75,17 +75,23 @@ export function SourceInfo() {
   return (
     <View style={styles.page}>
       <Section first title="번역본">
-        <AppText>개역한글판이에요. 대한성서공회가 번역해 1961년에 펴낸 성경이에요.</AppText>
+        <AppText>대한성서공회가 번역해 1961년에 펴낸 개역한글판을 바탕으로 한 본문이에요.</AppText>
         <AppText>대한성서공회 저작권 안내에 따르면 저작재산권 보호기간이 2011년 12월 31일에 끝났어요.</AppText>
       </Section>
       <Section title="본문 파일">
-        <AppText>위키문헌의 「개역한글판」을 옮긴 CrossWire 성서공회의 KorRV 2.0.1(공공 자료)을 썼어요.</AppText>
-        <AppText>이 파일은 맞춤법·띄어쓰기가 지금 표기로 된 곳이 있어요(예: 할찌라도 → 할지라도). 그래서 대한성서공회에서 펴낸 책과 조금 다를 수 있어요.</AppText>
+        <AppText>위키문헌의 「개역한글판」을 옮긴 CrossWire 성서공회의 KorRV 2.0.1(공공 자료)을 썼어요. 대한성서공회에서 직접 받은 파일이 아니에요.</AppText>
+        <AppText>그래서 대한성서공회에서 펴낸 책이나 웹 본문과 다른 곳이 있어요. 맞춤법·띄어쓰기가 지금 표기로 된 곳(예: 할찌라도 → 할지라도)이 있고, 몇몇 낱말과 글자가 다른 곳도 있어요(예: 요한복음 3장 22절의 &quot;침례&quot;는 대한성서공회 본문에는 &quot;세례&quot;로 되어 있어요).</AppText>
+        <AppText>다른 곳을 찾으면 아래 문의로 알려 주세요. 대한성서공회 본문과 맞추도록 고치고 있어요.</AppText>
       </Section>
       <Section title="앱에서 바꾼 것">
         <AppText>본문의 글자와 띄어쓰기는 받은 그대로 보여 줘요.</AppText>
         <AppText>듣기에서는 마디 끝에서 잠깐 쉬도록 읽을 때만 쉼표를 넣어요. 화면의 글자는 바꾸지 않아요.</AppText>
       </Section>
+      {CONTACT_EMAIL ? (
+        <Section title="문의">
+          <AppText>{CONTACT_EMAIL}</AppText>
+        </Section>
+      ) : null}
     </View>
   );
 }

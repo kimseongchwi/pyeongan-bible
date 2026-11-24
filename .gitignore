@@ -45,3 +45,6 @@ example
 # 본문 파이프라인: 중간 산출물과 원본 압축 해제본(KorRV.zip에서 다시 만들 수 있음)
 tools/bible-pipeline/out/
 data/sources/KorRV/unzipped/
+
+# Claude 앱의 개발 서버 설정(이 PC에서만 씀)
+.claude/launch.json

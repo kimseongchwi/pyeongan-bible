@@ -21,7 +21,7 @@ export function AboutPanel() {
       <View style={[styles.card, { backgroundColor: c['primary-soft'] }]}>
         <AppText variant="ui-headline">평안성경</AppText>
         {version ? <AppText tone="ink-muted">버전 {version}</AppText> : null}
-        <AppText>성경 본문은 개역한글판(1961)이에요.</AppText>
+        <AppText>성경 본문은 개역한글판(1961)을 바탕으로 했어요. 대한성서공회 책과 다른 곳이 있어요. 자세한 내용은 [성경 본문 출처]에서 보세요.</AppText>
       </View>
       <View style={styles.list}>
         <MenuRow label="개인정보 처리방침" icon="shield-check-outline" onPress={() => router.push('/privacy')} />
