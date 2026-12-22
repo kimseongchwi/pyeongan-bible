@@ -1,7 +1,8 @@
 /**
- * 듣기 목소리(목업 ⑬, 내 정보 > 목소리). 이 휴대폰에서 고를 수 있는 목소리를 보여 주고,
+ * 듣기 목소리(목업 ⑬, 설정 > 목소리). 이 휴대폰에서 고를 수 있는 목소리를 보여 주고,
  * 누르면 그 목소리로 고르고 한 줄 읽어 준다. 화면을 떠나면 읽던 소리를 바로 끊는다. 기본은 '기본 목소리'(있을 때).
  */
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -10,8 +11,10 @@ import { formatRate, MAX_RATE, MIN_RATE, stepRate } from '@/lib/speechRate';
 import type { VoiceChoice } from '@/lib/voices';
 import { useDisplaySettings } from '@/stores/displaySettings';
 import { AppText } from '@/ui/AppText';
-import { BigButton } from '@/ui/BigButton';
-import { radius, size, spacing } from '@/ui/tokens';
+import { Card } from '@/ui/Card';
+import { GroupLabel, ListGroup } from '@/ui/ListGroup';
+import { ProgressBar } from '@/ui/ProgressBar';
+import { size, spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
 import { listVoiceChoices, stopPreview, tryVoice } from './speech';
@@ -42,59 +45,94 @@ export function VoicePanel() {
 
   return (
     <View style={styles.page}>
-      <AppText variant="ui-title" accessibilityRole="header">
-        듣기 목소리
-      </AppText>
-      <AppText tone="ink-muted">누르면 그 목소리로 한 줄 읽어 드려요.</AppText>
-      {(choices ?? []).map((ch) => {
-        const on = ch.value === selected;
-        return (
-          <Pressable
-            key={ch.value || 'phone'}
-            accessibilityRole="radio"
-            accessibilityLabel={ch.name}
-            accessibilityState={{ selected: on }}
-            onPress={() => {
-              setVoice(ch.value);
-              void tryVoice(ch.value);
-            }}
-            style={({ pressed }) => [
-              styles.row,
-              // 고른 목소리는 다른 고르기 칸처럼 진한 바탕 + ✓로 보인다.
-              { borderColor: on ? c.primary : c['line-strong'], backgroundColor: on ? c.primary : c.surface, opacity: pressed ? 0.85 : 1 },
-            ]}>
-            <AppText variant="ui-button" tone={on ? 'on-primary' : 'ink'}>
-              {on ? `✓ ${ch.name}` : ch.name}
-            </AppText>
-            {ch.value === '' ? <AppText tone={on ? 'on-primary' : 'ink-muted'}>휴대폰 설정을 따라요</AppText> : null}
-          </Pressable>
-        );
-      })}
-      <View style={styles.rateBox}>
-        <AppText variant="ui-title">읽는 빠르기</AppText>
-        <AppText tone="ink-muted">1.0이 휴대폰 기본이에요. 누르면 바뀐 빠르기로 한 줄 읽어 드려요.</AppText>
+      <GroupLabel>듣기 목소리 · 누르면 한 줄 읽어 드려요</GroupLabel>
+      <ListGroup>
+        {(choices ?? []).map((ch) => {
+          const on = ch.value === selected;
+          return (
+            <Pressable
+              key={ch.value || 'phone'}
+              accessibilityRole="radio"
+              accessibilityLabel={ch.value === '' ? `${ch.name}, 휴대폰 설정을 따라요` : ch.name}
+              accessibilityState={{ selected: on, checked: on }}
+              onPress={() => {
+                setVoice(ch.value);
+                void tryVoice(ch.value);
+              }}
+              style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}>
+              <View style={[styles.play, { backgroundColor: on ? c.primary : c.sepia }]}>
+                <MaterialCommunityIcons name="play" size={18} color={on ? c['on-primary'] : c.ink} />
+              </View>
+              <View style={styles.grow}>
+                <AppText variant="ui-button">{ch.name}</AppText>
+                {ch.value === '' ? (
+                  <AppText variant="ui-caption" tone="ink-muted">
+                    휴대폰 설정을 따라요
+                  </AppText>
+                ) : null}
+              </View>
+              <View style={[styles.radio, on ? { backgroundColor: c.primary, borderColor: c.primary } : { borderColor: c['line-strong'] }]}>
+                {on ? <MaterialCommunityIcons name="check" size={16} color={c['on-primary']} /> : null}
+              </View>
+            </Pressable>
+          );
+        })}
+      </ListGroup>
+
+      <GroupLabel>읽는 빠르기</GroupLabel>
+      <Card>
         <View style={styles.rateRow}>
-          <View style={styles.grow}>
-            <BigButton block label="느리게" accessibilityLabel="읽는 빠르기 느리게" disabled={rate <= MIN_RATE} onPress={() => changeRate(-1)} />
+          <Round icon="minus" label="읽는 빠르기 느리게" disabled={rate <= MIN_RATE} onPress={() => changeRate(-1)} />
+          <View style={styles.rateValue} accessibilityLiveRegion="polite" accessible accessibilityLabel={`읽는 빠르기 ${formatRate(rate)}`}>
+            <AppText variant="ui-headline" style={styles.rateNumber}>
+              {formatRate(rate)}
+            </AppText>
+            <AppText tone="ink-muted">배</AppText>
           </View>
-          <AppText variant="ui-button" accessibilityLiveRegion="polite" accessibilityLabel={`읽는 빠르기 ${formatRate(rate)}`} style={styles.rateValue}>
-            {formatRate(rate)}
-          </AppText>
-          <View style={styles.grow}>
-            <BigButton block label="빠르게" accessibilityLabel="읽는 빠르기 빠르게" disabled={rate >= MAX_RATE} onPress={() => changeRate(1)} />
-          </View>
+          <Round icon="plus" label="읽는 빠르기 빠르게" disabled={rate >= MAX_RATE} onPress={() => changeRate(1)} />
         </View>
-        <AppText tone="ink-muted">듣고 있는 중에 바꾸면 다음에 들을 때부터 적용돼요.</AppText>
-      </View>
+        <ProgressBar value={(rate - MIN_RATE) / (MAX_RATE - MIN_RATE)} accessibilityLabel="읽는 빠르기" />
+        <View style={styles.between}>
+          <AppText variant="ui-caption" tone="ink-muted">
+            {formatRate(MIN_RATE)} 느리게
+          </AppText>
+          <AppText variant="ui-caption" tone="ink-muted">
+            {formatRate(MAX_RATE)} 빠르게
+          </AppText>
+        </View>
+      </Card>
+      <AppText variant="ui-caption" tone="ink-muted" style={styles.note}>
+        1.0이 휴대폰 기본이에요. 누르면 바뀐 빠르기로 한 줄 읽어 드려요. 듣고 있는 중에 바꾸면 다음에 들을 때부터 적용돼요.
+      </AppText>
     </View>
+  );
+}
+
+function Round({ icon, label, disabled, onPress }: { icon: 'minus' | 'plus'; label: string; disabled: boolean; onPress: () => void }) {
+  const { c } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [styles.round, { backgroundColor: c.sepia, opacity: disabled ? 0.35 : pressed ? 0.6 : 1 }]}>
+      <MaterialCommunityIcons name={icon} size={22} color={c.ink} />
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   page: { gap: spacing['space-2'] },
-  rateBox: { gap: spacing['space-2'], marginTop: spacing['space-4'] },
-  rateRow: { flexDirection: 'row', alignItems: 'center', gap: spacing['space-3'] },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing['space-3'], minHeight: 60, paddingVertical: spacing['space-2'], paddingHorizontal: 14 },
+  play: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   grow: { flex: 1 },
-  rateValue: { minWidth: 64, textAlign: 'center' },
-  row: { gap: 2, minHeight: size['touch-primary'], justifyContent: 'center', paddingHorizontal: spacing['space-4'], paddingVertical: spacing['space-3'], borderWidth: 2, borderRadius: radius['radius-md'] },
+  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  rateRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  rateValue: { flexDirection: 'row', alignItems: 'baseline', gap: 2 },
+  rateNumber: { fontSize: 34, lineHeight: 42 },
+  round: { width: size['touch-min'], height: size['touch-min'], borderRadius: size['touch-min'] / 2, alignItems: 'center', justifyContent: 'center' },
+  between: { flexDirection: 'row', justifyContent: 'space-between' },
+  note: { marginHorizontal: spacing['space-1'], marginTop: spacing['space-1'] },
 });

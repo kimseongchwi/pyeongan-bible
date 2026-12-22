@@ -58,3 +58,10 @@ test('다 읽으면 오늘 분량이 없다', () => {
 test('책이 바뀌는 분량 이름', () => {
   assert.equal(portionTitle([{ book: 19, chapter: 150 }, { book: 20, chapter: 1 }]), '시편 150편 ~ 잠언 1장');
 });
+
+test('오늘 분량 전체에는 이미 읽은 장도 든다', () => {
+  const plan = PLANS[0];
+  const p = planProgress(plan, new Set(['1:1']));
+  assert.ok(p.todayAll.length >= p.today.length);
+  assert.deepEqual(p.todayAll[0], { book: 1, chapter: 1 });
+});

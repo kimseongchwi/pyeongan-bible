@@ -1,8 +1,8 @@
 /**
- * 글자 배율 규칙(디자인 시스템과 같다).
- * - 본문(성경 절): 6단계(18/20/24/28/34/40), 기본 3단계(24).
+ * 글자 배율 규칙(2안, 2026-12-16).
+ * - 본문(성경 절): 6단계(16/18/20/24/28/34), 기본 2단계(18). 큰 글씨는 단계를 올려 쓴다.
  * - 줄 간격: 보통 1.7 / 넓게 2.0 / 아주 넓게 2.3.
- * - 메뉴·버튼 글자: 토큰 크기 그대로 고정하고 고르는 칸을 두지 않는다(2026-11-20 결정). 본문 단계를 바꿔도 그대로다.
+ * - 메뉴·버튼 글자: 토큰 크기 그대로 고정한다. 본문 단계를 바꿔도 그대로다.
  * - 휴대폰 자체 글자 크기 설정은 존중하되 겹쳐서 너무 커지지 않게 최대 1.3배까지만 더한다.
  */
 import { readSteps, type, type TypeStyleName } from './tokens.ts';
@@ -10,7 +10,7 @@ import { readSteps, type, type TypeStyleName } from './tokens.ts';
 export type ReadStep = 1 | 2 | 3 | 4 | 5 | 6;
 export type LineSpacing = 'normal' | 'wide' | 'wider';
 
-export const DEFAULT_READ_STEP: ReadStep = 3;
+export const DEFAULT_READ_STEP: ReadStep = 2;
 export const DEFAULT_LINE_SPACING: LineSpacing = 'normal';
 export const MAX_SYSTEM_FONT_MULTIPLIER = 1.3;
 
@@ -34,13 +34,13 @@ export function readMetrics(step: ReadStep, spacing: LineSpacing = DEFAULT_LINE_
   return { fontSize, lineHeight: Math.round(fontSize * LINE_FACTORS[spacing]) };
 }
 
-/** 절 번호: 본문을 따라 커진다(본문의 0.6배, 최소 14). 본문 24 → 14, 40 → 24. */
+/** 절 번호: 본문을 따라 커진다(본문의 0.6배, 최소 12). 본문 18 → 12, 34 → 20. */
 export function verseNumberMetrics(step: ReadStep): TextMetrics {
-  const fontSize = Math.max(14, Math.round(readSteps[step - 1] * 0.6));
+  const fontSize = Math.max(type['verse-number'].fontSize, Math.round(readSteps[step - 1] * 0.6));
   return { fontSize, lineHeight: fontSize };
 }
 
-export type UiTextName = Extract<TypeStyleName, 'ui-headline' | 'ui-title' | 'ui-button' | 'ui-body' | 'verse-number'>;
+export type UiTextName = Extract<TypeStyleName, 'ui-headline' | 'ui-title' | 'ui-button' | 'ui-body' | 'ui-caption' | 'verse-number'>;
 
 /** 화면 글자(ui-*) 크기와 줄 높이: 토큰 그대로 */
 export function uiMetrics(name: UiTextName): TextMetrics {

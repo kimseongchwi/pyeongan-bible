@@ -79,3 +79,23 @@ export const BOOKS: Book[] = [
   { osis: 'Jude', name: '유다서', abbr: '유', chapters: 1 },
   { osis: 'Rev', name: '요한계시록', abbr: '계', chapters: 22, aliases: ['계시록'] },
 ];
+
+/** 성경 고르기 화면에서 책을 끊어 보여 주는 갈래(2026-12-16). from·to는 책 번호(1~66)다. */
+export type BookGroup = { name: string; from: number; to: number };
+
+export const BOOK_GROUPS: { ot: BookGroup[]; nt: BookGroup[] } = {
+  ot: [
+    { name: '모세오경', from: 1, to: 5 },
+    { name: '역사서', from: 6, to: 17 },
+    { name: '시가서', from: 18, to: 22 },
+    { name: '대선지서', from: 23, to: 27 },
+    { name: '소선지서', from: 28, to: 39 },
+  ],
+  nt: [
+    { name: '복음서', from: 40, to: 43 },
+    { name: '역사서', from: 44, to: 44 },
+    { name: '바울서신', from: 45, to: 57 },
+    { name: '일반서신', from: 58, to: 65 },
+    { name: '예언서', from: 66, to: 66 },
+  ],
+};

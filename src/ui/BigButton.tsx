@@ -1,5 +1,5 @@
 /**
- * 큰 버튼(디자인 시스템 BigButton). 글자가 길면 줄을 바꿔 버튼이 커지고, 글자를 자르지 않는다.
+ * 큰 버튼(2안: 알약 모양). 글자가 길면 줄을 바꿔 버튼이 커지고, 글자를 자르지 않는다.
  * 접근성: 역할은 button, 화면 읽기 문구는 label(+sub). 아이콘만 있는 버튼은 만들지 않는다.
  * icon을 주면 글자 위에 따로 놓는다(글자 옆에 두면 좁은 버튼에서 두 줄로 꺾인다).
  */
@@ -63,8 +63,8 @@ const styles = StyleSheet.create({
     minWidth: size['touch-min'],
     paddingVertical: spacing['space-2'],
     paddingHorizontal: spacing['space-4'],
-    borderWidth: 2,
-    borderRadius: radius['radius-md'],
+    borderWidth: 1,
+    borderRadius: radius['radius-pill'],
     alignItems: 'center',
     justifyContent: 'center',
   },

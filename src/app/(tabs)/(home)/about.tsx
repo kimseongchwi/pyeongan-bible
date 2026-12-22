@@ -1,0 +1,25 @@
+/** 설정 > 앱 정보 */
+import { ScrollView, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { AboutPanel } from '@/features/about/AboutPanel';
+import { goBack } from '@/features/reader/routes';
+import { ScreenHeader } from '@/ui/ScreenHeader';
+import { spacing } from '@/ui/tokens';
+import { useTheme } from '@/ui/useTheme';
+
+export default function Screen() {
+  const { c } = useTheme();
+  return (
+    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
+      <ScreenHeader title="앱 정보" onBack={() => goBack('/')} />
+      <ScrollView contentContainerStyle={styles.page}>
+        <AboutPanel />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { padding: spacing.gutter, paddingBottom: spacing['space-8'] },
+});

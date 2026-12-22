@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>절을 골랐을 때</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+a{color:#2F5BEA}a:hover{color:#1E44C4}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #12161C; font-family: 'Noto Sans KR', system-ui, sans-serif; overflow: hidden;">
+  <header style="display: flex; align-items: center; padding: 20px 20px 8px;">
+    <span style="display: flex; align-items: center; min-height: 44px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em;">요한복음 3장</span>
+  </header>
+  <main aria-label="요한복음 3장 본문, 개역한글판" style="display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 0; font-family: 'Noto Serif KR', serif; font-size: 19px; line-height: 1.85;">
+    <p style="margin: 0; padding: 8px; border-radius: 12px; background: #E9EEFF;"><span style="font-family: 'Noto Sans KR', sans-serif; font-size: 12px; font-weight: 700; color: #1E44C4; vertical-align: 6px; margin-right: 6px;">16</span>하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 저를 믿는 자마다 멸망치 않고 영생을 얻게 하려 하심이니라</p>
+    <p style="margin: 0; padding: 8px;"><span style="font-family: 'Noto Sans KR', sans-serif; font-size: 12px; font-weight: 700; color: #1E44C4; vertical-align: 6px; margin-right: 6px;">17</span>하나님이 그 아들을 세상에 보내신 것은 세상을 심판하려 하심이 아니요 저로 말미암아 세상이 구원을 받게하려 하심이라</p>
+  </main>
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; top: 268px; background: linear-gradient(rgba(18,22,28,0), rgba(18,22,28,0.28) 80px);"></div>
+
+  <section aria-label="요한복음 3장 16절 메뉴" style="position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 18px; padding: 10px 20px 24px; border-radius: 24px 24px 0 0; background: #FFFFFF; box-shadow: 0 -8px 32px rgba(18,22,28,0.16);">
+    <div aria-hidden="true" style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: #D5D9E0;"></div>
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 700;">요한복음 3:16</h2>
+      <button type="button" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #5B6470; font-size: 14px;">닫기</button>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <span style="font-size: 13px; color: #5B6470;">형광펜</span>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;">
+        <button type="button" aria-pressed="true" style="display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border: 2px solid #12161C; border-radius: 24px; background: #FFE99A; color: #12161C; font-size: 14px; font-weight: 700;">노랑</button>
+        <button type="button" style="min-height: 48px; border: 2px solid transparent; border-radius: 24px; background: #C9EFD3; color: #12161C; font-size: 14px;">초록</button>
+        <button type="button" style="min-height: 48px; border: 2px solid transparent; border-radius: 24px; background: #CFE2FF; color: #12161C; font-size: 14px;">파랑</button>
+        <button type="button" style="min-height: 48px; border: 1px solid #E3E6EB; border-radius: 24px; background: #FFFFFF; color: #5B6470; font-size: 14px;">지우기</button>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;">
+      <sc-for list="{{actions}}" as="a" hint-placeholder-count="6">
+        <button type="button" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 76px; border: 0; border-radius: 16px; background: #F6F7F9; color: #12161C; font-size: 14px; font-weight: 500;">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E44C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{a.icon}}"></path></svg>
+          {{a.label}}
+        </button>
+      </sc-for>
+    </div>
+
+    <label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #5B6470;">
+      이 말씀에 한 줄 남기기
+      <input type="text" placeholder="오늘 마음에 남은 것을 적어 보세요" style="min-height: 48px; padding: 0 16px; border: 1px solid #D5D9E0; border-radius: 14px; background: #FFFFFF; color: #12161C; font-family: inherit; font-size: 15px;">
+    </label>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      actions: [
+        { label: '책갈피', icon: 'M6 4h12v16l-6-4-6 4z' },
+        { label: '복사', icon: 'M9 9h10v11H9zM5 15V4h10' },
+        { label: '공유', icon: 'M12 15V4M8 8l4-4 4 4M5 13v6h14v-6' },
+        { label: '말씀 카드', icon: 'M4 5h16v14H4zM4 15l5-4 4 3 3-2 4 3' },
+        { label: '여기부터 듣기', icon: 'M8 5v14l11-7z' },
+        { label: '묵상 노트', icon: 'M5 4h14v16H5zM9 9h6M9 13h6' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

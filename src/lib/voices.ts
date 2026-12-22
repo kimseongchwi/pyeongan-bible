@@ -39,3 +39,8 @@ export function resolveVoice(choice: string, ids: string[]): string | undefined 
   }
   return undefined;
 }
+
+/** 고른 값의 화면 이름(설정 목록의 지금 값). 모르는 값·빈 글은 휴대폰 설정 목소리다. */
+export function voiceLabel(choice: string): string {
+  return FAMILY_NAMES[choice] ?? '휴대폰 설정 목소리';
+}

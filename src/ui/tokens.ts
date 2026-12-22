@@ -1,127 +1,97 @@
-// 평안성경 디자인 시스템의 tokens.json에서 만든 파일 (2026-11-19).
-// 값을 바꿀 때는 디자인 시스템을 먼저 고치고 이 파일을 다시 만든다. 손으로 고치지 않는다.
+// 평안성경 2안(2026-12-16)의 색·글자·간격. 기준은 design-canvas-v2 목업이다.
+// 모든 연령이 쓰는 보통 크기 화면이 기본이고, 큰 글씨는 본문 단계로 고른다.
+// 색과 글자 값은 이 파일에서만 정한다. 화면 코드에 값을 직접 쓰지 않는다.
 
 export const colors = {
   "light": {
-    "paper": "#fbf8f1",
+    "paper": "#f6f7f9",
     "surface": "#ffffff",
-    "sepia": "#f4ecd8",
-    "ink": "#2a2520",
-    "ink-muted": "#5e564c",
-    "line": "#e6ddce",
-    "line-strong": "#8c8172",
-    "primary": "#6b3e1d",
+    "sepia": "#eef0f4",
+    "ink": "#12161c",
+    "ink-muted": "#5b6470",
+    "line": "#e3e6eb",
+    "line-strong": "#d5d9e0",
+    "primary": "#2f5bea",
     "on-primary": "#ffffff",
-    "primary-soft": "#f3e6d8",
-    "focus": "#1f5fa8",
+    "primary-soft": "#e9eeff",
+    "focus": "#1e44c4",
     "on-focus": "#ffffff",
-    "verse-selected": "#dcebfa",
-    "hl-yellow": "#ffe58a",
-    "hl-green": "#cfefc2",
-    "hl-blue": "#cfe3f7",
-    "ai-card": "#eaf0f6",
+    "verse-selected": "#e9eeff",
+    "hl-yellow": "#ffe99a",
+    "hl-green": "#c9efd3",
+    "hl-blue": "#cfe2ff",
+    "ai-card": "#eef0f4",
     "notice": "#fff4d6",
-    "snackbar": "#2a2520",
+    "snackbar": "#12161c",
     "on-snackbar": "#ffffff",
-    "snackbar-action": "#f2c38b"
+    "snackbar-action": "#9db4ff"
   },
   "dark": {
-    "paper": "#1c1a17",
-    "surface": "#26221e",
-    "sepia": "#2b261f",
-    "ink": "#ede6da",
-    "ink-muted": "#b9ae9e",
-    "line": "#3a342d",
-    "line-strong": "#7a7064",
-    "primary": "#e0b07a",
-    "on-primary": "#1c1a17",
-    "primary-soft": "#3a2c1f",
-    "focus": "#8ec0f5",
-    "on-focus": "#1c1a17",
-    "verse-selected": "#2f3b4a",
+    "paper": "#12161c",
+    "surface": "#1c222b",
+    "sepia": "#232a35",
+    "ink": "#f2f4f7",
+    "ink-muted": "#aab3c0",
+    "line": "#2b3340",
+    "line-strong": "#3a4352",
+    "primary": "#9db4ff",
+    "on-primary": "#12161c",
+    "primary-soft": "#232f52",
+    "focus": "#9db4ff",
+    "on-focus": "#12161c",
+    "verse-selected": "#232f52",
     "hl-yellow": "#5a4a1a",
     "hl-green": "#2e4a2a",
     "hl-blue": "#24384d",
-    "ai-card": "#222a33",
+    "ai-card": "#232a35",
     "notice": "#3a3222",
-    "snackbar": "#ede6da",
-    "on-snackbar": "#1c1a17",
-    "snackbar-action": "#6b3e1d"
+    "snackbar": "#f2f4f7",
+    "on-snackbar": "#12161c",
+    "snackbar-action": "#1e44c4"
   }
 } as const;
 
 export type ColorScheme = keyof typeof colors;
 export type ColorName = keyof typeof colors.light;
 
-/** 글자 스타일. read-*는 본문(줄 간격 1.7), ui-*는 화면 글자. 'serif'는 명조 자리이며 글꼴 파일은 나중에 넣는다. */
+/** 글자 스타일. ui-*는 화면 글자, verse-number는 절 번호의 가장 작은 크기. 본문 크기는 readSteps가 정한다. */
 export const type = {
-  "read-18": {
-    "fontSize": 18,
-    "lineHeight": 31,
-    "fontWeight": "400"
-  },
-  "read-20": {
-    "fontSize": 20,
-    "lineHeight": 34,
-    "fontWeight": "400"
-  },
-  "read-24": {
-    "fontSize": 24,
-    "lineHeight": 41,
-    "fontWeight": "400"
-  },
-  "read-28": {
-    "fontSize": 28,
-    "lineHeight": 48,
-    "fontWeight": "400"
-  },
-  "read-34": {
-    "fontSize": 34,
-    "lineHeight": 58,
-    "fontWeight": "400"
-  },
-  "read-40": {
-    "fontSize": 40,
-    "lineHeight": 68,
-    "fontWeight": "400"
-  },
-  "read-24-serif": {
-    "fontSize": 24,
-    "lineHeight": 41,
-    "fontWeight": "400",
-    "fontFamily": "serif"
-  },
   "verse-number": {
-    "fontSize": 14,
-    "lineHeight": 14,
-    "fontWeight": "600"
+    "fontSize": 12,
+    "lineHeight": 12,
+    "fontWeight": "700"
   },
   "ui-headline": {
-    "fontSize": 28,
-    "lineHeight": 36,
+    "fontSize": 26,
+    "lineHeight": 34,
     "fontWeight": "700"
   },
   "ui-title": {
-    "fontSize": 24,
-    "lineHeight": 32,
+    "fontSize": 18,
+    "lineHeight": 26,
     "fontWeight": "700"
   },
   "ui-button": {
-    "fontSize": 20,
-    "lineHeight": 28,
+    "fontSize": 16,
+    "lineHeight": 24,
     "fontWeight": "600"
   },
   "ui-body": {
-    "fontSize": 18,
-    "lineHeight": 26,
+    "fontSize": 15,
+    "lineHeight": 22,
+    "fontWeight": "400"
+  },
+  "ui-caption": {
+    "fontSize": 13,
+    "lineHeight": 18,
     "fontWeight": "400"
   }
 } as const;
 
 export type TypeStyleName = keyof typeof type;
 
-/** 본문 글자 6단계. 기본은 3단계(24). */
-export const readSteps = [18, 20, 24, 28, 34, 40] as const;
+/** 본문 글자 6단계. 기본은 2단계(18). */
+export const readSteps = [16, 18, 20, 24, 28, 34] as const;
 
 export const spacing = {
   "space-1": 4,
@@ -135,12 +105,13 @@ export const spacing = {
 
 export const radius = {
   "radius-sm": 8,
-  "radius-md": 12,
-  "radius-lg": 20
+  "radius-md": 14,
+  "radius-lg": 20,
+  "radius-pill": 26
 } as const;
 
 export const size = {
-  "touch-min": 48,
-  "touch-primary": 56,
-  "touch-large": 72
+  "touch-min": 44,
+  "touch-primary": 48,
+  "touch-large": 56
 } as const;

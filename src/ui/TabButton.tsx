@@ -1,10 +1,10 @@
 /**
- * 아래 탭 바의 칸 하나(디자인 시스템 TabBar). expo-router/ui의 TabTrigger asChild 안에 넣는다.
- * 아이콘과 이름을 함께 두고, 고른 탭은 네 가지로 함께 알린다: 아이콘 뒤 둥근 바탕, 채운 아이콘, 굵은 이름, primary 색.
+ * 아래 탭 바의 칸 하나(2안). expo-router/ui의 TabTrigger asChild 안에 넣는다.
+ * 아이콘 아래에 이름을 둔다. 고른 탭은 채운 아이콘, 굵은 이름, primary 색으로 알린다.
  */
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { ComponentProps, ComponentRef, Ref } from 'react';
-import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
+import { Pressable, StyleSheet, type PressableProps } from 'react-native';
 
 import { AppText } from './AppText';
 import { size, spacing } from './tokens';
@@ -14,10 +14,10 @@ type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
 /** [고르지 않았을 때, 골랐을 때] */
 export const TAB_ICONS = {
-  home: ['home-outline', 'home'],
+  today: ['white-balance-sunny', 'white-balance-sunny'],
   bible: ['book-open-outline', 'book-open-variant'],
-  search: ['magnify', 'magnify'],
-  records: ['account-outline', 'account'],
+  listen: ['headphones', 'headphones'],
+  records: ['bookmark-outline', 'bookmark'],
 } satisfies Record<string, [IconName, IconName]>;
 
 type Props = Omit<PressableProps, 'style'> & {
@@ -39,13 +39,9 @@ export function TabButton({ label, icon, isFocused, ref, ...rest }: Props) {
       accessibilityLabel={label}
       accessibilityState={{ selected: !!isFocused }}
       {...pressable}
-      style={({ pressed }) => [styles.tab, { opacity: pressed ? 0.85 : 1 }]}>
-      <View style={styles.pill}>
-        {/* 고른 탭의 둥근 바탕은 따로 그렸다 지운다. 한 View의 바탕색만 바꾸면 Android에서 둥근 모서리가 풀려 네모가 됐다(2026-11-21). */}
-        {isFocused ? <View style={[styles.pillBg, { backgroundColor: c['primary-soft'] }]} /> : null}
-        <MaterialCommunityIcons name={TAB_ICONS[icon][isFocused ? 1 : 0]} size={26} color={c[tone]} />
-      </View>
-      <AppText variant="ui-body" tone={tone} style={[styles.label, { fontWeight: isFocused ? '700' : '400' }]}>
+      style={({ pressed }) => [styles.tab, { opacity: pressed ? 0.7 : 1 }]}>
+      <MaterialCommunityIcons name={TAB_ICONS[icon][isFocused ? 1 : 0]} size={24} color={c[tone]} />
+      <AppText variant="ui-caption" tone={tone} style={[styles.label, { fontWeight: isFocused ? '700' : '400' }]}>
         {label}
       </AppText>
     </Pressable>
@@ -53,9 +49,6 @@ export function TabButton({ label, icon, isFocused, ref, ...rest }: Props) {
 }
 
 const styles = StyleSheet.create({
-  tab: { flex: 1, minHeight: size['touch-large'], alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: spacing['space-1'] },
-  pill: { width: 60, height: 34, alignItems: 'center', justifyContent: 'center' },
-  // 둥근 알약 모양: 모서리를 높이의 절반으로.
-  pillBg: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: 17 },
+  tab: { flex: 1, minHeight: size['touch-primary'], alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: spacing['space-1'] },
   label: { textAlign: 'center' },
 });

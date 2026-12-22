@@ -37,6 +37,14 @@ export const MIGRATIONS: string[] = [
   `
   CREATE TABLE reading_plan (id INTEGER PRIMARY KEY CHECK (id = 1), plan TEXT NOT NULL, started_at TEXT NOT NULL);
   `,
+  // 4: 장마다 마지막으로 보던 절. 최근에 읽은 말씀 줄을 누르면 그 절로 연다(2026-12-16). 앞서 쌓인 기록은 NULL(1절로 연다).
+  `
+  ALTER TABLE reading_history ADD COLUMN vkey INTEGER;
+  `,
+  // 5: 말씀을 읽은 날(기기 날짜, 'YYYY-MM-DD'). 이번 주 점과 달력에 쓴다(2안, 2026-12-16). 앞서 읽은 날은 세지 않는다.
+  `
+  CREATE TABLE reading_days (day TEXT PRIMARY KEY);
+  `,
 ];
 
 export const USER_DB_VERSION = MIGRATIONS.length;

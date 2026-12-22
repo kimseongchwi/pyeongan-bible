@@ -8,7 +8,8 @@
  * - 한 번에 한 '회차'만 읽는다. 멈추거나 새로 시작하면 회차 번호가 바뀌고, 지난 회차의 알림은 무시한다.
  * - Android에는 일시정지가 없다. [멈추기] 뒤 다시 들으면 처음(또는 고른 절)부터 읽는다.
  * - 읽을 때만 마디 끝에 쉼표를 넣어 잠깐 쉬게 한다(lib/readAloud withPauses). 화면 본문은 그대로다.
- * - 목소리는 내 정보 > 목소리에서 고른다(기본 '기본 목소리', lib/voices). 고른 목소리가 휴대폰에 없으면 휴대폰 설정 목소리로 읽는다.
+ * - 잠들기 전 끄기(2026-12-16): 고른 분이 지나면 멈춘다. 화면이 꺼져 타이머가 못 돌 때를 대비해, 켜 두면 줄에도 그 시간만큼만(한 절 6초로 어림) 넣는다. 휴대폰에서 확인 전.
+ * - 목소리는 설정 > 목소리에서 고른다(기본 '기본 목소리', lib/voices). 고른 목소리가 휴대폰에 없으면 휴대폰 설정 목소리로 읽는다.
  */
 import * as Speech from 'expo-speech';
 
@@ -33,7 +34,7 @@ const ADD_PER_STEP = 3;
  * 마디 끝 쉼표(withPauses)로 쉬게 한 뒤 다시 1.0으로 돌렸다.
  */
 const VOICE: Speech.SpeechOptions = { language: 'ko-KR', rate: 1.0, pitch: 1.0 };
-/** 내 정보 > 목소리에서 고른 빠르기(2026-11-24, 0.1 단위). 듣기를 시작할 때 읽어 이번 회차 내내 쓴다. */
+/** 설정 > 목소리에서 고른 빠르기(2026-11-24, 0.1 단위). 듣기를 시작할 때 읽어 이번 회차 내내 쓴다. */
 const withRate = (options: Speech.SpeechOptions): Speech.SpeechOptions => ({ ...options, rate: useDisplaySettings.getState().speechRate });
 
 /** 휴대폰에 든 한국어 목소리 id(한 번만 찾는다) */
@@ -65,13 +66,39 @@ let queuedAhead = 0;
 /** 줄을 채우는 중인 회차(0이면 없음). 같은 회차가 겹쳐 채우지 않게 한다. */
 let filling = 0;
 
+/** 잠들기 전 끄기를 켰을 때 줄에 넣을 절 수를 어림하는 한 절의 길이(초). 짧게 잡아 일찍 끊기지 않게 한다. */
+const SECONDS_PER_VERSE = 6;
+let sleepTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** 줄에 넣어 둘 수 있는 절 수: 잠들기 전 끄기를 켰으면 남은 시간만큼만. */
+function aheadLimit(): number {
+  const at = useListening.getState().sleepAt;
+  if (at === null) return AHEAD_VERSES;
+  return Math.min(AHEAD_VERSES, Math.max(1, Math.ceil((at - Date.now()) / 1000 / SECONDS_PER_VERSE)));
+}
+
+function armSleep(minutes: number) {
+  if (sleepTimer) clearTimeout(sleepTimer);
+  useListening.setState({ sleepAt: Date.now() + minutes * 60_000 });
+  sleepTimer = setTimeout(() => stopListening(), minutes * 60_000);
+}
+
+/** 잠들기 전 끄기: minutes분 뒤에 멈춘다(null이면 끈다). 듣는 중이면 지금 절부터 줄을 다시 채운다. */
+export function setSleepTimer(minutes: number | null) {
+  if (sleepTimer) clearTimeout(sleepTimer);
+  sleepTimer = null;
+  useListening.setState({ sleepMinutes: minutes, sleepAt: null });
+  const { playing, vkey } = useListening.getState();
+  if (playing && vkey !== null && db) void startListening(db, vkey);
+}
+
 /** 줄에 최대 max절을 더 넣는다(AHEAD_VERSES절까지만). */
 async function topUp(id: number, max: number) {
   if (filling === id) return;
   filling = id;
   try {
     let added = 0;
-    while (id === session && added < max && queuedAhead < AHEAD_VERSES) {
+    while (id === session && added < max && queuedAhead < aheadLimit()) {
       if (pending.length === 0) {
         if (!nextToLoad || !db) break;
         const ref = nextToLoad;
@@ -89,6 +116,8 @@ async function topUp(id: number, max: number) {
         ...voiceOptions(),
         onStart: () => {
           if (id !== session) return;
+          const sleepAt = useListening.getState().sleepAt;
+          if (sleepAt !== null && Date.now() >= sleepAt) return stopListening();
           queuedAhead = Math.max(0, queuedAhead - 1);
           useListening.setState({ vkey: row.vkey });
           void topUp(id, ADD_PER_STEP);
@@ -110,6 +139,8 @@ export async function startListening(bible: Db, vkey: number) {
   db = bible;
   void Speech.stop();
   useListening.setState({ playing: true, vkey });
+  const { sleepMinutes, sleepAt } = useListening.getState();
+  if (sleepMinutes !== null && sleepAt === null) armSleep(sleepMinutes);
   chosenRate = useDisplaySettings.getState().speechRate;
   chosenVoice = resolveVoice(useDisplaySettings.getState().speechVoice, await voiceIds());
   if (id !== session) return;
@@ -134,11 +165,13 @@ export function stopListening() {
   nextToLoad = null;
   queuedAhead = 0;
   void Speech.stop();
-  useListening.setState({ playing: false, vkey: null });
+  if (sleepTimer) clearTimeout(sleepTimer);
+  sleepTimer = null;
+  useListening.setState({ playing: false, vkey: null, sleepMinutes: null, sleepAt: null });
   for (const ms of [300, 1000]) setTimeout(() => id === session && void Speech.stop(), ms);
 }
 
-/** 내 정보 > 목소리: 이 휴대폰에서 고를 수 있는 목소리 */
+/** 설정 > 목소리: 이 휴대폰에서 고를 수 있는 목소리 */
 export async function listVoiceChoices(): Promise<VoiceChoice[]> {
   return voiceChoices(await voiceIds());
 }

@@ -46,6 +46,8 @@ export type PlanProgress = {
   next: number;
   /** 오늘 읽을 장들(다 읽었으면 빈 목록) */
   today: PlanChapter[];
+  /** 오늘 분량 전체(이미 읽은 장도 든다). 다 읽었으면 빈 목록 */
+  todayAll: PlanChapter[];
 };
 
 /** read: 계획을 시작한 뒤 읽은 장('책:장') */
@@ -54,12 +56,12 @@ export function planProgress(plan: PlanInfo, read: Set<string>): PlanProgress {
   const isRead = (c: PlanChapter) => read.has(`${c.book}:${c.chapter}`);
   const done = chapters.filter(isRead).length;
   const next = chapters.findIndex((c) => !isRead(c));
-  if (next < 0) return { total: chapters.length, done, next: chapters.length, today: [] };
+  if (next < 0) return { total: chapters.length, done, next: chapters.length, today: [], todayAll: [] };
   const day = Math.floor((next * plan.days) / chapters.length);
-  const [, end] = dayRange(chapters.length, plan.days, day);
+  const [start, end] = dayRange(chapters.length, plan.days, day);
   // 오늘 분량: 안 읽은 첫 장부터 그날 분량 끝까지(그 사이 이미 읽은 장은 뺀다)
   const today = chapters.slice(next, Math.max(end, next + 1)).filter((c) => !isRead(c));
-  return { total: chapters.length, done, next, today };
+  return { total: chapters.length, done, next, today, todayAll: chapters.slice(start, Math.max(end, next + 1)) };
 }
 
 const unit = (book: number) => (BOOKS[book - 1].osis === 'Ps' ? '편' : '장');

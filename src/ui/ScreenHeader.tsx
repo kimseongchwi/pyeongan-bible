@@ -1,59 +1,46 @@
 /**
- * 화면 머리글(디자인 시스템 ScreenHeader). 두 줄로 놓는다.
- * - 윗줄: [‹ 뒤로 가기](테두리 없는 글자 버튼, primary 색, 높이 48, 꺾쇠는 글자와 같은 높이). 방금 있던 화면으로 간다. onBack이 없으면 줄째 없다(탭 바의 첫 화면).
- * - 아랫줄: 제목(왼쪽 맞춤). 좁은 폰에서도 돌아가기와 제목이 서로 밀어내지 않는다.
+ * 화면 머리글(2안).
+ * - 탭의 첫 화면(onBack 없음): 큰 제목 한 줄, 오른쪽에 right(버튼 등).
+ * - 그 밖: 왼쪽에 뒤로 가기(꺾쇠, 화면 읽기 문구 "뒤로 가기"), 이어서 제목. 방금 있던 화면으로 간다.
  */
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from './AppText';
-import { KeepAllText } from './KeepAllText';
-import { uiMetrics } from './scale';
-import { radius, size, spacing } from './tokens';
+import { size, spacing } from './tokens';
 import { useTheme } from './useTheme';
 
-type Props = { title: string; onBack?: () => void };
+type Props = { title: string; onBack?: () => void; right?: ReactNode; /** 큰 제목 위의 작은 글(예: 오늘 날짜) */ caption?: string };
 
-const backLabel = '뒤로 가기';
-// 아이콘 글꼴의 꺾쇠는 칸보다 작게 그려져서, 글자(ui-button)보다 조금 크게 잡아야 같은 높이로 보인다.
-const chevronSize = Math.round(uiMetrics('ui-button').lineHeight);
-
-export function ScreenHeader({ title, onBack }: Props) {
+export function ScreenHeader({ title, onBack, right, caption }: Props) {
   const { c } = useTheme();
   return (
-    <View style={[styles.bar, { borderBottomColor: c.line, backgroundColor: c.paper }]}>
+    <View style={[styles.bar, onBack ? styles.sub : styles.root, { backgroundColor: c.paper }]}>
       {onBack ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={backLabel}
-          onPress={onBack}
-          hitSlop={8}
-          style={({ pressed }) => [styles.back, { opacity: pressed ? 0.7 : 1 }]}>
-          {/* 꺾쇠는 '뒤로 가기' 글자와 같은 높이로, 글자 가운데에 맞춘다. */}
-          <MaterialCommunityIcons name="chevron-left" size={chevronSize} color={c.primary} style={styles.chevron} />
-          <KeepAllText text={backLabel} tone="primary" />
+        <Pressable accessibilityRole="button" accessibilityLabel="뒤로 가기" onPress={onBack} hitSlop={8} style={({ pressed }) => [styles.back, { opacity: pressed ? 0.6 : 1 }]}>
+          <MaterialCommunityIcons name="chevron-left" size={30} color={c.ink} />
         </Pressable>
       ) : null}
-      <AppText variant="ui-title" accessibilityRole="header">
-        {title}
-      </AppText>
+      <View style={styles.title}>
+        {caption ? (
+          <AppText variant="ui-caption" tone="ink-muted">
+            {caption}
+          </AppText>
+        ) : null}
+        <AppText variant={onBack ? 'ui-title' : 'ui-headline'} accessibilityRole="header">
+          {title}
+        </AppText>
+      </View>
+      {right}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { gap: spacing['space-1'], paddingTop: spacing['space-2'], paddingBottom: spacing['space-3'], paddingHorizontal: spacing.gutter, borderBottomWidth: 1 },
-  back: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: spacing['space-1'],
-    minHeight: size['touch-min'],
-    minWidth: size['touch-min'],
-    marginLeft: -spacing['space-2'],
-    paddingHorizontal: spacing['space-2'],
-    borderRadius: radius['radius-md'],
-  },
-  // 아이콘 칸의 왼쪽 여백만큼 당겨 글자와 붙인다.
-  chevron: { marginLeft: -6, marginRight: -4 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: spacing['space-1'], minHeight: size['touch-large'] },
+  root: { paddingTop: spacing['space-3'], paddingBottom: spacing['space-2'], paddingHorizontal: spacing.gutter },
+  sub: { paddingVertical: spacing['space-1'], paddingLeft: spacing['space-2'], paddingRight: spacing.gutter },
+  back: { width: size['touch-min'], height: size['touch-min'], alignItems: 'center', justifyContent: 'center' },
+  title: { flex: 1 },
 });

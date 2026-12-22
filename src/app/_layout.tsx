@@ -8,6 +8,7 @@ import { Platform, Text, View } from 'react-native';
 
 import { DataProvider } from '@/data/DataProvider';
 import { DisplaySettingsSync } from '@/features/display/DisplaySettingsSync';
+import { prepareReminders } from '@/features/reminder/reminder';
 import { useDisplaySettings } from '@/stores/displaySettings';
 import { SERIF_FONT } from '@/ui/AppText';
 import { LaunchScreen } from '@/ui/LaunchScreen';
@@ -21,6 +22,10 @@ export default function RootLayout() {
   const { scheme, c } = useTheme();
   const [ready, setReady] = useState(false);
   const [launchDone, setLaunchDone] = useState(false);
+  // 앱을 보고 있을 때 온 매일 알림도 띄운다.
+  useEffect(() => {
+    void prepareReminders();
+  }, []);
   const onReady = useCallback(() => setReady(true), []);
   const hideNativeSplash = useCallback(() => void SplashScreen.hideAsync(), []);
   const onLaunchDone = useCallback(() => {

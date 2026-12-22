@@ -1,5 +1,5 @@
 /**
- * 오픈소스 라이선스(내 정보 > 앱 정보 > 오픈소스 라이선스).
+ * 오픈소스 라이선스(설정 > 앱 정보 > 오픈소스 라이선스).
  * 목록은 tools/licenses/build.mjs가 만든 licenses.json(앱에 들어가는 패키지와 그 라이선스 전문)이다.
  * 패키지를 바꾸면 `npm run licenses:build`로 다시 만든다. 줄을 누르면 그 아래에 전문을 펼친다.
  */
@@ -58,7 +58,7 @@ export function LicensesList() {
 const styles = StyleSheet.create({
   page: { gap: spacing['space-2'], padding: spacing.gutter, paddingBottom: spacing['space-8'] },
   intro: { marginBottom: spacing['space-2'] },
-  item: { borderWidth: 2, borderRadius: radius['radius-md'], overflow: 'hidden' },
+  item: { borderWidth: 1, borderRadius: radius['radius-md'], overflow: 'hidden' },
   head: { gap: 2, minHeight: size['touch-primary'], justifyContent: 'center', paddingHorizontal: spacing['space-4'], paddingVertical: spacing['space-3'] },
   text: { paddingHorizontal: spacing['space-4'], paddingVertical: spacing['space-3'], borderTopWidth: 1 },
 });

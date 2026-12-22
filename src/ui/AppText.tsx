@@ -2,7 +2,7 @@
  * 앱의 모든 글자.
  * - variant 'read': 본문(성경 절). 크기는 본문 6단계, 글꼴은 고딕(휴대폰 기본)·명조(나눔명조) 중 고른 것을 따른다.
  * - 그 밖: 화면 글자(ui-*). 토큰 크기 그대로다(메뉴·버튼 글자 고정).
- * 글자를 자르지 않는다(numberOfLines를 쓰지 않는다).
+ * 'ui-caption'은 날짜·보조 설명 같은 작은 글자다.
  */
 import { Text, type TextProps } from 'react-native';
 

@@ -1,11 +1,12 @@
 /**
- * 내 정보 > 책갈피 · 형광펜 · 메모 · 읽은 말씀(목업 ⑧). 한 화면에 한 종류만 보인다.
+ * 기록(2안 ⑥): 형광펜·메모·책갈피를 날짜순 카드로 한 화면에 모아 본다. 위의 칸(전체·형광펜·메모·책갈피)으로 거른다.
  * - 지우기는 확인 창 없이 바로 지우고, 10초 동안 [되돌리기]를 보여 준다. 지운 기록은 30일 뒤 실제로 지운다(화면에는 따로 알리지 않는다).
  * - 책갈피·형광펜을 누르면 그 절을, 메모를 누르면 메모 쓰기 화면을 연다.
  * - 이 탭으로 돌아올 때마다 목록을 새로 읽는다(본문에서 기록을 남기고 왔을 수 있다).
  */
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -15,7 +16,6 @@ import {
   listBookmarks,
   listHighlights,
   listNotes,
-  listRecentChapters,
   removeBookmark,
   removeHighlight,
   removeNote,
@@ -24,53 +24,61 @@ import {
   restoreNote,
   type HighlightColor,
 } from '@/data/user/records';
-import { chapterTitle } from '@/lib/chapterNav';
-import { goBack, openChapter, type RecordsPath } from '@/features/reader/routes';
+import { openChapter } from '@/features/reader/routes';
 import { relativeDay } from '@/lib/relativeTime';
 import { verseRef } from '@/lib/verseText';
 import { fromVkey } from '@/lib/vkey';
 import { AppText } from '@/ui/AppText';
 import { BigButton } from '@/ui/BigButton';
-import { ChapterRow } from '@/ui/ChapterRow';
+import { Card } from '@/ui/Card';
+import { EmptyState } from '@/ui/EmptyState';
 import { ScreenHeader } from '@/ui/ScreenHeader';
-import { radius, size, spacing } from '@/ui/tokens';
+import { size, spacing } from '@/ui/tokens';
 import { UndoSnackbar } from '@/ui/UndoSnackbar';
 import { useTheme } from '@/ui/useTheme';
 
-export type RecordsKind = 'bookmarks' | 'highlights' | 'notes' | 'history';
+type Kind = 'highlight' | 'note' | 'bookmark';
+type Filter = 'all' | Kind;
+type Item = { kind: Kind; id: number; vkey: number; where: string; text: string; at: string; color?: HighlightColor; note?: string };
 
-const TITLES: Record<RecordsKind, string> = { bookmarks: '책갈피', highlights: '형광펜', notes: '메모', history: '읽은 말씀' };
-type Kind = 'bookmark' | 'highlight' | 'note';
-type Item = { id: number; vkey: number; where: string; text: string; when: string; color?: HighlightColor; note?: string };
-type HistoryItem = { book: number; chapter: number; when: string };
-
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: 'all', label: '전체' },
+  { value: 'highlight', label: '형광펜' },
+  { value: 'note', label: '메모' },
+  { value: 'bookmark', label: '책갈피' },
+];
 const KIND_NAMES: Record<Kind, string> = { bookmark: '책갈피', highlight: '형광펜', note: '메모' };
+const KIND_ICONS: Record<Kind, keyof typeof MaterialCommunityIcons.glyphMap> = { bookmark: 'bookmark', highlight: 'marker', note: 'note-text' };
 const REMOVED: Record<Kind, string> = { bookmark: '책갈피를 지웠어요', highlight: '형광펜을 지웠어요', note: '메모를 지웠어요' };
+const EMPTY: Record<Filter, { title: string; body: string }> = {
+  all: { title: '아직 남긴 기록이 없어요', body: '본문에서 절을 누르면 형광펜·메모·책갈피를 남길 수 있어요.' },
+  highlight: { title: '아직 칠한 말씀이 없어요', body: '본문에서 절을 누르고 형광펜 색을 고르면 여기에 모여요.' },
+  note: { title: '아직 메모가 없어요', body: '본문에서 절을 누르고 [메모]를 고르면 여기에 모여요.' },
+  bookmark: { title: '아직 저장한 말씀이 없어요', body: '본문에서 절을 누르면 책갈피로 저장할 수 있어요.' },
+};
 
-export function RecordsScreen({ kind: tab }: { kind: RecordsKind }) {
-  /** 본문·메모에서 [뒤로 가기]를 누르면 이 화면으로 돌아온다. */
-  const here = `/${tab}` as RecordsPath;
+export function RecordsScreen() {
   const { c } = useTheme();
   const bible = useBibleDb();
   const user = useUserDb();
-  const [bookmarks, setBookmarks] = useState<Item[] | null>(null);
-  const [highlights, setHighlights] = useState<Item[] | null>(null);
-  const [notes, setNotes] = useState<Item[] | null>(null);
-  const [history, setHistory] = useState<HistoryItem[] | null>(null);
+  const [items, setItems] = useState<Item[] | null>(null);
+  const [filter, setFilter] = useState<Filter>('all');
   const [undo, setUndo] = useState<{ key: number; kind: Kind; id: number } | null>(null);
 
   const load = useCallback(async () => {
-    const [marks, hls, ns, recent] = await Promise.all([listBookmarks(user), listHighlights(user), listNotes(user), listRecentChapters(user, 30)]);
+    const [marks, hls, ns] = await Promise.all([listBookmarks(user), listHighlights(user), listNotes(user)]);
     const verses = await getVersesByKeys(bible, [...marks, ...hls, ...ns].map((m) => m.vkey));
-    const item = (id: number, vkey: number, at: string): Item => {
+    const item = (kind: Kind, id: number, vkey: number, at: string): Item => {
       const { book, chapter, verse } = fromVkey(vkey);
       const row = verses.get(vkey);
-      return { id, vkey, where: verseRef(book, chapter, row?.label ?? String(verse)), text: row?.text ?? '', when: relativeDay(at) };
+      return { kind, id, vkey, where: verseRef(book, chapter, row?.label ?? String(verse)), text: row?.text ?? '', at };
     };
-    setBookmarks(marks.map((m) => item(m.id, m.vkey, m.createdAt)));
-    setHighlights(hls.map((h) => ({ ...item(h.id, h.vkey, h.createdAt), color: h.color })));
-    setNotes(ns.map((n) => ({ ...item(n.id, n.vkey, n.updatedAt), note: n.body })));
-    setHistory(recent.map((r) => ({ book: r.book, chapter: r.chapter, when: relativeDay(r.readAt) })));
+    const all: Item[] = [
+      ...marks.map((m) => item('bookmark', m.id, m.vkey, m.createdAt)),
+      ...hls.map((h) => ({ ...item('highlight', h.id, h.vkey, h.createdAt), color: h.color })),
+      ...ns.map((n) => ({ ...item('note', n.id, n.vkey, n.updatedAt), note: n.body })),
+    ];
+    setItems(all.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)));
   }, [bible, user]);
 
   useFocusEffect(
@@ -79,7 +87,7 @@ export function RecordsScreen({ kind: tab }: { kind: RecordsKind }) {
     }, [load]),
   );
 
-  const remove = async (kind: Kind, id: number) => {
+  const remove = async ({ kind, id }: Item) => {
     await (kind === 'bookmark' ? removeBookmark(user, id) : kind === 'highlight' ? removeHighlight(user, id) : removeNote(user, id));
     await load();
     // 같은 띠를 새로 띄우려면 key를 바꾼다(앞 띠의 key에 1을 더한다).
@@ -88,120 +96,93 @@ export function RecordsScreen({ kind: tab }: { kind: RecordsKind }) {
   const restore = (kind: Kind, id: number) =>
     (kind === 'bookmark' ? restoreBookmark(user, id) : kind === 'highlight' ? restoreHighlight(user, id) : restoreNote(user, id)).then(load);
 
-  const openVerse = (vkey: number) => {
-    const { book, chapter, verse } = fromVkey(vkey);
-    openChapter(book, chapter, verse, { from: here });
+  const open = (i: Item) => {
+    if (i.kind === 'note') return router.push({ pathname: '/memo/[vkey]', params: { vkey: String(i.vkey), from: '/me' } });
+    const { book, chapter, verse } = fromVkey(i.vkey);
+    openChapter(book, chapter, verse, { from: '/me' });
   };
-  const openNote = (vkey: number) => router.push({ pathname: '/memo/[vkey]', params: { vkey: String(vkey), from: here } });
 
-  const rowStyle = { borderColor: c['line-strong'], backgroundColor: c.surface };
-
-  const list = (kind: Kind, items: Item[], onOpen: (vkey: number) => void, body: (i: Item) => ReactNode, meta: (i: Item) => string, hint: string) => (
-    <View style={styles.list}>
-      {items.map((i) => (
-        <View key={i.id} style={styles.withAction}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${i.where}, ${meta(i)}. ${i.note ?? i.text}`}
-            accessibilityHint={hint}
-            onPress={() => onOpen(i.vkey)}
-            style={({ pressed }) => [styles.row, styles.grow, rowStyle, { opacity: pressed ? 0.85 : 1 }]}>
-            <AppText variant="ui-button" tone="primary">
-              {i.where}
-            </AppText>
-            {body(i)}
-            <AppText tone="ink-muted">{meta(i)}</AppText>
-          </Pressable>
-          <BigButton label="지우기" accessibilityLabel={`${i.where} ${KIND_NAMES[kind]} 지우기`} onPress={() => void remove(kind, i.id)} />
-        </View>
-      ))}
-    </View>
-  );
-
-  const goRead = () => router.push('/books');
+  const shown = (items ?? []).filter((i) => filter === 'all' || i.kind === filter);
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScreenHeader title={TITLES[tab]} onBack={() => goBack('/')} />
+      <ScreenHeader title="기록" />
+      <View accessibilityRole="tablist" accessibilityLabel="기록 종류" style={styles.filters}>
+        {FILTERS.map((f) => {
+          const on = f.value === filter;
+          return (
+            <Pressable
+              key={f.value}
+              accessibilityRole="tab"
+              accessibilityLabel={f.label}
+              accessibilityState={{ selected: on }}
+              onPress={() => setFilter(f.value)}
+              style={({ pressed }) => [styles.pill, { backgroundColor: on ? c.ink : c.surface, borderColor: on ? c.ink : c.line, opacity: pressed ? 0.7 : 1 }]}>
+              <AppText variant="ui-caption" tone={on ? 'paper' : 'ink'} style={styles.bold}>
+                {f.label}
+              </AppText>
+            </Pressable>
+          );
+        })}
+      </View>
       <ScrollView contentContainerStyle={styles.page}>
-        {tab === 'bookmarks' && bookmarks
-          ? bookmarks.length === 0
-            ? <Empty title="아직 저장한 말씀이 없어요" body="본문에서 절을 누르면 책갈피로 저장할 수 있어요." button="성경 읽으러 가기" onPress={goRead} />
-            : list('bookmark', bookmarks, openVerse, (i) => <AppText numberOfLines={2}>{i.text}</AppText>, (i) => i.when, '누르면 그 절을 열어요')
-          : null}
-
-        {tab === 'highlights' && highlights
-          ? highlights.length === 0
-            ? <Empty title="아직 칠한 말씀이 없어요" body="본문에서 절을 누르고 [형광펜]을 고르면 여기에 모여요." button="성경 읽으러 가기" onPress={goRead} />
-            : list(
-                'highlight',
-                highlights,
-                openVerse,
-                (i) => (
-                  <AppText numberOfLines={2}>
-                    <Text style={{ backgroundColor: c[`hl-${i.color ?? 'yellow'}`] }}>{i.text}</Text>
+        {items === null ? null : shown.length === 0 ? (
+          <EmptyState icon="pencil-outline" title={EMPTY[filter].title} body={EMPTY[filter].body}>
+            <BigButton block variant="primary" label="성경 읽으러 가기" onPress={() => router.push('/books')} />
+          </EmptyState>
+        ) : (
+          shown.map((i) => (
+            <Card key={`${i.kind}:${i.id}`} style={styles.card}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${KIND_NAMES[i.kind]}, ${i.where}, ${relativeDay(i.at)}. ${i.note ?? i.text}`}
+                accessibilityHint={i.kind === 'note' ? '누르면 메모를 열어요' : '누르면 그 절을 열어요'}
+                onPress={() => open(i)}
+                style={({ pressed }) => [styles.body, { opacity: pressed ? 0.7 : 1 }]}>
+                <View style={styles.meta}>
+                  <MaterialCommunityIcons name={KIND_ICONS[i.kind]} size={16} color={c.primary} />
+                  <AppText variant="ui-caption" tone="primary" style={[styles.bold, styles.grow]}>
+                    {i.where}
                   </AppText>
-                ),
-                (i) => i.when,
-                '누르면 그 절을 열어요',
-              )
-          : null}
-
-        {tab === 'notes' && notes
-          ? notes.length === 0
-            ? <Empty title="아직 메모가 없어요" body="본문에서 절을 누르고 [메모]를 고르면 여기에 모여요." button="성경 읽으러 가기" onPress={goRead} />
-            : list('note', notes, openNote, (i) => <AppText numberOfLines={3}>{i.note}</AppText>, (i) => i.when, '누르면 메모를 열어요')
-          : null}
-
-        {tab === 'history' && history ? (
-          history.length === 0 ? (
-            <Empty title="아직 읽은 말씀이 없어요" body="성경을 읽으면 여기에 차례로 남아요." button="성경 읽으러 가기" onPress={goRead} />
-          ) : (
-            <View style={styles.list}>
-              {history.map((h) => (
-                <ChapterRow
-                  key={`${h.book}:${h.chapter}`}
-                  title={chapterTitle(h)}
-                  when={h.when}
-                  onPress={() => openChapter(h.book, h.chapter, undefined, { from: here })}
-                />
-              ))}
-            </View>
-          )
-        ) : null}
+                  <AppText variant="ui-caption" tone="ink-muted">
+                    {relativeDay(i.at)}
+                  </AppText>
+                </View>
+                {i.kind === 'note' ? <AppText>{i.note}</AppText> : null}
+                <AppText variant="read" tone={i.kind === 'note' ? 'ink-muted' : 'ink'} numberOfLines={i.kind === 'note' ? 2 : 4}>
+                  {i.kind === 'highlight' ? <Text style={{ backgroundColor: c[`hl-${i.color ?? 'yellow'}`] }}>{i.text}</Text> : i.text}
+                </AppText>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${i.where} ${KIND_NAMES[i.kind]} 지우기`}
+                onPress={() => void remove(i)}
+                hitSlop={6}
+                style={({ pressed }) => [styles.remove, { opacity: pressed ? 0.6 : 1 }]}>
+                <MaterialCommunityIcons name="trash-can-outline" size={18} color={c['ink-muted']} />
+                <AppText variant="ui-caption" tone="ink-muted">
+                  지우기
+                </AppText>
+              </Pressable>
+            </Card>
+          ))
+        )}
       </ScrollView>
-      {undo ? (
-        <UndoSnackbar
-          key={undo.key}
-          message={REMOVED[undo.kind]}
-          onUndo={() => void restore(undo.kind, undo.id)}
-          onClose={() => setUndo(null)}
-        />
-      ) : null}
+      {undo ? <UndoSnackbar key={undo.key} message={REMOVED[undo.kind]} onUndo={() => void restore(undo.kind, undo.id)} onClose={() => setUndo(null)} /> : null}
     </SafeAreaView>
   );
 }
 
-function Empty({ title, body, button, onPress }: { title: string; body: string; button: string; onPress: () => void }) {
-  return (
-    <View style={styles.empty}>
-      <AppText variant="ui-button" style={styles.center}>
-        {title}
-      </AppText>
-      <AppText tone="ink-muted" style={styles.center}>
-        {body}
-      </AppText>
-      <BigButton label={button} onPress={onPress} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  page: { gap: spacing['space-4'], padding: spacing.gutter, paddingBottom: spacing['space-8'] },
-  list: { gap: spacing['space-2'] },
-  withAction: { flexDirection: 'row', gap: spacing['space-2'], alignItems: 'stretch' },
+  filters: { flexDirection: 'row', gap: spacing['space-2'], paddingHorizontal: spacing.gutter, paddingBottom: spacing['space-3'] },
+  pill: { minHeight: size['touch-min'] - 4, justifyContent: 'center', paddingHorizontal: spacing['space-4'], borderWidth: 1, borderRadius: 22 },
+  bold: { fontWeight: '700' },
   grow: { flex: 1 },
-  row: { gap: spacing['space-1'], minHeight: size['touch-primary'], paddingHorizontal: spacing['space-4'], paddingVertical: spacing['space-3'], borderWidth: 2, borderRadius: radius['radius-md'] },
-  empty: { gap: spacing['space-3'], paddingVertical: spacing['space-6'], alignItems: 'center' },
+  page: { gap: spacing['space-3'], paddingHorizontal: spacing.gutter, paddingBottom: spacing['space-8'] },
+  card: { gap: spacing['space-2'] },
+  body: { gap: spacing['space-2'] },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  remove: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-end', minHeight: 32 },
+  empty: { gap: spacing['space-3'], paddingVertical: spacing['space-8'], alignItems: 'center' },
   center: { textAlign: 'center' },
 });

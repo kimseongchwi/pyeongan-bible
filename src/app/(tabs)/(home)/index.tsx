@@ -1,138 +1,260 @@
-/** 홈(목업 ② 홈): 마지막으로 읽은 말씀(위치 + [이어 읽기]), 성경 통독(오늘 분량), 최근에 읽은 말씀(없으면 많이 읽는 말씀). 성경·검색·기록은 아래 탭 바로 간다. */
+/**
+ * 오늘(2안 ①): 이어 읽기를 크게(파란 카드), 이번 주 읽은 날과 오늘의 통독은 반 칸씩, 그 아래 오늘의 말씀.
+ * 설정은 머리글 오른쪽 [설정]으로 연다. 성경·듣기·기록은 아래 탭 바로 간다.
+ */
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useUserDb } from '@/data/DataProvider';
-import { chaptersReadSince, getLastPosition, getPlan, listRecentChapters } from '@/data/user/records';
-import { chapterTitle } from '@/lib/chapterNav';
+import { findVerse, getChapter } from '@/data/bible/queries';
+import { useBibleDb, useUserDb } from '@/data/DataProvider';
+import { addBookmark, chaptersReadSince, getLastPosition, getPlan, listBookmarks, listReadDays, removeBookmark } from '@/data/user/records';
 import { openChapter } from '@/features/reader/routes';
-import { BOOKS } from '@/lib/books';
+import { readTitle } from '@/lib/chapterNav';
+import { dailyVerse } from '@/lib/dailyVerse';
 import { planInfo, planProgress, portionTitle } from '@/lib/readingPlan';
-import { relativeDay } from '@/lib/relativeTime';
+import { streakDays, todayTitle, weekOf, type WeekDay } from '@/lib/streak';
+import { shareText, verseRef } from '@/lib/verseText';
 import { fromVkey } from '@/lib/vkey';
 import { AppText } from '@/ui/AppText';
-import { BigButton } from '@/ui/BigButton';
-import { ChapterRow } from '@/ui/ChapterRow';
+import { Card } from '@/ui/Card';
+import { IconButton } from '@/ui/IconButton';
+import { ProgressBar } from '@/ui/ProgressBar';
+import { ScreenHeader } from '@/ui/ScreenHeader';
 import { radius, spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
+import { WeekDots } from '@/ui/WeekDots';
 
-type Last = { book: number; chapter: number; verse: number };
-type Recent = { book: number; chapter: number; when: string };
+type Last = { book: number; chapter: number; verse: number; verses: number };
+type TodayPlan = { title: string; portion: string; done: number; total: number };
+type Daily = { vkey: number; where: string; text: string; shareText: string; bookmarkId: number | null };
 
-/** 최근에 읽은 말씀이 없을 때 보여 줄 많이 읽는 말씀(책 번호·장·짧은 소개). 소개는 본문 인용이 아니라 이름표다. */
-const POPULAR: { book: number; chapter: number; about: string }[] = [
-  { book: 19, chapter: 23, about: '목자 되신 하나님' },
-  { book: 19, chapter: 1, about: '복 있는 사람' },
-  { book: 43, chapter: 3, about: '하나님의 사랑' },
-  { book: 40, chapter: 5, about: '산상수훈' },
-  { book: 46, chapter: 13, about: '사랑의 장' },
-];
-
-export default function Home() {
+export default function Today() {
   const { c } = useTheme();
+  const bible = useBibleDb();
   const user = useUserDb();
-  const [last, setLast] = useState<Last | null>(null);
-  const [recent, setRecent] = useState<Recent[]>([]);
-  /** 통독: 계획이 없으면 null. portion은 오늘 분량("민수기 24~26장", 다 읽었으면 빈 글) */
-  const [todayPlan, setTodayPlan] = useState<{ title: string; portion: string } | null>(null);
+  const [now, setNow] = useState(() => new Date());
+  const [last, setLast] = useState<Last | null | undefined>(undefined);
+  const [week, setWeek] = useState<WeekDay[]>(() => weekOf(new Set(), new Date()));
+  const [streak, setStreak] = useState(0);
+  /** 통독: 계획이 없으면 null */
+  const [todayPlan, setTodayPlan] = useState<TodayPlan | null>(null);
+  const [daily, setDaily] = useState<Daily | null>(null);
 
   // 본문을 읽고 돌아올 때마다 새로 고친다.
   useFocusEffect(
     useCallback(() => {
       void (async () => {
+        const today = new Date();
+        setNow(today);
+
         const p = await getLastPosition(user);
-        setLast(p ? fromVkey(p.vkey) : null);
-        const rows = await listRecentChapters(user, 4);
-        // 이어 읽기 카드와 같은 장은 빼고 셋까지
-        const current = p ? fromVkey(p.vkey) : null;
-        setRecent(
-          rows
-            .filter((r) => !(current && r.book === current.book && r.chapter === current.chapter))
-            .slice(0, 3)
-            .map((r) => ({ book: r.book, chapter: r.chapter, when: relativeDay(r.readAt) })),
-        );
-        // 통독: 계획이 없으면 null, 있으면 오늘 분량("민수기 24~26장", 다 읽었으면 빈 글)
+        if (!p) setLast(null);
+        else {
+          const at = fromVkey(p.vkey);
+          const rows = await getChapter(bible, at.book, at.chapter);
+          const end = rows.length > 0 ? Number(rows[rows.length - 1].label.split('-').pop()) : at.verse;
+          setLast({ ...at, verses: Math.max(end, at.verse) });
+        }
+
+        const days = await listReadDays(user);
+        setWeek(weekOf(days, today));
+        setStreak(streakDays(days, today));
+
         const active = await getPlan(user);
         const plan = active ? planInfo(active.plan) : undefined;
         if (!active || !plan) setTodayPlan(null);
-        else setTodayPlan({ title: plan.title, portion: portionTitle(planProgress(plan, await chaptersReadSince(user, active.startedAt)).today) });
+        else {
+          const progress = planProgress(plan, await chaptersReadSince(user, active.startedAt));
+          setTodayPlan({
+            title: plan.title,
+            portion: portionTitle(progress.todayAll),
+            done: progress.todayAll.length - progress.today.length,
+            total: progress.todayAll.length,
+          });
+        }
+
+        const ref = dailyVerse(today);
+        const row = await findVerse(bible, ref);
+        if (!row) setDaily(null);
+        else {
+          const mark = (await listBookmarks(user)).find((b) => b.vkey === row.vkey);
+          setDaily({
+            vkey: row.vkey,
+            where: verseRef(ref.book, ref.chapter, row.label),
+            text: row.text,
+            shareText: shareText(ref.book, ref.chapter, row.label, row.text),
+            bookmarkId: mark?.id ?? null,
+          });
+        }
       })();
-    }, [user]),
+    }, [bible, user]),
   );
 
-  const psalm = last && BOOKS[last.book - 1].osis === 'Ps';
+  const toggleSaved = async () => {
+    if (!daily) return;
+    if (daily.bookmarkId !== null) {
+      await removeBookmark(user, daily.bookmarkId);
+      setDaily({ ...daily, bookmarkId: null });
+    } else {
+      setDaily({ ...daily, bookmarkId: await addBookmark(user, daily.vkey) });
+    }
+  };
+
+  const openDaily = () => {
+    if (!daily) return;
+    const at = fromVkey(daily.vkey);
+    openChapter(at.book, at.chapter, at.verse, { from: '/' });
+  };
+
+  const streakText = streak > 0 ? `${streak}일째 이어 읽는 중` : '오늘 한 장 읽어 볼까요?';
+  const planDone = todayPlan ? todayPlan.done : 0;
+  const planTotal = todayPlan ? todayPlan.total : 0;
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <View style={[styles.header, { borderBottomColor: c.line }]}>
-        <AppText variant="ui-headline" accessibilityRole="header" style={styles.grow}>
-          평안성경
-        </AppText>
-      </View>
+      <ScreenHeader title="오늘" caption={todayTitle(now)} right={<IconButton icon="tune-variant" label="설정" onPress={() => router.push('/settings')} />} />
       <ScrollView contentContainerStyle={styles.page}>
-        {last ? (
-          <View style={styles.section}>
-            <AppText variant="ui-title" accessibilityRole="header">
-              마지막으로 읽은 말씀
-            </AppText>
-            <View style={[styles.card, { backgroundColor: c['primary-soft'] }]}>
-              <AppText variant="ui-headline">
-                {BOOKS[last.book - 1].name} {last.chapter}
-                {psalm ? '편' : '장'} {last.verse}절
+        {/* 이어 읽기: 이 화면의 주인공. 파란 바탕에 큰 글자, 버튼 하나. */}
+        {last === undefined ? null : (
+          <View style={[styles.hero, { backgroundColor: c.primary }]}>
+            <View style={styles.heroText}>
+              <AppText variant="ui-caption" tone="on-primary" style={styles.heroSub}>
+                {last ? '이어 읽기' : '처음 오셨나요?'}
               </AppText>
-              <BigButton block variant="primary" label="이어 읽기" onPress={() => openChapter(last.book, last.chapter, last.verse, { from: '/' })} />
+              <AppText variant="ui-headline" tone="on-primary" accessibilityRole="header" style={styles.heroTitle}>
+                {last ? readTitle(last) : '어디부터 읽을까요?'}
+              </AppText>
+              {last ? null : (
+                <AppText tone="on-primary" style={styles.heroSub}>
+                  다른 책은 아래 [성경]에서 골라요.
+                </AppText>
+              )}
             </View>
-          </View>
-        ) : (
-          <View style={[styles.card, { backgroundColor: c['primary-soft'] }]}>
-            <AppText variant="ui-title">어디부터 읽을까요?</AppText>
-            <BigButton block variant="primary" label="창세기 1장부터 읽기" onPress={() => openChapter(1, 1, undefined, { from: '/' })} />
-            <AppText tone="ink-muted">다른 책은 아래 [성경]에서 골라요.</AppText>
+            {last ? (
+              <View style={styles.progress}>
+                <View
+                  accessibilityRole="progressbar"
+                  accessibilityLabel="이 장에서 읽은 만큼"
+                  accessibilityValue={{ min: 0, max: 100, now: Math.round((last.verse / last.verses) * 100) }}
+                  style={styles.heroTrack}>
+                  <View style={[styles.heroTrackBack, { backgroundColor: c['on-primary'] }]} />
+                  <View style={{ width: `${Math.round((last.verse / last.verses) * 100)}%`, height: '100%', backgroundColor: c['on-primary'] }} />
+                </View>
+                <AppText variant="ui-caption" tone="on-primary" style={styles.heroSub}>
+                  {last.verses}절 가운데 {last.verse}절
+                </AppText>
+              </View>
+            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={last ? '계속 읽기' : '창세기 1장부터 읽기'}
+              onPress={() => (last ? openChapter(last.book, last.chapter, last.verse, { from: '/' }) : openChapter(1, 1, undefined, { from: '/' }))}
+              style={({ pressed }) => [styles.heroButton, { backgroundColor: c['on-primary'], opacity: pressed ? 0.85 : 1 }]}>
+              <AppText variant="ui-button" tone="primary" style={styles.bold}>
+                {last ? '계속 읽기' : '창세기 1장부터 읽기'}
+              </AppText>
+              <MaterialCommunityIcons name="arrow-right" size={20} color={c.primary} />
+            </Pressable>
           </View>
         )}
 
-        {/* 성경 통독(목업 ② 홈, ⑨): 계획이 있으면 칸 안에 오늘 분량과 계획 이름, 없으면 시작하기. 누르면 통독 화면. */}
-        <View style={styles.section}>
-          <AppText variant="ui-title" accessibilityRole="header">
-            성경 통독
-          </AppText>
-          <BigButton
-            block
-            label={todayPlan === null ? '통독 시작하기' : todayPlan.portion || '다 읽었어요'}
-            sub={todayPlan === null ? '계획을 골라 시작해요' : `${todayPlan.title} 통독`}
+        {/* 이번 주와 오늘의 통독: 반 칸씩. 누르면 통독과 습관을 연다. */}
+        <View style={styles.pair}>
+          <Card onPress={() => router.push('/plan')} accessibilityLabel={`이번 주 읽은 날. ${streakText}. 누르면 통독과 습관을 엽니다.`} style={styles.half}>
+            <View>
+              <AppText variant="ui-caption" tone="ink-muted" style={styles.bold}>
+                이번 주
+              </AppText>
+              <AppText variant="ui-button" style={styles.bold}>
+                {streakText}
+              </AppText>
+            </View>
+            <WeekDots days={week} small />
+          </Card>
+          <Card
             onPress={() => router.push('/plan')}
-          />
+            accessibilityLabel={todayPlan ? `오늘의 통독, ${todayPlan.portion || '다 읽었어요'}, ${todayPlan.title}` : '통독 시작하기, 계획을 골라 시작해요'}
+            style={styles.half}>
+            <View>
+              <AppText variant="ui-caption" tone="ink-muted" style={styles.bold}>
+                {todayPlan ? '오늘의 통독' : '성경 통독'}
+              </AppText>
+              <AppText variant="ui-button" style={styles.bold}>
+                {todayPlan ? todayPlan.portion || '끝까지 다 읽었어요' : '계획 고르기'}
+              </AppText>
+            </View>
+            {todayPlan && planTotal > 0 ? (
+              <View style={styles.planProgress}>
+                <View style={styles.grow}>
+                  <ProgressBar value={planDone / planTotal} accessibilityLabel="오늘 읽을 장 가운데 읽은 만큼" />
+                </View>
+                <AppText variant="ui-caption" tone="ink-muted" style={styles.bold}>
+                  {planDone}/{planTotal}
+                </AppText>
+              </View>
+            ) : (
+              <AppText variant="ui-caption" tone="ink-muted">
+                {todayPlan ? todayPlan.title : '성경 전체 · 구약 · 신약'}
+              </AppText>
+            )}
+          </Card>
         </View>
 
-        {recent.length > 0 ? (
-          <View style={styles.section}>
-            <AppText variant="ui-title">최근에 읽은 말씀</AppText>
-            {recent.map((r) => (
-              <ChapterRow key={`${r.book}-${r.chapter}`} title={chapterTitle(r)} when={r.when} onPress={() => openChapter(r.book, r.chapter, undefined, { from: '/' })} />
-            ))}
-          </View>
-        ) : (
-          // 처음 쓸 때(최근에 읽은 말씀이 없을 때) 아래가 비지 않게 많이 읽는 말씀을 보여 준다(목업 ② 처음 쓸 때, 2026-11-22).
-          <View style={styles.section}>
-            <AppText variant="ui-title" accessibilityRole="header">
-              많이 읽는 말씀
+        {daily ? (
+          <Card>
+            <AppText variant="ui-caption" tone="ink-muted" style={styles.bold}>
+              오늘의 말씀
             </AppText>
-            {POPULAR.map((r) => (
-              <ChapterRow key={`${r.book}-${r.chapter}`} title={chapterTitle(r)} when={r.about} onPress={() => openChapter(r.book, r.chapter, undefined, { from: '/' })} />
-            ))}
-          </View>
-        )}
+            <Pressable accessibilityRole="button" accessibilityLabel={`${daily.text} ${daily.where}. 누르면 이 절을 엽니다.`} onPress={openDaily}>
+              <AppText variant="read">{daily.text}</AppText>
+            </Pressable>
+            <View style={styles.between}>
+              <AppText variant="ui-caption" tone="focus" style={styles.bold}>
+                {daily.where}
+              </AppText>
+              <View style={styles.actions}>
+                <SmallAction icon={daily.bookmarkId !== null ? 'bookmark' : 'bookmark-outline'} label={daily.bookmarkId !== null ? '저장됨' : '저장'} onPress={() => void toggleSaved()} />
+                <SmallAction icon="share-variant-outline" label="공유" onPress={() => void Share.share({ message: daily.shareText })} />
+              </View>
+            </View>
+          </Card>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
+function SmallAction({ icon, label, onPress }: { icon: keyof typeof MaterialCommunityIcons.glyphMap; label: string; onPress: () => void }) {
+  const { c } = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} style={({ pressed }) => [styles.small, { backgroundColor: c.sepia, opacity: pressed ? 0.7 : 1 }]}>
+      <MaterialCommunityIcons name={icon} size={18} color={c.ink} />
+      <AppText variant="ui-caption" style={styles.bold}>
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing['space-3'], paddingHorizontal: spacing.gutter, paddingVertical: spacing['space-3'], borderBottomWidth: 1 },
+  page: { gap: spacing['space-3'], paddingHorizontal: spacing.gutter, paddingTop: spacing['space-1'], paddingBottom: spacing['space-8'] },
+  bold: { fontWeight: '700' },
+  hero: { gap: spacing['space-4'] + 2, padding: spacing.gutter, paddingTop: spacing.gutter + 2, borderRadius: spacing['space-6'] },
+  heroText: { gap: 6 },
+  heroSub: { opacity: 0.85, fontWeight: '600' },
+  heroTitle: { fontSize: 28, lineHeight: 36 },
+  heroTrack: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  heroTrackBack: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: 0.3 },
+  heroButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 52, borderRadius: radius['radius-pill'] },
+  progress: { gap: spacing['space-2'] },
+  pair: { flexDirection: 'row', gap: spacing['space-3'] },
+  half: { flex: 1, justifyContent: 'space-between', minHeight: 124, padding: spacing['space-4'] },
+  planProgress: { flexDirection: 'row', alignItems: 'center', gap: spacing['space-2'] },
+  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing['space-2'] },
   grow: { flex: 1 },
-  page: { gap: spacing['space-6'], padding: spacing.gutter, paddingBottom: spacing['space-8'] },
-  card: { gap: spacing['space-2'], padding: spacing['space-4'], borderRadius: radius['radius-lg'] },
-  section: { gap: spacing['space-2'] },
+  actions: { flexDirection: 'row', gap: spacing['space-2'] },
+  small: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 40, paddingHorizontal: spacing['space-3'] + 2, borderRadius: 20 },
 });

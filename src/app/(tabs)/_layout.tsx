@@ -1,4 +1,4 @@
-/** 아래 탭 바: 홈 · 성경 · 검색 · 내 정보. 모든 화면(본문 읽기 포함)이 이 탭 안에 있어 탭 바가 늘 보인다. 탭을 누르면 그 탭의 첫 화면으로 간다. */
+/** 아래 탭 바(2안): 오늘 · 성경 · 듣기 · 기록. 모든 화면(본문 읽기 포함)이 이 탭 안에 있어 탭 바가 늘 보인다. 탭을 누르면 그 탭의 첫 화면으로 간다. */
 import { router, usePathname } from 'expo-router';
 import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui';
 import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
@@ -8,9 +8,8 @@ import { TabButton } from '@/ui/TabButton';
 import { spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
-const inHome = (path: string) => path === '/' || path === '/plan';
-const inMe = (path: string) => ['/me', '/bookmarks', '/highlights', '/notes', '/history', '/display', '/voice', '/about', '/help', '/faq', '/privacy', '/source', '/licenses'].includes(path);
-const inBible = (path: string) => path === '/books' || path.startsWith('/book/') || path.startsWith('/read/') || path.startsWith('/memo/');
+const inHome = (path: string) => ['/', '/plan', '/settings', '/display', '/voice', '/backup', '/about', '/help', '/faq', '/privacy', '/source', '/licenses'].includes(path);
+const inBible = (path: string) => path === '/books' || path === '/search' || path.startsWith('/book/') || path.startsWith('/read/') || path.startsWith('/memo/');
 
 export default function TabLayout() {
   const { c } = useTheme();
@@ -18,12 +17,11 @@ export default function TabLayout() {
   const pathname = usePathname();
 
   /**
-   * 탭을 누르면 늘 그 탭의 첫 화면으로 간다(2026-11-21 결정).
+   * 탭을 누르면 늘 그 탭의 첫 화면으로 간다.
    * - 다른 탭에서 넘어올 때: resetOnFocus가 그 탭의 쌓인 화면을 비운다.
-   * - 이미 그 탭 안의 아래 화면(본문, 화면 설정 등)에 있을 때: 첫 화면까지 되돌아간다.
-   * 검색은 화면이 하나뿐이라 그대로 두어, 찾은 결과가 지워지지 않게 한다.
+   * - 이미 그 탭 안의 아래 화면(본문, 설정 등)에 있을 때: 첫 화면까지 되돌아간다.
    */
-  const toTabRoot = (root: '/' | '/books' | '/me', inTab: (path: string) => boolean) => (e: GestureResponderEvent) => {
+  const toTabRoot = (root: '/' | '/books', inTab: (path: string) => boolean) => (e: GestureResponderEvent) => {
     if (inTab(pathname) && pathname !== root) {
       e.preventDefault();
       router.dismissTo(root);
@@ -40,16 +38,16 @@ export default function TabLayout() {
           // expo-router/ui의 Slot은 스타일 배열을 받지 않아 하나로 합친다.
           style={StyleSheet.flatten([styles.bar, { borderTopColor: c.line, backgroundColor: c.surface, paddingBottom: Math.max(insets.bottom, spacing['space-2']) }])}>
           <TabTrigger name="home" href="/" asChild resetOnFocus onPress={toTabRoot('/', inHome)}>
-            <TabButton icon="home" label="홈" />
+            <TabButton icon="today" label="오늘" />
           </TabTrigger>
           <TabTrigger name="bible" href="/books" asChild resetOnFocus onPress={toTabRoot('/books', inBible)}>
             <TabButton icon="bible" label="성경" />
           </TabTrigger>
-          <TabTrigger name="search" href="/search" asChild>
-            <TabButton icon="search" label="검색" />
+          <TabTrigger name="listen" href="/listen" asChild>
+            <TabButton icon="listen" label="듣기" />
           </TabTrigger>
-          <TabTrigger name="me" href="/me" asChild resetOnFocus onPress={toTabRoot('/me', inMe)}>
-            <TabButton icon="records" label="내 정보" />
+          <TabTrigger name="me" href="/me" asChild>
+            <TabButton icon="records" label="기록" />
           </TabTrigger>
         </View>
       </TabList>

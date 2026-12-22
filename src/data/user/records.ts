@@ -3,6 +3,7 @@
  * 지우기는 deleted_at만 채운다(되돌리기 10초, 휴지통 30일). purgeDeleted가 30일 지난 것을 실제로 지운다.
  * 시간은 테스트를 위해 now(ISO 문자열)로 받는다.
  */
+import { dayKey } from '../../lib/streak.ts';
 import type { Db } from '../db.ts';
 
 const nowIso = () => new Date().toISOString();
@@ -18,12 +19,34 @@ export async function setSetting(db: Db, key: string, value: string): Promise<vo
 }
 
 // 읽던 위치와 읽은 장
+/**
+ * 진행 중인 읽던 위치 저장. 본문을 떠나며 저장하자마자 홈·성경 찾기가 목록을 읽으므로,
+ * 읽는 쪽이 이 저장이 끝나기를 기다린다(안 기다리면 방금 읽던 절이 목록에 안 보인다). 저장끼리도 차례를 지킨다.
+ */
+let positionWrite: Promise<void> = Promise.resolve();
+
+/** 기다리는 사이에 새 저장이 시작됐으면 그것까지 기다린다(화면이 바뀔 때 읽기가 저장보다 한발 먼저 불린다). */
+async function positionSettled(): Promise<void> {
+  let seen: Promise<void>;
+  do {
+    seen = positionWrite;
+    await seen;
+  } while (seen !== positionWrite);
+}
+
 export async function getLastPosition(db: Db): Promise<{ vkey: number; updatedAt: string } | null> {
+  await positionSettled();
   const row = await db.getFirstAsync<{ vkey: number; updated_at: string }>('SELECT vkey, updated_at FROM reading_position WHERE id = 1');
   return row ? { vkey: row.vkey, updatedAt: row.updated_at } : null;
 }
 
-export async function setLastPosition(db: Db, vkey: number, now = nowIso()): Promise<void> {
+export function setLastPosition(db: Db, vkey: number, now = nowIso()): Promise<void> {
+  const run = positionWrite.then(() => writeLastPosition(db, vkey, now));
+  positionWrite = run.catch(() => undefined);
+  return run;
+}
+
+async function writeLastPosition(db: Db, vkey: number, now: string): Promise<void> {
   await db.runAsync(
     'INSERT INTO reading_position (id, vkey, updated_at) VALUES (1, ?, ?) ON CONFLICT (id) DO UPDATE SET vkey = excluded.vkey, updated_at = excluded.updated_at',
     vkey,
@@ -32,19 +55,30 @@ export async function setLastPosition(db: Db, vkey: number, now = nowIso()): Pro
   const book = Math.floor(vkey / 1_000_000);
   const chapter = Math.floor(vkey / 1_000) % 1_000;
   await db.runAsync(
-    'INSERT INTO reading_history (book, chapter, read_at) VALUES (?, ?, ?) ON CONFLICT (book, chapter) DO UPDATE SET read_at = excluded.read_at',
+    'INSERT INTO reading_history (book, chapter, read_at, vkey) VALUES (?, ?, ?, ?) ON CONFLICT (book, chapter) DO UPDATE SET read_at = excluded.read_at, vkey = excluded.vkey',
     book,
     chapter,
     now,
+    vkey,
   );
+  await db.runAsync('INSERT OR IGNORE INTO reading_days (day) VALUES (?)', dayKey(new Date(now)));
 }
 
-export async function listRecentChapters(db: Db, limit = 20): Promise<{ book: number; chapter: number; readAt: string }[]> {
-  const rows = await db.getAllAsync<{ book: number; chapter: number; read_at: string }>(
-    'SELECT book, chapter, read_at FROM reading_history ORDER BY read_at DESC LIMIT ?',
+/** 말씀을 읽은 날('YYYY-MM-DD', 기기 날짜). from부터(포함). */
+export async function listReadDays(db: Db, from = '0000-00-00'): Promise<Set<string>> {
+  await positionSettled();
+  const rows = await db.getAllAsync<{ day: string }>('SELECT day FROM reading_days WHERE day >= ?', from);
+  return new Set(rows.map((r) => r.day));
+}
+
+/** 최근에 읽은 장. verse는 그 장에서 마지막으로 보던 절(기록이 없으면 1). */
+export async function listRecentChapters(db: Db, limit = 20): Promise<{ book: number; chapter: number; verse: number; readAt: string }[]> {
+  await positionSettled();
+  const rows = await db.getAllAsync<{ book: number; chapter: number; read_at: string; vkey: number | null }>(
+    'SELECT book, chapter, read_at, vkey FROM reading_history ORDER BY read_at DESC LIMIT ?',
     limit,
   );
-  return rows.map((r) => ({ book: r.book, chapter: r.chapter, readAt: r.read_at }));
+  return rows.map((r) => ({ book: r.book, chapter: r.chapter, verse: r.vkey ? r.vkey % 1_000 : 1, readAt: r.read_at }));
 }
 
 // 책갈피

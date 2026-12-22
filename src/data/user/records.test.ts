@@ -7,11 +7,11 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { nodeDb } from '../testing/nodeDb.ts';
-import { migrateUserDb, USER_DB_VERSION } from './migrations.ts';
+import { MIGRATIONS, migrateUserDb, USER_DB_VERSION } from './migrations.ts';
 import {
   addBookmark, addRecentSearch, chapterBookmarks, chapterHighlights, chapterNotes, chaptersReadSince, clearRecentSearches, endPlan, getLastPosition, getNote, getPlan, restorePlan, startPlan,
   listHighlights, listNotes, listRecentSearches, removeHighlight, removeNote, restoreHighlight, restoreNote, restoreRecentSearches, saveNote, setHighlight, getSetting, listBookmarks, listRecentChapters, purgeDeleted,
-  removeBookmark, restoreBookmark, setLastPosition, setSetting,
+  removeBookmark, restoreBookmark, setLastPosition, setSetting, listReadDays,
 } from './records.ts';
 
 async function freshDb() {
@@ -70,6 +70,27 @@ test('읽던 위치와 최근에 읽은 장', async () => {
     (await listRecentChapters(db)).map((c) => `${c.book}:${c.chapter}`),
     ['1:1', '43:3'],
   );
+});
+
+test('장마다 마지막으로 보던 절을 기억한다', async () => {
+  const db = await freshDb();
+  await setLastPosition(db, 43003001, '2026-12-16T09:00:00.000Z');
+  await setLastPosition(db, 43003016, '2026-12-16T09:05:00.000Z');
+  await setLastPosition(db, 19023004, '2026-12-16T10:00:00.000Z');
+  assert.deepEqual(
+    (await listRecentChapters(db)).map((c) => `${c.book}:${c.chapter}:${c.verse}`),
+    ['19:23:4', '43:3:16'],
+  );
+});
+
+test('앞 버전(3)에서 쌓인 읽은 기록은 남고 1절로 연다', async () => {
+  const db = nodeDb();
+  await db.execAsync(`BEGIN; ${MIGRATIONS.slice(0, 3).join('\n')} PRAGMA user_version = 3; COMMIT;`);
+  await db.runAsync('INSERT INTO reading_history (book, chapter, read_at) VALUES (?, ?, ?)', 45, 8, '2026-11-20T09:00:00.000Z');
+  await migrateUserDb(db);
+  assert.deepEqual(await listRecentChapters(db), [{ book: 45, chapter: 8, verse: 1, readAt: '2026-11-20T09:00:00.000Z' }]);
+  await setLastPosition(db, 45008028, '2026-12-16T09:00:00.000Z');
+  assert.equal((await listRecentChapters(db))[0].verse, 28);
 });
 
 test('책갈피: 중복 없이 추가, 지우기, 되돌리기', async () => {
@@ -169,4 +190,13 @@ test('통독 계획: 시작, 바꾸기와 되돌리기, 그만하기, 시작 뒤
   assert.equal(await getPlan(db), null);
   await restorePlan(db, ended);
   assert.equal((await getPlan(db))?.plan, 'bible-1y');
+});
+
+test('읽은 날: 같은 날 여러 번 읽어도 하루로 센다', async () => {
+  const db = await freshDb();
+  await setLastPosition(db, 43003016, '2026-12-14T03:00:00.000Z');
+  await setLastPosition(db, 43004001, '2026-12-14T03:10:00.000Z');
+  await setLastPosition(db, 19023001, '2026-12-16T03:00:00.000Z');
+  assert.equal((await listReadDays(db)).size, 2);
+  assert.equal((await listReadDays(db, '2026-12-15')).size, 1);
 });

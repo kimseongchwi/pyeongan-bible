@@ -18,7 +18,7 @@ import { useTheme } from '@/ui/useTheme';
 /** 문의 이메일. 출시 전에 적는다. 비어 있으면 문의 칸을 보이지 않는다. */
 const CONTACT_EMAIL = 'kimsung01265@gmail.com';
 /** 처리방침을 마지막으로 고친 날 */
-const POLICY_DATE = '2026년 11월 21일';
+const POLICY_DATE = '2026년 12월 16일';
 
 /** 글 한 묶음. 화면 맨 위 묶음(first)에는 위 구분선을 긋지 않는다. */
 function Section({ title, children, first }: { title: string; children: ReactNode; first?: boolean }) {
@@ -41,7 +41,7 @@ export function PrivacyPolicy() {
       </Section>
       <Section title="휴대폰에만 저장하는 것">
         <AppText>읽던 위치, 읽은 말씀, 책갈피, 형광펜, 메모, 최근에 찾은 낱말, 통독 계획, 화면·목소리 설정은 이 휴대폰 안에만 저장해요.</AppText>
-        <AppText>앱은 이 기록을 다른 곳으로 보내지 않아요. 만든 사람도 볼 수 없어요.</AppText>
+        <AppText>앱은 이 기록을 스스로 다른 곳으로 보내지 않아요. 만든 사람도 볼 수 없어요.</AppText>
       </Section>
       <Section title="다른 곳에 주는 정보">
         <AppText>다른 회사나 사람에게 개인정보를 주거나, 처리를 맡기지 않아요.</AppText>
@@ -49,13 +49,15 @@ export function PrivacyPolicy() {
       <Section title="휴대폰 기능을 쓸 때">
         <AppText>• 듣기: 휴대폰에 들어 있는 음성 기능으로 성경 본문을 읽어요. 인터넷으로 읽는 목소리를 쓰면 읽을 성경 구절이 음성 기능을 만든 회사로 보내질 수 있어요. 메모와 기록은 보내지 않아요.</AppText>
         <AppText>• 공유·복사: [공유]나 [복사]를 누르면 고른 절이 내가 고른 앱이나 복사 칸으로 가요.</AppText>
+        <AppText>• 기록 백업: [설정] → [기록 백업]에서 [기록 내보내기]를 누르면 책갈피·형광펜·메모·읽은 기록이 파일 하나에 담기고, 그 파일은 내가 고른 곳(내 파일, 드라이브, 다른 앱)으로만 가요. 누르지 않으면 파일은 만들어지지 않아요.</AppText>
+        <AppText>• 매일 알림: 알림은 이 휴대폰 안에서만 울려요. 알림을 위해 인터넷으로 보내는 정보는 없어요.</AppText>
         <AppText>• 휴대폰 백업: 휴대폰의 Google 백업이 켜져 있으면 위 기록이 내 Google 계정 백업에 함께 담길 수 있어요. 백업은 휴대폰 설정에서 켜고 끌 수 있어요.</AppText>
       </Section>
       <Section title="광고와 사용 기록">
         <AppText>광고를 보여 주지 않고, 앱을 어떻게 쓰는지 기록하거나 분석하지 않아요.</AppText>
       </Section>
       <Section title="기록 지우기">
-        <AppText>내 정보에서 책갈피·형광펜·메모를 지울 수 있어요. 지운 기록은 30일 뒤 휴대폰에서도 완전히 지워져요.</AppText>
+        <AppText>[기록]에서 책갈피·형광펜·메모를 지울 수 있어요. 지운 기록은 30일 뒤 휴대폰에서도 완전히 지워져요.</AppText>
         <AppText>앱을 지우면 휴대폰에 저장한 기록도 모두 지워져요.</AppText>
       </Section>
       {CONTACT_EMAIL ? (

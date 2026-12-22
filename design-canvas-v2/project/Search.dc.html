@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>말씀 검색</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+a{color:#2F5BEA}a:hover{color:#1E44C4}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #F6F7F9; color: #12161C; font-family: 'Noto Sans KR', system-ui, sans-serif; overflow: hidden;">
+  <header style="display: flex; align-items: center; gap: 4px; padding: 20px 12px 8px 8px;">
+    <a href="Books.dc.html" aria-label="뒤로 가기" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: #12161C;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></a>
+    <h1 style="flex: 1 1 0; margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em;">말씀 검색</h1>
+  </header>
+  <main style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 4px 20px 16px; overflow: hidden;">
+    <div style="display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 8px 0 16px; border-radius: 25px; background: #FFFFFF; box-shadow: inset 0 0 0 2px #2F5BEA;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6470" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l4 4"></path></svg><span style="flex: 1 1 0; font-size: 16px;">사랑</span><span role="button" aria-label="지우기" style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 16px; background: #EEF0F4;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5B6470" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 7L7 17"></path></svg></span></div>
+    <div style="display: flex; gap: 8px;"><button type="button" aria-pressed="true" style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: #12161C; color: #FFFFFF; font-size: 14px; font-weight: 600; box-shadow: none; white-space: nowrap;">전체</button><button type="button" aria-pressed="false" style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: #FFFFFF; color: #12161C; font-size: 14px; font-weight: 600; box-shadow: inset 0 0 0 1px #E3E6EB; white-space: nowrap;">구약</button><button type="button" aria-pressed="false" style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: #FFFFFF; color: #12161C; font-size: 14px; font-weight: 600; box-shadow: inset 0 0 0 1px #E3E6EB; white-space: nowrap;">신약</button></div>
+    <h2 style="margin: 8px 4px 0; font-size: 13px; font-weight: 600; color: #5B6470;">찾은 말씀 · 성경 순서</h2>
+    <div style="flex: none; display: flex; flex-direction: column; border-radius: 20px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(18,22,28,0.05); overflow: hidden;"><a href="Reader.dc.html" style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; color: #12161C; text-decoration: none;"><span style="font-size: 13px; font-weight: 700; color: #1E44C4;">요한복음 3:16</span><span style="font-family: 'Noto Serif KR', serif; font-size: 17px; line-height: 1.75;">하나님이 세상을 이처럼 <span style="background: #FFE99A; border-radius: 3px;">사랑</span>하사 독생자를 주셨으니 이는 저를 믿는 자마다 멸망치 않고 영생을 얻게 하려 하심이니라</span></a><div aria-hidden="true" style="height: 1px; margin-left: 16px; background: #E3E6EB;"></div><div style="display: flex; align-items: center; justify-content: center; min-height: 48px; font-size: 15px; font-weight: 600; color: #1E44C4;">더 보기</div></div>
+    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding-top: 14px; border-top: 1px dashed #C9CED6;">
+      <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #5B6470;">입력칸이 비어 있을 때</p>
+      <h2 style="margin: 8px 4px 0; font-size: 13px; font-weight: 600; color: #5B6470;">최근에 찾은 낱말</h2>
+      <div style="display: flex; gap: 8px;"><button type="button" aria-pressed="false" style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: #FFFFFF; color: #12161C; font-size: 14px; font-weight: 600; box-shadow: inset 0 0 0 1px #E3E6EB; white-space: nowrap;"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5B6470" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>목자</button><button type="button" aria-pressed="false" style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: #FFFFFF; color: #12161C; font-size: 14px; font-weight: 600; box-shadow: inset 0 0 0 1px #E3E6EB; white-space: nowrap;"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5B6470" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>평안</button><button type="button" aria-pressed="false" style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: #FFFFFF; color: #12161C; font-size: 14px; font-weight: 600; box-shadow: inset 0 0 0 1px #E3E6EB; white-space: nowrap;"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5B6470" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>은혜</button></div>
+    </div>
+  </main>
+  <nav aria-label="아래 탭" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 12px 14px; border-top: 1px solid #E3E6EB; background: #FFFFFF;">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 48px; justify-content: center; color: #5B6470; font-size: 13px; font-weight: 400; text-decoration: none;">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"></path></svg>오늘</a>
+    <a href="Books.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 48px; justify-content: center; color: #1E44C4; font-size: 13px; font-weight: 700; text-decoration: none;">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"></path></svg>성경</a>
+    <a href="Listen.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 48px; justify-content: center; color: #5B6470; font-size: 13px; font-weight: 400; text-decoration: none;">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0116 0v2"></path><rect x="3" y="14" width="4" height="6" rx="1.5"></rect><rect x="17" y="14" width="4" height="6" rx="1.5"></rect></svg>듣기</a>
+    <a href="Library.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 48px; justify-content: center; color: #5B6470; font-size: 13px; font-weight: 400; text-decoration: none;">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"></path></svg>기록</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

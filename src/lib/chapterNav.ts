@@ -20,3 +20,8 @@ export function chapterTitle({ book, chapter }: ChapterRef): string {
   const b = BOOKS[book - 1];
   return `${b.name} ${chapter}${b.osis === 'Ps' ? '편' : '장'}`;
 }
+
+/** 읽은 말씀 줄의 제목: 읽던 절이 2절 이상이면 절까지 쓴다. "요한복음 3장 16절", 1절이면 "요한복음 3장" */
+export function readTitle(ref: ChapterRef & { verse: number }): string {
+  return ref.verse > 1 ? `${chapterTitle(ref)} ${ref.verse}절` : chapterTitle(ref);
+}
