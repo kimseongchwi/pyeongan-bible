@@ -4,7 +4,6 @@
  * - 이 책을 읽던 곳이 있으면 맨 위 [읽던 곳 · 이어 읽기]로 그 절을 연다.
  * - [절로 바로 가기]를 펴면 장을 고른 뒤 절 번호를 눌러 그 절로 간다(예전 방식).
  */
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -21,6 +20,7 @@ import { GroupLabel, ListGroup, ListRow } from '@/ui/ListGroup';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { radius, spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
+import { Icon } from '@/ui/Icon';
 
 const COLUMNS = 6;
 
@@ -98,7 +98,7 @@ export default function ChapterPicker() {
             <AppText variant="ui-button" tone="focus" style={styles.bold}>
               이어 읽기
             </AppText>
-            <MaterialCommunityIcons name="arrow-right" size={20} color={c.focus} />
+            <Icon name="arrow-right" size={20} color={c.focus} />
           </Pressable>
         ) : null}
 

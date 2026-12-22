@@ -90,8 +90,8 @@ export function BackupPanel() {
       </AppText>
 
       <ListGroup>
-        <ListRow icon="tray-arrow-up" title="기록 내보내기" sub="파일 하나에 담아요. 둘 곳은 직접 골라요." disabled={busy} onPress={() => void onExport()} />
-        <ListRow icon="tray-arrow-down" iconTone="plain" title="백업 파일에서 되살리기" sub="지금 기록에 합쳐요. 있던 기록은 지워지지 않아요." disabled={busy} onPress={() => void onImport()} />
+        <ListRow icon="upload" title="기록 내보내기" sub="파일 하나에 담아요. 둘 곳은 직접 골라요." disabled={busy} onPress={() => void onExport()} />
+        <ListRow icon="download" iconTone="plain" title="백업 파일에서 되살리기" sub="지금 기록에 합쳐요. 있던 기록은 지워지지 않아요." disabled={busy} onPress={() => void onImport()} />
       </ListGroup>
 
       {message ? (

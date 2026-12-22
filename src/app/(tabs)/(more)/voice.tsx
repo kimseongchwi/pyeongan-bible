@@ -1,8 +1,8 @@
-/** 설정 > 기록 백업 */
+/** 설정 > 목소리 */
 import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BackupPanel } from '@/features/backup/BackupPanel';
+import { VoicePanel } from '@/features/audio/VoicePanel';
 import { goBack } from '@/features/reader/routes';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { spacing } from '@/ui/tokens';
@@ -12,9 +12,9 @@ export default function Screen() {
   const { c } = useTheme();
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScreenHeader title="기록 백업" onBack={() => goBack('/')} />
+      <ScreenHeader title="목소리" onBack={() => goBack('/settings')} />
       <ScrollView contentContainerStyle={styles.page}>
-        <BackupPanel />
+        <VoicePanel />
       </ScrollView>
     </SafeAreaView>
   );

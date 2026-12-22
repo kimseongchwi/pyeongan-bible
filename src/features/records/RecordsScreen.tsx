@@ -4,7 +4,6 @@
  * - 책갈피·형광펜을 누르면 그 절을, 메모를 누르면 메모 쓰기 화면을 연다.
  * - 이 탭으로 돌아올 때마다 목록을 새로 읽는다(본문에서 기록을 남기고 왔을 수 있다).
  */
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -36,6 +35,7 @@ import { ScreenHeader } from '@/ui/ScreenHeader';
 import { size, spacing } from '@/ui/tokens';
 import { UndoSnackbar } from '@/ui/UndoSnackbar';
 import { useTheme } from '@/ui/useTheme';
+import { Icon, type IconName } from '@/ui/Icon';
 
 type Kind = 'highlight' | 'note' | 'bookmark';
 type Filter = 'all' | Kind;
@@ -48,7 +48,7 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'bookmark', label: '책갈피' },
 ];
 const KIND_NAMES: Record<Kind, string> = { bookmark: '책갈피', highlight: '형광펜', note: '메모' };
-const KIND_ICONS: Record<Kind, keyof typeof MaterialCommunityIcons.glyphMap> = { bookmark: 'bookmark', highlight: 'marker', note: 'note-text' };
+const KIND_ICONS: Record<Kind, IconName> = { bookmark: 'bookmark', highlight: 'edit-3', note: 'file-text' };
 const REMOVED: Record<Kind, string> = { bookmark: '책갈피를 지웠어요', highlight: '형광펜을 지웠어요', note: '메모를 지웠어요' };
 const EMPTY: Record<Filter, { title: string; body: string }> = {
   all: { title: '아직 남긴 기록이 없어요', body: '본문에서 절을 누르면 형광펜·메모·책갈피를 남길 수 있어요.' },
@@ -127,7 +127,7 @@ export function RecordsScreen() {
       </View>
       <ScrollView contentContainerStyle={styles.page}>
         {items === null ? null : shown.length === 0 ? (
-          <EmptyState icon="pencil-outline" title={EMPTY[filter].title} body={EMPTY[filter].body}>
+          <EmptyState icon="edit-2" title={EMPTY[filter].title} body={EMPTY[filter].body}>
             <BigButton block variant="primary" label="성경 읽으러 가기" onPress={() => router.push('/books')} />
           </EmptyState>
         ) : (
@@ -140,7 +140,7 @@ export function RecordsScreen() {
                 onPress={() => open(i)}
                 style={({ pressed }) => [styles.body, { opacity: pressed ? 0.7 : 1 }]}>
                 <View style={styles.meta}>
-                  <MaterialCommunityIcons name={KIND_ICONS[i.kind]} size={16} color={c.primary} />
+                  <Icon name={KIND_ICONS[i.kind]} size={16} color={c.primary} />
                   <AppText variant="ui-caption" tone="primary" style={[styles.bold, styles.grow]}>
                     {i.where}
                   </AppText>
@@ -159,7 +159,7 @@ export function RecordsScreen() {
                 onPress={() => void remove(i)}
                 hitSlop={6}
                 style={({ pressed }) => [styles.remove, { opacity: pressed ? 0.6 : 1 }]}>
-                <MaterialCommunityIcons name="trash-can-outline" size={18} color={c['ink-muted']} />
+                <Icon name="trash-2" size={18} color={c['ink-muted']} />
                 <AppText variant="ui-caption" tone="ink-muted">
                   지우기
                 </AppText>

@@ -4,7 +4,6 @@
  * - 메모는 이 휴대폰 밖으로 보내지 않는다.
  * - 머리글의 휴지통([메모 지우기])은 확인 창 없이 바로 지우고 10초 동안 [되돌리기]를 보여 준다.
  */
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -23,6 +22,7 @@ import { TextField } from '@/ui/TextField';
 import { spacing } from '@/ui/tokens';
 import { UndoSnackbar } from '@/ui/UndoSnackbar';
 import { useTheme } from '@/ui/useTheme';
+import { Icon } from '@/ui/Icon';
 
 export default function Memo() {
   const { c } = useTheme();
@@ -93,13 +93,13 @@ export default function Memo() {
             <View style={styles.headRight}>
               {pending ? null : (
                 <View style={styles.saved} accessibilityLiveRegion="polite">
-                  <MaterialCommunityIcons name="check" size={16} color={c['ink-muted']} />
+                  <Icon name="check" size={16} color={c['ink-muted']} />
                   <AppText variant="ui-caption" tone="ink-muted">
                     저장됨
                   </AppText>
                 </View>
               )}
-              <IconButton plain icon="trash-can-outline" label="메모 지우기" onPress={() => void remove()} />
+              <IconButton plain icon="trash-2" label="메모 지우기" onPress={() => void remove()} />
             </View>
           ) : null
         }

@@ -71,7 +71,7 @@ export default function Books() {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScreenHeader title="성경" right={<IconButton icon="magnify" label="말씀 검색" onPress={() => router.push('/search')} />} />
+      <ScreenHeader title="성경" right={<IconButton icon="search" label="말씀 검색" onPress={() => router.push('/search')} />} />
       <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         <View style={styles.section}>
           <View style={styles.row}>
@@ -107,7 +107,7 @@ export default function Books() {
               {recent.map((r) => (
                 <Chip
                   key={`${r.book}:${r.chapter}`}
-                  icon="clock-outline"
+                  icon="clock"
                   label={readTitle(r)}
                   accessibilityLabel={`${readTitle(r)}, ${r.when}`}
                   onPress={() => openChapter(r.book, r.chapter, r.verse)}

@@ -1,18 +1,18 @@
 /** 알약 칩(2안): 거르기·범위 고르기·최근 낱말. 고른 칩은 진한 바탕이다. 높이는 36이고 누르는 곳은 hitSlop으로 44를 채운다. */
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { AppText } from './AppText';
 import { spacing } from './tokens';
 import { useTheme } from './useTheme';
+import { Icon, type IconName } from './Icon';
 
 type Props = {
   label: string;
   selected?: boolean;
   onPress: () => void;
-  icon?: keyof typeof MaterialCommunityIcons.glyphMap;
+  icon?: IconName;
   accessibilityLabel?: string;
-  role?: 'button' | 'tab';
+  role?: 'button' | 'tab' | 'radio';
 };
 
 export function Chip({ label, selected = false, onPress, icon, accessibilityLabel, role = 'button' }: Props) {
@@ -25,7 +25,7 @@ export function Chip({ label, selected = false, onPress, icon, accessibilityLabe
       onPress={onPress}
       hitSlop={{ top: 4, bottom: 4 }}
       style={({ pressed }) => [styles.chip, { backgroundColor: selected ? c.ink : c.surface, borderColor: selected ? c.ink : c.line, opacity: pressed ? 0.8 : 1 }]}>
-      {icon ? <MaterialCommunityIcons name={icon} size={16} color={selected ? c.paper : c['ink-muted']} /> : null}
+      {icon ? <Icon name={icon} size={16} color={selected ? c.paper : c['ink-muted']} /> : null}
       <AppText variant="ui-caption" style={[styles.label, { color: selected ? c.paper : c.ink }]}>
         {label}
       </AppText>

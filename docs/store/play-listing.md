@@ -61,7 +61,7 @@ Play Console에 그대로 옮겨 쓸 글과 답안이다. 글자 수 한도는 P
 
 | 자료 | 규격(알려진 값, Play Console에서 확인) | 상태 |
 | --- | --- | --- |
-| 앱 아이콘 | 512×512 PNG | docs/store/icon-512.png (A 펼친 성경과 십자가, 2026-11-21). 앱 아이콘·적응형 아이콘·시작 화면도 같은 모양(assets/images, 원본 assets/brand/icon.svg) |
+| 앱 아이콘 | 512×512 PNG | docs/store/icon-512.png (파란 바탕에 흰 선으로 그린 펼친 성경과 십자가, 2026-12-22). 앱 아이콘·적응형 아이콘·시작 화면도 같은 모양(assets/images, 원본 assets/brand/icon.svg, 만드는 도구 tools/icons/make-icons.js) |
 | 그래픽 이미지 | 1024×500 | docs/store/feature-graphic.png (원본 assets/brand/feature-graphic.svg) |
 | 휴대폰 스크린샷 | 2장 이상(세로 9:16 권장) | 설치 파일로 실제 폰에서 찍는 게 가장 좋다 |
 

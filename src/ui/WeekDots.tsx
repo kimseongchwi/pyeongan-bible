@@ -1,9 +1,9 @@
 /** 이번 주 일곱 날(2안): 요일 글자 아래 동그라미. 읽은 날은 채우고, 오늘은 테두리를 진하게 한다. */
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from './AppText';
 import { useTheme } from './useTheme';
+import { Icon } from './Icon';
 
 type Day = { key: string; label: string; read: boolean; today: boolean };
 
@@ -17,7 +17,7 @@ export function WeekDots({ days, small }: { days: Day[]; /** 반 칸 카드용: 
             {d.label}
           </AppText>
           <View style={[small ? styles.smallDot : styles.dot, { backgroundColor: d.read ? c.primary : c.sepia, borderColor: d.today ? c.primary : 'transparent' }]}>
-            {d.read && !small ? <MaterialCommunityIcons name="check" size={18} color={c['on-primary']} /> : null}
+            {d.read && !small ? <Icon name="check" size={18} color={c['on-primary']} /> : null}
           </View>
         </View>
       ))}

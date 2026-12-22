@@ -2,7 +2,6 @@
  * 매일 알림 카드(통독과 습관). 켜면 고른 시각에 날마다 알림이 온다. 시각은 30분 단위로 고른다.
  * 켠 것과 시각은 user.db 설정(reminderOn, reminderTime)에 남긴다. 알림은 이 휴대폰 안에서만 울린다.
  */
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
@@ -15,6 +14,7 @@ import { spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
 import { cancelReminder, scheduleReminder } from './reminder';
+import { Icon } from '@/ui/Icon';
 
 const MESSAGES = {
   denied: '알림이 꺼져 있어요. 휴대폰 설정에서 평안성경의 알림을 허용해 주세요.',
@@ -91,7 +91,7 @@ function StepButton({ icon, label, onPress }: { icon: 'minus' | 'plus'; label: s
   const { c } = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} style={({ pressed }) => [styles.step, { backgroundColor: c.sepia, opacity: pressed ? 0.6 : 1 }]}>
-      <MaterialCommunityIcons name={icon} size={20} color={c.ink} />
+      <Icon name={icon} size={20} color={c.ink} />
     </Pressable>
   );
 }

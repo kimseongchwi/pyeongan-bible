@@ -9,7 +9,6 @@
  */
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -28,6 +27,7 @@ import { ScreenHeader } from '@/ui/ScreenHeader';
 import { radius, size, spacing } from '@/ui/tokens';
 import { UndoSnackbar } from '@/ui/UndoSnackbar';
 import { useTheme } from '@/ui/useTheme';
+import { Icon } from '@/ui/Icon';
 
 type State = { active: ActivePlan | null; plan: PlanInfo | null; progress: PlanProgress | null; days: Set<string> };
 
@@ -99,7 +99,7 @@ export default function Plan() {
                     onPress={() => setPicked(p.id)}
                     style={({ pressed }) => [styles.plan, { borderColor: on ? c.primary : c.line, backgroundColor: on ? c['primary-soft'] : c.surface, opacity: pressed ? 0.8 : 1 }]}>
                     <View style={[styles.radio, on ? { backgroundColor: c.primary, borderColor: c.primary } : { borderColor: c['line-strong'] }]}>
-                      {on ? <MaterialCommunityIcons name="check" size={16} color={c['on-primary']} /> : null}
+                      {on ? <Icon name="check" size={16} color={c['on-primary']} /> : null}
                     </View>
                     <View style={styles.grow}>
                       <AppText variant="ui-title">{p.title}</AppText>
@@ -236,11 +236,11 @@ function Status({ plan, progress, onChange }: { plan: PlanInfo; progress: PlanPr
                   accessibilityLabel={`${chapterTitle(t)}, ${done ? '읽었어요' : '아직 안 읽었어요'}`}
                   onPress={() => openChapter(t.book, t.chapter, undefined, { from: '/plan' })}
                   style={({ pressed }) => [styles.check, { borderTopColor: c.line, opacity: pressed ? 0.6 : 1 }]}>
-                  <MaterialCommunityIcons name={done ? 'check-circle' : 'circle-outline'} size={24} color={done ? c.primary : c['line-strong']} />
+                  <Icon name={done ? 'check-circle' : 'circle'} size={24} color={done ? c.primary : c['line-strong']} />
                   <AppText variant="ui-button" tone={done ? 'ink-muted' : 'ink'} style={styles.grow}>
                     {chapterTitle(t)}
                   </AppText>
-                  <MaterialCommunityIcons name="chevron-right" size={22} color={c['ink-muted']} />
+                  <Icon name="chevron-right" size={22} color={c['ink-muted']} />
                 </Pressable>
               );
             })}

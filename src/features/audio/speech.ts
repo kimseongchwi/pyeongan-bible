@@ -15,9 +15,9 @@ import * as Speech from 'expo-speech';
 
 import { getChapter, type VerseRow } from '@/data/bible/queries';
 import type { Db } from '@/data/db';
-import { nextChapter, type ChapterRef } from '@/lib/chapterNav';
+import { nextChapter, prevChapter, type ChapterRef } from '@/lib/chapterNav';
 import { speakableText, withPauses } from '@/lib/readAloud';
-import { fromVkey } from '@/lib/vkey';
+import { fromVkey, toVkey } from '@/lib/vkey';
 import { resolveVoice, voiceChoices, type VoiceChoice } from '@/lib/voices';
 import { useDisplaySettings } from '@/stores/displaySettings';
 import { useListening } from '@/stores/listening';
@@ -169,6 +169,37 @@ export function stopListening() {
   sleepTimer = null;
   useListening.setState({ playing: false, vkey: null, sleepMinutes: null, sleepAt: null });
   for (const ms of [300, 1000]) setTimeout(() => id === session && void Speech.stop(), ms);
+}
+
+/** 듣는 중에 빠르기를 바꿨을 때: 지금 절부터 바뀐 빠르기로 다시 읽는다. */
+export function restartListening() {
+  const { playing, vkey } = useListening.getState();
+  if (playing && vkey !== null && db) void startListening(db, vkey);
+}
+
+/** 듣는 중에 앞 절(-1)·다음 절(1)로 옮겨 그 절부터 읽는다. 장의 끝에서는 옆 장으로 넘어간다. 옮길 곳이 없으면 그대로 둔다. */
+export async function skipVerse(direction: 1 | -1) {
+  const { playing, vkey } = useListening.getState();
+  const bible = db;
+  if (!playing || vkey === null || !bible) return;
+  const at = fromVkey(vkey);
+  const here = { book: at.book, chapter: at.chapter };
+  const speakable = async (ref: ChapterRef) => (await getChapter(bible, ref.book, ref.chapter)).filter((r) => speakableText(r) !== null);
+  const rows = await speakable(here);
+  const index = rows.findIndex((r) => r.vkey === vkey);
+  let target: number | undefined;
+  if (direction === 1) {
+    const after = nextChapter(here);
+    target = rows[index + 1]?.vkey ?? (after ? toVkey({ ...after, verse: 1 }) : undefined);
+  } else if (index > 0) {
+    target = rows[index - 1].vkey;
+  } else {
+    const before = prevChapter(here);
+    target = before ? (await speakable(before)).pop()?.vkey : undefined;
+  }
+  // 기다리는 사이에 멈췄거나 다른 절로 옮겼으면 그만둔다.
+  const now = useListening.getState();
+  if (target !== undefined && now.playing && now.vkey === vkey) await startListening(bible, target);
 }
 
 /** 설정 > 목소리: 이 휴대폰에서 고를 수 있는 목소리 */

@@ -41,7 +41,7 @@ export default function Welcome() {
           <AppText variant="ui-headline" accessibilityRole="header">
             글자 크기를 골라 주세요
           </AppText>
-          <AppText tone="ink-muted">성경 본문 글자예요. 나중에 [오늘] → [설정] → [화면 설정]에서 언제든 바꿀 수 있어요.</AppText>
+          <AppText tone="ink-muted">성경 본문 글자예요. 나중에 [더보기] → [화면 설정]에서 언제든 바꿀 수 있어요.</AppText>
         </View>
 
         <Card style={styles.preview} accessibilityLabel="미리 보기">

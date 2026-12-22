@@ -1,8 +1,7 @@
 /**
  * 오늘(2안 ①): 이어 읽기를 크게(파란 카드), 이번 주 읽은 날과 오늘의 통독은 반 칸씩, 그 아래 오늘의 말씀.
- * 설정은 머리글 오른쪽 [설정]으로 연다. 성경·듣기·기록은 아래 탭 바로 간다.
+ * 이어 읽기 카드의 [듣기]는 읽던 절부터 소리로 읽는다(본문을 열면서 시작). 성경·기록·더보기는 아래 탭 바로 간다.
  */
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
@@ -20,12 +19,12 @@ import { shareText, verseRef } from '@/lib/verseText';
 import { fromVkey } from '@/lib/vkey';
 import { AppText } from '@/ui/AppText';
 import { Card } from '@/ui/Card';
-import { IconButton } from '@/ui/IconButton';
 import { ProgressBar } from '@/ui/ProgressBar';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { radius, spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 import { WeekDots } from '@/ui/WeekDots';
+import { Icon, type IconName } from '@/ui/Icon';
 
 type Last = { book: number; chapter: number; verse: number; verses: number };
 type TodayPlan = { title: string; portion: string; done: number; total: number };
@@ -115,7 +114,7 @@ export default function Today() {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScreenHeader title="오늘" caption={todayTitle(now)} right={<IconButton icon="tune-variant" label="설정" onPress={() => router.push('/settings')} />} />
+      <ScreenHeader title="오늘" caption={todayTitle(now)} />
       <ScrollView contentContainerStyle={styles.page}>
         {/* 이어 읽기: 이 화면의 주인공. 파란 바탕에 큰 글자, 버튼 하나. */}
         {last === undefined ? null : (
@@ -148,16 +147,31 @@ export default function Today() {
                 </AppText>
               </View>
             ) : null}
+            <View style={styles.heroActions}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={last ? '계속 읽기' : '창세기 1장부터 읽기'}
               onPress={() => (last ? openChapter(last.book, last.chapter, last.verse, { from: '/' }) : openChapter(1, 1, undefined, { from: '/' }))}
-              style={({ pressed }) => [styles.heroButton, { backgroundColor: c['on-primary'], opacity: pressed ? 0.85 : 1 }]}>
+              style={({ pressed }) => [styles.heroButton, styles.heroMain, { backgroundColor: c['on-primary'], opacity: pressed ? 0.85 : 1 }]}>
               <AppText variant="ui-button" tone="primary" style={styles.bold}>
                 {last ? '계속 읽기' : '창세기 1장부터 읽기'}
               </AppText>
-              <MaterialCommunityIcons name="arrow-right" size={20} color={c.primary} />
+              <Icon name="arrow-right" size={20} color={c.primary} />
             </Pressable>
+            {/* 읽던 절부터 소리로 듣는다. 본문이 열리면서 바로 읽기 시작한다. */}
+            {last ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`이어 듣기, ${readTitle(last)}부터 읽어 줘요`}
+                onPress={() => openChapter(last.book, last.chapter, last.verse, { from: '/', listen: true })}
+                style={({ pressed }) => [styles.heroButton, styles.heroListen, { borderColor: c['on-primary'], opacity: pressed ? 0.7 : 1 }]}>
+                <Icon name="headphones" size={20} color={c['on-primary']} />
+                <AppText variant="ui-button" tone="on-primary" style={styles.bold}>
+                  듣기
+                </AppText>
+              </Pressable>
+            ) : null}
+            </View>
           </View>
         )}
 
@@ -216,8 +230,8 @@ export default function Today() {
                 {daily.where}
               </AppText>
               <View style={styles.actions}>
-                <SmallAction icon={daily.bookmarkId !== null ? 'bookmark' : 'bookmark-outline'} label={daily.bookmarkId !== null ? '저장됨' : '저장'} onPress={() => void toggleSaved()} />
-                <SmallAction icon="share-variant-outline" label="공유" onPress={() => void Share.share({ message: daily.shareText })} />
+                <SmallAction icon={daily.bookmarkId !== null ? 'bookmark' : 'bookmark'} label={daily.bookmarkId !== null ? '저장됨' : '저장'} onPress={() => void toggleSaved()} />
+                <SmallAction icon="share-2" label="공유" onPress={() => void Share.share({ message: daily.shareText })} />
               </View>
             </View>
           </Card>
@@ -227,11 +241,11 @@ export default function Today() {
   );
 }
 
-function SmallAction({ icon, label, onPress }: { icon: keyof typeof MaterialCommunityIcons.glyphMap; label: string; onPress: () => void }) {
+function SmallAction({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   const { c } = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} style={({ pressed }) => [styles.small, { backgroundColor: c.sepia, opacity: pressed ? 0.7 : 1 }]}>
-      <MaterialCommunityIcons name={icon} size={18} color={c.ink} />
+      <Icon name={icon} size={18} color={c.ink} />
       <AppText variant="ui-caption" style={styles.bold}>
         {label}
       </AppText>
@@ -248,6 +262,9 @@ const styles = StyleSheet.create({
   heroTitle: { fontSize: 28, lineHeight: 36 },
   heroTrack: { height: 6, borderRadius: 3, overflow: 'hidden' },
   heroTrackBack: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: 0.3 },
+  heroActions: { flexDirection: 'row', gap: spacing['space-2'] },
+  heroMain: { flex: 1 },
+  heroListen: { paddingHorizontal: spacing['space-4'] + 2, borderWidth: 1.5 },
   heroButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 52, borderRadius: radius['radius-pill'] },
   progress: { gap: spacing['space-2'] },
   pair: { flexDirection: 'row', gap: spacing['space-3'] },

@@ -7,7 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "pyeongan",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#fbf8f1",
+    "backgroundColor": "#f6f7f9",
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "kr.pyeongan.bible"
@@ -15,7 +15,7 @@
     "android": {
       "package": "kr.pyeongan.bible",
       "adaptiveIcon": {
-        "backgroundColor": "#6b3e1d",
+        "backgroundColor": "#2f5bea",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -31,11 +31,11 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#fbf8f1",
+          "backgroundColor": "#f6f7f9",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 140,
           "dark": {
-            "backgroundColor": "#1c1a17"
+            "backgroundColor": "#12161c"
           }
         }
       ],

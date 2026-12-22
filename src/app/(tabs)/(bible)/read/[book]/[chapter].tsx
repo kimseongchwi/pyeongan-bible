@@ -2,16 +2,17 @@
  * 본문 읽기(2안 ②).
  * - 머리글: 뒤로 가기, 제목 버튼("요한복음 3장 ▾", 누르면 장 고르기), [가](글자 설정 시트), [검색].
  * - 머리글 아래 얇은 막대가 이 장을 어디쯤 읽고 있는지 보여 준다.
- * - 아래에 떠 있는 바: [‹ 이전 장] [▶ 여기부터 듣기 / ■ 멈추기] [다음 장 ›]. 듣기는 화면 맨 위에 보이는 절부터 읽는다.
+ * - 아래에 떠 있는 바: [‹ 이전 장] [▶ 듣기] [다음 장 ›]. 듣기는 화면 맨 위에 보이는 절부터 읽는다.
+ * - 듣는 동안에는 그 바가 듣기 바로 바뀐다(2026-12-22, 듣기 탭을 없앰): 읽는 절, [빠르기] [앞 절] [멈추기] [다음 절] [잠들기 전 끄기]. 빠르기와 달 모양은 듣기 설정 시트를 연다.
+ * - 주소에 listen=1이 있으면 열자마자 그 절부터 듣는다(오늘의 [듣기]).
  * - 장 끝에는 [다음 장 읽기] 카드가 있다.
  * - 읽는 동안 화면이 꺼지지 않는다.
  * - 화면 맨 위에 보이는 절을 읽던 위치로 저장한다(스크롤이 멈추고 1초 뒤, 화면을 떠나거나 앱을 내릴 때는 곧바로). 장마다 따로 기억한다.
  * - 주소의 v(절 번호)가 있으면 그 절이 맨 위에 오게 연다.
- * - 절을 누르면 아래에서 절 메뉴(2안 ③)가 올라온다: 형광펜·책갈피·메모·복사·공유·여기부터 듣기. 한 뒤에는 10초 동안 [되돌리기].
+ * - 절을 누르면 아래에서 절 메뉴(2안 ③)가 올라온다: 형광펜·책갈피·메모·복사·공유·이 절부터 듣기. 한 뒤에는 10초 동안 [되돌리기].
  * - 형광펜을 칠한 절은 본문에 그 색 바탕, 책갈피·메모가 있는 절은 번호 앞에 표시.
- * - 듣기는 다른 화면으로 가도 이어진다([듣기] 탭에서 멈춘다). 장 끝이면 다음 장으로 넘어가 이어 읽고, 화면이 꺼져도 이어 읽는다.
+ * - 듣기는 다른 화면으로 가도 이어진다(아래 탭 위의 작은 듣기 바에서 멈춘다). 장 끝이면 다음 장으로 넘어가 이어 읽고, 화면이 꺼져도 이어 읽는다.
  */
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -36,6 +37,8 @@ import {
   type HighlightColor,
 } from '@/data/user/records';
 import { chapterTitle, nextChapter, prevChapter } from '@/lib/chapterNav';
+import { ListenBar } from '@/features/audio/ListenBar';
+import { ListenSheet } from '@/features/audio/ListenSheet';
 import { startListening, stopListening } from '@/features/audio/speech';
 import { DisplaySettingsPanel } from '@/features/display/DisplaySettingsPanel';
 import { goBack, openBook, openChapter, toOrigin } from '@/features/reader/routes';
@@ -51,6 +54,7 @@ import { colors, radius, size, spacing } from '@/ui/tokens';
 import { UndoSnackbar } from '@/ui/UndoSnackbar';
 import { useTheme } from '@/ui/useTheme';
 import { VerseSheet, type VerseAction } from '@/ui/VerseSheet';
+import { Icon } from '@/ui/Icon';
 
 type Snack = { id: number; message: string; onUndo?: () => void };
 
@@ -63,7 +67,9 @@ export default function Reader() {
   const showNumbers = useDisplaySettings((s) => s.showVerseNumbers);
   const bible = useBibleDb();
   const user = useUserDb();
-  const params = useLocalSearchParams<{ book: string; chapter: string; v?: string; from?: string }>();
+  const params = useLocalSearchParams<{ book: string; chapter: string; v?: string; from?: string; listen?: string }>();
+  const autoListen = params.listen === '1';
+  const autoListened = useRef(false);
   const book = Number(params.book);
   const chapter = Number(params.chapter);
   const targetVerse = params.v ? Number(params.v) : undefined;
@@ -79,6 +85,7 @@ export default function Reader() {
   const [selected, setSelected] = useState<VerseRow | null>(null);
   const [snack, setSnack] = useState<Snack | null>(null);
   const [textSettings, setTextSettings] = useState(false);
+  const [listenSettings, setListenSettings] = useState(false);
   const progressRef = useRef<ProgressHandle>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const offsets = useRef(new Map<number, number>());
@@ -120,8 +127,13 @@ export default function Reader() {
       // 장을 열면 바로 읽던 위치로 저장한다(절이 없으면 첫 절).
       const start = rows.find((r) => targetVerse !== undefined && r.verse <= targetVerse && targetVerse <= Number(r.label.split('-').pop())) ?? rows[0];
       if (start) void setLastPosition(user, start.vkey);
+      // 오늘의 [듣기]로 열었으면 그 절부터 바로 읽는다(한 번만).
+      if (start && autoListen && !autoListened.current) {
+        autoListened.current = true;
+        void startListening(bible, start.vkey);
+      }
     });
-  }, [bible, user, book, chapter, targetVerse, valid, loadMarks]);
+  }, [bible, user, book, chapter, targetVerse, valid, loadMarks, autoListen]);
 
   /**
    * 절을 누르면 메뉴를 열기 전에 그 절이 메뉴에 가리지 않게 스크롤한다.
@@ -264,7 +276,7 @@ export default function Reader() {
   useFocusEffect(
     useCallback(() => {
       focused.current = true;
-      // 다른 화면으로 떠나도 듣기는 이어진다(2안: [듣기] 탭에서 멈춘다).
+      // 다른 화면으로 떠나도 듣기는 이어진다(아래 탭 위의 작은 듣기 바에서 멈춘다).
       return () => {
         focused.current = false;
       };
@@ -316,7 +328,7 @@ export default function Reader() {
     <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
         <Pressable accessibilityRole="button" accessibilityLabel="뒤로 가기" onPress={() => goBack('/books', from)} hitSlop={8} style={({ pressed }) => [styles.icon, { opacity: pressed ? 0.6 : 1 }]}>
-          <MaterialCommunityIcons name="chevron-left" size={30} color={c.ink} />
+          <Icon name="chevron-left" size={30} color={c.ink} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -324,13 +336,13 @@ export default function Reader() {
           onPress={() => openBook(book)}
           style={({ pressed }) => [styles.title, { opacity: pressed ? 0.6 : 1 }]}>
           <AppText variant="ui-title">{chapterTitle(here)}</AppText>
-          <MaterialCommunityIcons name="chevron-down" size={22} color={c['ink-muted']} />
+          <Icon name="chevron-down" size={22} color={c['ink-muted']} />
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="글자 설정" onPress={() => setTextSettings(true)} hitSlop={4} style={({ pressed }) => [styles.icon, styles.round, { backgroundColor: c.surface, borderColor: c.line, opacity: pressed ? 0.6 : 1 }]}>
-          <MaterialCommunityIcons name="format-size" size={22} color={c.ink} />
+          <Icon name="type" size={22} color={c.ink} />
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="말씀 검색" onPress={() => router.push('/search')} hitSlop={4} style={({ pressed }) => [styles.icon, styles.round, { backgroundColor: c.surface, borderColor: c.line, opacity: pressed ? 0.6 : 1 }]}>
-          <MaterialCommunityIcons name="magnify" size={22} color={c.ink} />
+          <Icon name="search" size={22} color={c.ink} />
         </Pressable>
       </View>
       <ReadProgress ref={progressRef} key={`${book}:${chapter}`} />
@@ -341,12 +353,13 @@ export default function Reader() {
         onLayout={(e) => {
           viewHeight.current = e.nativeEvent.layout.height;
         }}
-        contentContainerStyle={styles.page}>
+        contentContainerStyle={[styles.page, playing ? styles.pagePlaying : null]}>
         {verses.map((row) => {
           const marked = bookmarks.has(row.vkey);
           const hasNote = notes.has(row.vkey);
           const hl = highlights.get(row.vkey);
-          const on = selected?.vkey === row.vkey || reading?.vkey === row.vkey;
+          const isReading = reading?.vkey === row.vkey;
+          const on = selected?.vkey === row.vkey || isReading;
           return (
             <View key={row.vkey} onLayout={(e) => onVerseLayout(row, e.nativeEvent.layout.y, e.nativeEvent.layout.height)} style={styles.verseBlock}>
               {row.title ? (
@@ -361,11 +374,13 @@ export default function Reader() {
                 disabled={!!row.omitted}
                 onPress={() => selectVerse(row)}
                 style={({ pressed }) => [styles.verse, { backgroundColor: on || pressed ? c['primary-soft'] : 'transparent' }]}>
+                {/* 지금 읽어 주는 절은 왼쪽에 파란 띠를 세운다. */}
+                {isReading ? <View style={[styles.readingBar, { backgroundColor: c.primary }]} /> : null}
                 {/* 책갈피·메모가 있는 절은 절 번호 바로 앞에 표시를 둔다. 절 번호를 숨겨도 표시는 남긴다. */}
                 {showNumbers || marked || hasNote ? (
                   <AppText variant="verse-number" tone="primary" style={showNumbers ? styles.number : undefined}>
-                    {marked ? <MaterialCommunityIcons name="bookmark" size={numberSize} color={c.primary} /> : null}
-                    {hasNote ? <MaterialCommunityIcons name="note-text" size={numberSize} color={c.primary} /> : null}
+                    {marked ? <Icon name="bookmark" size={numberSize} color={c.primary} /> : null}
+                    {hasNote ? <Icon name="file-text" size={numberSize} color={c.primary} /> : null}
                     {showNumbers ? row.label : null}
                   </AppText>
                 ) : null}
@@ -393,6 +408,9 @@ export default function Reader() {
       {snack ? <UndoSnackbar key={snack.id} message={snack.message} onUndo={snack.onUndo} onClose={() => setSnack(null)} /> : null}
       {/* 떠 있는 바는 밝은 바탕에서도 어두운 바탕에서도 짙은 색이다. */}
       <View pointerEvents="box-none" style={styles.floatWrap}>
+        {playing ? (
+          <ListenBar label={reading?.label} lastLabel={verses[verses.length - 1]?.label.split('-').pop()} onOpenSettings={() => setListenSettings(true)} />
+        ) : (
         <View style={[styles.float, { backgroundColor: colors.light.ink }]}>
           <Pressable
             accessibilityRole="button"
@@ -401,20 +419,19 @@ export default function Reader() {
             disabled={!prev}
             onPress={() => goChapter(prev)}
             style={({ pressed }) => [styles.side, { opacity: !prev ? 0.35 : pressed ? 0.6 : 1 }]}>
-            <MaterialCommunityIcons name="chevron-left" size={20} color={colors.dark.ink} />
+            <Icon name="chevron-left" size={20} color={colors.dark.ink} />
             <Text style={[styles.sideText, { color: colors.dark.ink }]}>{prev ? shortChapter(prev, book) : '처음'}</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={playing ? '멈추기' : '여기부터 듣기'}
+            accessibilityLabel="듣기, 보이는 절부터 읽어 줘요"
             onPress={() => {
-              if (playing) return stopListening();
               const row = topVerse();
               if (row) listenFrom(row.vkey);
             }}
             style={({ pressed }) => [styles.listen, { backgroundColor: colors.dark.primary, opacity: pressed ? 0.8 : 1 }]}>
-            <MaterialCommunityIcons name={playing ? 'stop' : 'play'} size={20} color={colors.dark['on-primary']} />
-            <Text style={[styles.listenText, { color: colors.dark['on-primary'] }]}>{playing ? '멈추기' : '여기부터 듣기'}</Text>
+            <Icon name="play" size={20} color={colors.dark['on-primary']} />
+            <Text style={[styles.listenText, { color: colors.dark['on-primary'] }]}>듣기</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -424,10 +441,12 @@ export default function Reader() {
             onPress={() => goChapter(next)}
             style={({ pressed }) => [styles.side, { opacity: !next ? 0.35 : pressed ? 0.6 : 1 }]}>
             <Text style={[styles.sideText, { color: colors.dark.ink }]}>{next ? shortChapter(next, book) : '끝'}</Text>
-            <MaterialCommunityIcons name="chevron-right" size={20} color={colors.dark.ink} />
+            <Icon name="chevron-right" size={20} color={colors.dark.ink} />
           </Pressable>
         </View>
+        )}
       </View>
+      <ListenSheet visible={listenSettings} onClose={() => setListenSettings(false)} />
       <TextSettingsSheet visible={textSettings} onClose={() => setTextSettings(false)} />
       <VerseSheet
         title={selected ? verseRef(book, chapter, selected.label) : null}
@@ -475,7 +494,7 @@ function TextSettingsSheet({ visible, onClose }: { visible: boolean; onClose: ()
               글자 설정
             </AppText>
             <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={onClose} hitSlop={8} style={({ pressed }) => [styles.close, { backgroundColor: c.sepia, opacity: pressed ? 0.7 : 1 }]}>
-              <MaterialCommunityIcons name="close" size={20} color={c.ink} />
+              <Icon name="x" size={20} color={c.ink} />
             </Pressable>
           </View>
           <ScrollView contentContainerStyle={styles.sheetBody}>
@@ -494,6 +513,8 @@ const styles = StyleSheet.create({
   title: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: size['touch-min'] },
   progress: { height: 3 },
   page: { gap: spacing['space-1'], paddingHorizontal: spacing.gutter, paddingTop: spacing['space-4'], paddingBottom: 96 },
+  pagePlaying: { paddingBottom: 148 },
+  readingBar: { position: 'absolute', left: 0, top: 4, bottom: 4, width: 3, borderRadius: 2 },
   end: { gap: spacing['space-3'], alignItems: 'center', marginTop: spacing['space-6'], padding: spacing.gutter, borderWidth: 1, borderRadius: radius['radius-lg'] },
   verseBlock: { gap: spacing['space-1'] },
   verse: { flexDirection: 'row', gap: spacing['space-2'], alignItems: 'baseline', paddingVertical: spacing['space-1'], marginHorizontal: -spacing['space-2'], paddingHorizontal: spacing['space-2'], borderRadius: radius['radius-sm'] },

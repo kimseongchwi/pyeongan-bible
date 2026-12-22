@@ -2,7 +2,6 @@
  * 듣기 목소리(목업 ⑬, 설정 > 목소리). 이 휴대폰에서 고를 수 있는 목소리를 보여 주고,
  * 누르면 그 목소리로 고르고 한 줄 읽어 준다. 화면을 떠나면 읽던 소리를 바로 끊는다. 기본은 '기본 목소리'(있을 때).
  */
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -18,6 +17,7 @@ import { size, spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
 import { listVoiceChoices, stopPreview, tryVoice } from './speech';
+import { Icon } from '@/ui/Icon';
 
 export function VoicePanel() {
   const { c } = useTheme();
@@ -61,7 +61,7 @@ export function VoicePanel() {
               }}
               style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}>
               <View style={[styles.play, { backgroundColor: on ? c.primary : c.sepia }]}>
-                <MaterialCommunityIcons name="play" size={18} color={on ? c['on-primary'] : c.ink} />
+                <Icon name="play" size={18} color={on ? c['on-primary'] : c.ink} />
               </View>
               <View style={styles.grow}>
                 <AppText variant="ui-button">{ch.name}</AppText>
@@ -72,7 +72,7 @@ export function VoicePanel() {
                 ) : null}
               </View>
               <View style={[styles.radio, on ? { backgroundColor: c.primary, borderColor: c.primary } : { borderColor: c['line-strong'] }]}>
-                {on ? <MaterialCommunityIcons name="check" size={16} color={c['on-primary']} /> : null}
+                {on ? <Icon name="check" size={16} color={c['on-primary']} /> : null}
               </View>
             </Pressable>
           );
@@ -118,7 +118,7 @@ function Round({ icon, label, disabled, onPress }: { icon: 'minus' | 'plus'; lab
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [styles.round, { backgroundColor: c.sepia, opacity: disabled ? 0.35 : pressed ? 0.6 : 1 }]}>
-      <MaterialCommunityIcons name={icon} size={22} color={c.ink} />
+      <Icon name={icon} size={22} color={c.ink} />
     </Pressable>
   );
 }

@@ -10,7 +10,7 @@ export default function Screen() {
   const { c } = useTheme();
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScreenHeader title="오픈소스 라이선스" onBack={() => goBack('/')} />
+      <ScreenHeader title="오픈소스 라이선스" onBack={() => goBack('/settings')} />
       <LicensesList />
     </SafeAreaView>
   );

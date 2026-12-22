@@ -12,7 +12,7 @@ export default function Screen() {
   const { c } = useTheme();
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScreenHeader title="개인정보 처리방침" onBack={() => goBack('/')} />
+      <ScreenHeader title="개인정보 처리방침" onBack={() => goBack('/settings')} />
       <ScrollView contentContainerStyle={styles.page}>
         <PrivacyPolicy />
       </ScrollView>

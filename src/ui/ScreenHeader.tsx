@@ -3,13 +3,13 @@
  * - 탭의 첫 화면(onBack 없음): 큰 제목 한 줄, 오른쪽에 right(버튼 등).
  * - 그 밖: 왼쪽에 뒤로 가기(꺾쇠, 화면 읽기 문구 "뒤로 가기"), 이어서 제목. 방금 있던 화면으로 간다.
  */
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from './AppText';
 import { size, spacing } from './tokens';
 import { useTheme } from './useTheme';
+import { Icon } from './Icon';
 
 type Props = { title: string; onBack?: () => void; right?: ReactNode; /** 큰 제목 위의 작은 글(예: 오늘 날짜) */ caption?: string };
 
@@ -19,7 +19,7 @@ export function ScreenHeader({ title, onBack, right, caption }: Props) {
     <View style={[styles.bar, onBack ? styles.sub : styles.root, { backgroundColor: c.paper }]}>
       {onBack ? (
         <Pressable accessibilityRole="button" accessibilityLabel="뒤로 가기" onPress={onBack} hitSlop={8} style={({ pressed }) => [styles.back, { opacity: pressed ? 0.6 : 1 }]}>
-          <MaterialCommunityIcons name="chevron-left" size={30} color={c.ink} />
+          <Icon name="chevron-left" size={30} color={c.ink} />
         </Pressable>
       ) : null}
       <View style={styles.title}>

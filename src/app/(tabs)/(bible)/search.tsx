@@ -4,7 +4,6 @@
  * 입력칸이 비어 있으면 결과 대신 최근에 찾은 낱말 다섯 개를 보여 준다(기기 안에만 저장). 찾은 낱말이 없으면 찾는 법과 예시 낱말을 보여 준다.
  * 다른 탭에 다녀와도 찾은 결과는 그대로 둔다. 낱말이 있으면 입력칸 안 오른쪽 [지우기]로 처음 화면으로 돌아간다(2026-11-21).
  */
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -32,6 +31,7 @@ import { TextField } from '@/ui/TextField';
 import { spacing } from '@/ui/tokens';
 import { UndoSnackbar } from '@/ui/UndoSnackbar';
 import { useTheme } from '@/ui/useTheme';
+import { Icon, type IconName } from '@/ui/Icon';
 
 const PAGE = 50;
 /** 처음 쓸 때 눌러 볼 낱말. 개역한글 본문에 많이 나오는 낱말이다. */
@@ -144,7 +144,7 @@ export default function Search() {
               {recent.map((s) => (
                 <Chip
                   key={s.query}
-                  icon="clock-outline"
+                  icon="clock"
                   label={s.query}
                   accessibilityLabel={`${s.query}, ${relativeDay(s.searchedAt)}에 찾음`}
                   onPress={() => {
@@ -162,7 +162,7 @@ export default function Search() {
           <View style={styles.section}>
             <GroupLabel>이렇게 찾아요</GroupLabel>
             <ListGroup>
-              <Tip icon="magnify" text="낱말을 쓰고 [찾기]를 누르세요. 성경 전체에서 그 낱말이 든 구절을 찾아 드려요." />
+              <Tip icon="search" text="낱말을 쓰고 [찾기]를 누르세요. 성경 전체에서 그 낱말이 든 구절을 찾아 드려요." />
               <Tip icon="arrow-right" text="‘요3:16’처럼 쓰면 그 말씀으로 바로 갈 수 있어요." />
             </ListGroup>
             <GroupLabel>눌러서 찾아 보기</GroupLabel>
@@ -199,7 +199,7 @@ export default function Search() {
               ]}
             />
             {result.total === 0 ? (
-              <EmptyState icon="magnify" title="찾은 구절이 없어요" body="낱말을 줄이거나 범위를 ‘전체’로 바꿔 보세요.">
+              <EmptyState icon="search" title="찾은 구절이 없어요" body="낱말을 줄이거나 범위를 ‘전체’로 바꿔 보세요.">
                 {result.testament !== 'all' ? (
                   <BigButton
                     block
@@ -255,12 +255,12 @@ export default function Search() {
 }
 
 /** 찾는 법 한 줄: 아이콘 칸과 설명 */
-function Tip({ icon, text }: { icon: keyof typeof MaterialCommunityIcons.glyphMap; text: string }) {
+function Tip({ icon, text }: { icon: IconName; text: string }) {
   const { c } = useTheme();
   return (
     <View style={styles.tip}>
       <View style={[styles.tipIcon, { backgroundColor: c['primary-soft'] }]}>
-        <MaterialCommunityIcons name={icon} size={20} color={c.focus} />
+        <Icon name={icon} size={20} color={c.focus} />
       </View>
       <View style={styles.grow}>
         <KeepAllText variant="ui-body" align="start" text={text} />

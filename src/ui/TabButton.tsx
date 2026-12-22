@@ -2,22 +2,21 @@
  * 아래 탭 바의 칸 하나(2안). expo-router/ui의 TabTrigger asChild 안에 넣는다.
  * 아이콘 아래에 이름을 둔다. 고른 탭은 채운 아이콘, 굵은 이름, primary 색으로 알린다.
  */
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import type { ComponentProps, ComponentRef, Ref } from 'react';
+import type { ComponentRef, Ref } from 'react';
 import { Pressable, StyleSheet, type PressableProps } from 'react-native';
 
 import { AppText } from './AppText';
 import { size, spacing } from './tokens';
 import { useTheme } from './useTheme';
+import { Icon, type IconName } from './Icon';
 
-type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
 /** [고르지 않았을 때, 골랐을 때] */
 export const TAB_ICONS = {
-  today: ['white-balance-sunny', 'white-balance-sunny'],
-  bible: ['book-open-outline', 'book-open-variant'],
-  listen: ['headphones', 'headphones'],
-  records: ['bookmark-outline', 'bookmark'],
+  today: ['sun', 'sun'],
+  bible: ['book-open', 'book-open'],
+  records: ['bookmark', 'bookmark'],
+  more: ['more-horizontal', 'more-horizontal'],
 } satisfies Record<string, [IconName, IconName]>;
 
 type Props = Omit<PressableProps, 'style'> & {
@@ -40,7 +39,7 @@ export function TabButton({ label, icon, isFocused, ref, ...rest }: Props) {
       accessibilityState={{ selected: !!isFocused }}
       {...pressable}
       style={({ pressed }) => [styles.tab, { opacity: pressed ? 0.7 : 1 }]}>
-      <MaterialCommunityIcons name={TAB_ICONS[icon][isFocused ? 1 : 0]} size={24} color={c[tone]} />
+      <Icon name={TAB_ICONS[icon][isFocused ? 1 : 0]} size={24} color={c[tone]} />
       <AppText variant="ui-caption" tone={tone} style={[styles.label, { fontWeight: isFocused ? '700' : '400' }]}>
         {label}
       </AppText>

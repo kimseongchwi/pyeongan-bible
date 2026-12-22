@@ -2,15 +2,14 @@
  * 묶음 카드(2안): 한 카드 안에 줄을 쌓고 줄 사이는 가는 선으로 나눈다. 설정·앱 정보·기록 백업이 쓴다.
  * ListRow는 왼쪽 아이콘 칸, 이름(+작은 설명), 오른쪽 값, 꺾쇠로 이루어진다.
  */
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Children, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from './AppText';
 import { radius, spacing } from './tokens';
 import { useTheme } from './useTheme';
+import { Icon, type IconName } from './Icon';
 
-type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
 /** inset: 가는 선이 시작하는 왼쪽 자리. 아이콘 칸이 있는 줄은 62(기본), 없는 줄은 16. */
 export function ListGroup({ children, inset = 62 }: { children: ReactNode; inset?: number }) {
@@ -55,7 +54,7 @@ export function ListRow({ title, sub, value, icon, iconTone = 'primary', end = '
       style={({ pressed }) => [styles.row, { opacity: disabled ? 0.5 : pressed ? 0.7 : 1 }]}>
       {icon ? (
         <View style={[styles.tile, { backgroundColor: iconTone === 'primary' ? c['primary-soft'] : c.sepia }]}>
-          <MaterialCommunityIcons name={icon} size={20} color={iconTone === 'primary' ? c.focus : c.ink} />
+          <Icon name={icon} size={20} color={iconTone === 'primary' ? c.focus : c.ink} />
         </View>
       ) : null}
       <View style={styles.grow}>
@@ -71,7 +70,7 @@ export function ListRow({ title, sub, value, icon, iconTone = 'primary', end = '
           {value}
         </AppText>
       ) : null}
-      {end !== 'none' ? <MaterialCommunityIcons name={end} size={22} color={c['ink-muted']} /> : null}
+      {end !== 'none' ? <Icon name={end} size={22} color={c['ink-muted']} /> : null}
     </Pressable>
   );
 }

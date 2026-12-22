@@ -1,8 +1,8 @@
-/** 설정 > 목소리 */
+/** 설정 > 자주 묻는 질문 */
 import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { VoicePanel } from '@/features/audio/VoicePanel';
+import { FaqPanel } from '@/features/about/FaqPanel';
 import { goBack } from '@/features/reader/routes';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { spacing } from '@/ui/tokens';
@@ -12,9 +12,9 @@ export default function Screen() {
   const { c } = useTheme();
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScreenHeader title="목소리" onBack={() => goBack('/')} />
+      <ScreenHeader title="자주 묻는 질문" onBack={() => goBack('/settings')} />
       <ScrollView contentContainerStyle={styles.page}>
-        <VoicePanel />
+        <FaqPanel />
       </ScrollView>
     </SafeAreaView>
   );
