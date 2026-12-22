@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { dayRange, planChapters, planInfo, planProgress, portionTitle, PLANS } from './readingPlan.ts';
+import { customPlanId, dateAfter, dayRange, daysForPace, daysLeft, paceText, planChapters, planInfo, planProgress, portionTitle, PLANS } from './readingPlan.ts';
 
 const read = (...keys: string[]) => new Set(keys);
 
@@ -64,4 +64,47 @@ test('오늘 분량 전체에는 이미 읽은 장도 든다', () => {
   const p = planProgress(plan, new Set(['1:1']));
   assert.ok(p.todayAll.length >= p.today.length);
   assert.deepEqual(p.todayAll[0], { book: 1, chapter: 1 });
+});
+
+test('기간을 직접 정한 계획: 이름 뒤의 날 수로 읽는다', () => {
+  const nt = planInfo('nt-3m')!;
+  assert.equal(daysForPace(nt, 3), 87);
+  const custom = planInfo(customPlanId('nt-3m', 87))!;
+  assert.equal(custom.id, 'nt-3m@87');
+  assert.equal(custom.days, 87);
+  assert.equal(custom.title, '신약');
+  assert.equal(customPlanId('nt-3m@87', 30), 'nt-3m@30');
+  assert.equal(planInfo('nt-3m@0'), undefined);
+  assert.equal(planInfo('nt-3m@abc'), undefined);
+  assert.equal(planInfo('none@30'), undefined);
+});
+
+test('하루 분량 글: 고르게 나뉘면 한 숫자, 아니면 범위', () => {
+  assert.equal(paceText(planInfo('bible-1y')!), '하루 3~4장');
+  assert.equal(paceText(planInfo('nt-3m@260')!), '하루 1장');
+  assert.equal(paceText(planInfo('nt-3m@87')!), '하루 3장');
+  assert.equal(paceText(planInfo('nt-3m@90')!), '하루 2~3장');
+  assert.equal(paceText(planInfo('nt-3m@365')!), '하루 1장');
+});
+
+test('남은 날: 처음에는 전체 날 수, 다 읽으면 0', () => {
+  const plan = planInfo('nt-3m@87')!;
+  assert.equal(daysLeft(plan, planProgress(plan, new Set())), 87);
+  const all = new Set(planChapters(plan).map((c) => `${c.book}:${c.chapter}`));
+  assert.equal(daysLeft(plan, planProgress(plan, all)), 0);
+});
+
+test('끝나는 날짜: 달과 해를 넘긴다', () => {
+  assert.equal(dateAfter(new Date(2026, 11, 22), 86), '2027년 3월 18일');
+  assert.equal(dateAfter(new Date(2026, 11, 22), 0), '2026년 12월 22일');
+});
+
+test('하루 3장으로 정한 계획은 날마다 꼭 3장이고 마지막 날만 모자란다', () => {
+  const plan = planInfo('nt-3m@87')!;
+  assert.equal(planProgress(plan, new Set()).todayAll.length, 3);
+  assert.deepEqual(dayRange(260, 87, 0), [0, 3]);
+  assert.deepEqual(dayRange(260, 87, 86), [258, 260]);
+  const p = planProgress(plan, new Set(['40:1', '40:2', '40:3']));
+  assert.equal(p.todayAll[0].chapter, 4);
+  assert.equal(daysLeft(plan, p), 86);
 });

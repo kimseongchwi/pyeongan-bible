@@ -2,7 +2,7 @@
  * 화면 설정(2안 ⑫·⑳, 설정 > 화면 설정과 본문의 글자 설정 시트). 바꾸는 즉시 앱 전체에 적용되고 user.db에 저장된다.
  * 고르는 것은 본문 글자뿐이고 메뉴·버튼 글자는 한 크기로 고정한다(2026-11-20 결정). 절 번호는 본문을 따라 커진다.
  * 글자 크기는 눈금(6단계), 줄 간격·글꼴·바탕색은 보고 고르는 칸, 절 번호는 스위치다.
- * 바탕은 밝게(기본)·어둡게·휴대폰 설정 따르기 세 가지다. 본문 글꼴은 명조(기본)·고딕.
+ * 바탕은 밝게(기본)·어둡게·휴대폰 설정 따르기 세 가지다. 본문 글꼴은 고딕(기본)·고딕.
  */
 import { useEffect, useState } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
@@ -77,11 +77,11 @@ export function DisplaySettingsPanel({ preview = true }: Props) {
 
       <Control title="글꼴">
         <View accessibilityRole="radiogroup" accessibilityLabel="글꼴" style={styles.tiles}>
-          <PickTile label="명조" selected={s.readFont === 'serif'} onPress={() => s.setReadFont('serif')}>
-            <Text style={[styles.fontSample, { color: c.ink, fontFamily: SERIF_FONT }]}>가나다</Text>
-          </PickTile>
           <PickTile label="고딕" selected={s.readFont === 'sans'} onPress={() => s.setReadFont('sans')}>
             <Text style={[styles.fontSample, { color: c.ink }]}>가나다</Text>
+          </PickTile>
+          <PickTile label="명조" selected={s.readFont === 'serif'} onPress={() => s.setReadFont('serif')}>
+            <Text style={[styles.fontSample, { color: c.ink, fontFamily: SERIF_FONT }]}>가나다</Text>
           </PickTile>
         </View>
       </Control>
@@ -122,7 +122,7 @@ export function DisplaySettingsPanel({ preview = true }: Props) {
         {sample.map((v) => (
           <View key={v.vkey} style={styles.verse}>
             {s.showVerseNumbers ? (
-              <AppText variant="verse-number" tone="focus" style={styles.number}>
+              <AppText variant="verse-number" tone="ink-muted" style={styles.number}>
                 {v.label}
               </AppText>
             ) : null}

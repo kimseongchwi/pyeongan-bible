@@ -50,7 +50,7 @@ export default function Welcome() {
           </AppText>
           {sample ? (
             <View style={styles.verse}>
-              <AppText variant="verse-number" tone="focus" style={styles.number}>
+              <AppText variant="verse-number" tone="ink-muted" style={styles.number}>
                 {sample.label}
               </AppText>
               <AppText variant="read" style={styles.grow}>

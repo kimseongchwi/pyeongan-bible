@@ -376,9 +376,9 @@ export default function Reader() {
                 style={({ pressed }) => [styles.verse, { backgroundColor: on || pressed ? c['primary-soft'] : 'transparent' }]}>
                 {/* 지금 읽어 주는 절은 왼쪽에 파란 띠를 세운다. */}
                 {isReading ? <View style={[styles.readingBar, { backgroundColor: c.primary }]} /> : null}
-                {/* 책갈피·메모가 있는 절은 절 번호 바로 앞에 표시를 둔다. 절 번호를 숨겨도 표시는 남긴다. */}
+                {/* 절 번호는 흐린 글자색, 책갈피·메모 표시는 파란색이라 표시가 눈에 띈다(2026-12-22). 책갈피·메모가 있는 절은 절 번호 바로 앞에 표시를 둔다. 절 번호를 숨겨도 표시는 남긴다. */}
                 {showNumbers || marked || hasNote ? (
-                  <AppText variant="verse-number" tone="primary" style={showNumbers ? styles.number : undefined}>
+                  <AppText variant="verse-number" tone="ink-muted" style={showNumbers ? styles.number : undefined}>
                     {marked ? <Icon name="bookmark" size={numberSize} color={c.primary} /> : null}
                     {hasNote ? <Icon name="file-text" size={numberSize} color={c.primary} /> : null}
                     {showNumbers ? row.label : null}

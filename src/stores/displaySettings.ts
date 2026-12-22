@@ -23,7 +23,7 @@ export type DisplayValues = {
   background: Background;
   /** 본문 절 번호를 보일지(기본 보이기) */
   showVerseNumbers: boolean;
-  /** 본문 글꼴: serif 명조(기본, 2안) · sans 고딕(휴대폰 기본 글꼴) */
+  /** 본문 글꼴: sans 고딕(기본, 휴대폰 기본 글꼴, 2026-12-22) · serif 명조 */
   readFont: ReadFont;
   /** 듣기 목소리(lib/voices): 이름 세 글자(koc·kob·kod), 빈 글이면 휴대폰 설정 목소리 */
   speechVoice: string;
@@ -52,7 +52,7 @@ export const DEFAULT_DISPLAY: DisplayValues = {
   lineSpacing: DEFAULT_LINE_SPACING,
   background: 'light',
   showVerseNumbers: true,
-  readFont: 'serif',
+  readFont: 'sans',
   speechVoice: DEFAULT_VOICE,
   speechRate: DEFAULT_RATE,
   firstRunDone: false,
