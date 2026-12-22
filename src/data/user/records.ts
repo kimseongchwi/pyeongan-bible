@@ -293,10 +293,37 @@ export async function restorePlan(db: Db, previous: ActivePlan | null): Promise<
   await startPlan(db, previous.plan, previous.startedAt);
 }
 
-/** since 뒤에 연 장('책:장') */
+/** since 뒤에 끝까지 읽은 장('책:장'). 장을 열기만 한 것은 세지 않는다(2026-12-22). */
 export async function chaptersReadSince(db: Db, since: string): Promise<Set<string>> {
-  const rows = await db.getAllAsync<{ book: number; chapter: number }>('SELECT book, chapter FROM reading_history WHERE read_at >= ?', since);
+  await positionSettled();
+  const rows = await db.getAllAsync<{ book: number; chapter: number }>('SELECT book, chapter FROM reading_history WHERE done_at >= ?', since);
   return new Set(rows.map((r) => `${r.book}:${r.chapter}`));
+}
+
+/** 장을 끝까지 읽었다고 적는다(본문을 끝까지 내렸을 때, 끝까지 들었을 때, 통독에서 직접 체크했을 때). 다시 읽으면 때를 새로 적는다. */
+export async function markChapterDone(db: Db, book: number, chapter: number, now = nowIso()): Promise<void> {
+  await positionSettled();
+  await db.runAsync(
+    'INSERT INTO reading_history (book, chapter, read_at, done_at) VALUES (?, ?, ?, ?) ON CONFLICT (book, chapter) DO UPDATE SET done_at = excluded.done_at',
+    book,
+    chapter,
+    now,
+    now,
+  );
+  await db.runAsync('INSERT OR IGNORE INTO reading_days (day) VALUES (?)', dayKey(new Date(now)));
+}
+
+/** 끝까지 읽었다는 표시를 푼다(통독에서 직접 풀 때). 최근에 읽은 말씀에서는 지우지 않는다. */
+export async function unmarkChapterDone(db: Db, book: number, chapter: number): Promise<void> {
+  await positionSettled();
+  await db.runAsync('UPDATE reading_history SET done_at = NULL WHERE book = ? AND chapter = ?', book, chapter);
+}
+
+/** 그 장을 끝까지 읽은 때(없으면 null) */
+export async function chapterDoneAt(db: Db, book: number, chapter: number): Promise<string | null> {
+  await positionSettled();
+  const row = await db.getFirstAsync<{ done_at: string | null }>('SELECT done_at FROM reading_history WHERE book = ? AND chapter = ?', book, chapter);
+  return row?.done_at ?? null;
 }
 
 /** 지운 지 days일이 지난 기록을 실제로 지운다. */

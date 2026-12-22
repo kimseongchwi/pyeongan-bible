@@ -1,4 +1,4 @@
-/** 설정 > 앱 정보 > 개인정보 처리방침 */
+/** 더보기 > 개인정보 처리방침 (앱 정보에서도 연다) */
 import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 

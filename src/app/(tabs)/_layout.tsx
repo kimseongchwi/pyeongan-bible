@@ -1,4 +1,4 @@
-/** 아래 탭 바(2안, 2026-12-22): 오늘 · 성경 · 기록 · 더보기. 듣는 중에는 탭 바 위에 작은 듣기 바가 뜬다(본문 화면에서는 본문의 듣기 바가 대신한다). 모든 화면(본문 읽기 포함)이 이 탭 안에 있어 탭 바가 늘 보인다. 탭을 누르면 그 탭의 첫 화면으로 간다. */
+/** 아래 탭 바(2안, 2026-12-22): 홈 · 성경 · 기록 · 더보기. 듣는 중에는 탭 바 위에 작은 듣기 바가 뜬다(본문 화면에서는 본문의 듣기 바가 대신한다). 모든 화면(본문 읽기 포함)이 이 탭 안에 있어 탭 바가 늘 보인다. 탭을 누르면 그 탭의 첫 화면으로 간다. */
 import { router, usePathname } from 'expo-router';
 import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui';
 import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
@@ -12,7 +12,7 @@ import { spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
 const inHome = (path: string) => ['/', '/plan'].includes(path);
-const inMore = (path: string) => ['/settings', '/display', '/voice', '/backup', '/about', '/help', '/faq', '/privacy', '/source', '/licenses'].includes(path);
+const inMore = (path: string) => ['/settings', '/display', '/voice', '/backup', '/about', '/help', '/faq', '/privacy', '/terms', '/source', '/licenses'].includes(path);
 const inBible = (path: string) => path === '/books' || path === '/search' || path.startsWith('/book/') || path.startsWith('/read/') || path.startsWith('/memo/');
 
 export default function TabLayout() {
@@ -49,7 +49,7 @@ export default function TabLayout() {
           // expo-router/ui의 Slot은 스타일 배열을 받지 않아 하나로 합친다.
           style={StyleSheet.flatten([styles.bar, { borderTopColor: c.line, backgroundColor: c.surface, paddingBottom: Math.max(insets.bottom, spacing['space-2']) }])}>
           <TabTrigger name="home" href="/" asChild resetOnFocus onPress={toTabRoot('/', inHome)}>
-            <TabButton icon="today" label="오늘" />
+            <TabButton icon="home" label="홈" />
           </TabTrigger>
           <TabTrigger name="bible" href="/books" asChild resetOnFocus onPress={toTabRoot('/books', inBible)}>
             <TabButton icon="bible" label="성경" />

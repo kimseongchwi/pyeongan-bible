@@ -26,8 +26,10 @@ import { useDisplaySettings } from '@/stores/displaySettings';
 import {
   addBookmark,
   chapterBookmarks,
+  chapterDoneAt,
   chapterHighlights,
   chapterNotes,
+  markChapterDone,
   removeBookmark,
   removeHighlight,
   restoreBookmark,
@@ -57,6 +59,11 @@ import { VerseSheet, type VerseAction } from '@/ui/VerseSheet';
 import { Icon } from '@/ui/Icon';
 
 type Snack = { id: number; message: string; onUndo?: () => void };
+
+/** 장을 연 뒤 이만큼은 지나야 끝까지 읽은 것으로 적는다(ms). */
+const MIN_READ_MS = 5000;
+/** 맨 아래에서 이만큼 안으로 들어오면 장 끝을 본 것으로 친다(장 끝 카드와 아래 여백의 높이쯤). */
+const END_SLACK = 160;
 
 export default function Reader() {
   // 웹은 화면 켜 두기를 못 하거나 늦게 켜질 수 있어, 끌 때 나는 경고는 무시한다.
@@ -94,6 +101,36 @@ export default function Reader() {
   const viewHeight = useRef(0);
   const scrolledToTarget = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // 장 끝까지 읽으면 읽은 장으로 적는다(통독 진행). 장을 열기만 한 것은 세지 않는다(2026-12-22).
+  const openedAt = useRef(0);
+  const endSeen = useRef(false);
+  const doneTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [doneMark, setDoneMark] = useState<{ key: string; done: boolean } | null>(null);
+  const chapterKey = `${book}:${chapter}`;
+  const doneHere = doneMark?.key === chapterKey && doneMark.done;
+
+  useEffect(() => {
+    if (!valid) return;
+    openedAt.current = Date.now();
+    endSeen.current = false;
+    const key = `${book}:${chapter}`;
+    void chapterDoneAt(user, book, chapter).then((at) => setDoneMark((prev) => (prev?.key === key && prev.done ? prev : { key, done: at !== null })));
+    return () => {
+      if (doneTimer.current) clearTimeout(doneTimer.current);
+      doneTimer.current = null;
+    };
+  }, [valid, user, book, chapter]);
+
+  /** 장 끝이 화면에 보였다. 잘못 들어온 장이 바로 읽은 것이 되지 않게, 장을 연 지 MIN_READ_MS가 지난 뒤에 적는다. */
+  const reachEnd = () => {
+    if (endSeen.current || versesRef.current.length === 0) return;
+    endSeen.current = true;
+    const key = `${book}:${chapter}`;
+    doneTimer.current = setTimeout(
+      () => void markChapterDone(user, book, chapter).then(() => setDoneMark({ key, done: true })),
+      Math.max(0, MIN_READ_MS - (Date.now() - openedAt.current)),
+    );
+  };
 
   // 책갈피·형광펜·메모 표시를 함께 읽는다.
   const loadMarks = useCallback(
@@ -203,6 +240,7 @@ export default function Reader() {
     scrollY.current = contentOffset.y;
     const room = contentSize.height - layoutMeasurement.height;
     progressRef.current?.set(room > 0 ? contentOffset.y / room : 1);
+    if (contentOffset.y >= room - END_SLACK) reachEnd();
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(savePosition, 1000);
   };
@@ -353,6 +391,10 @@ export default function Reader() {
         onLayout={(e) => {
           viewHeight.current = e.nativeEvent.layout.height;
         }}
+        onContentSizeChange={(_, height) => {
+          // 한 화면에 다 들어오는 짧은 장은 내릴 일이 없으니 여기서 본다.
+          if (viewHeight.current > 0 && height - END_SLACK <= viewHeight.current) reachEnd();
+        }}
         contentContainerStyle={[styles.page, playing ? styles.pagePlaying : null]}>
         {verses.map((row) => {
           const marked = bookmarks.has(row.vkey);
@@ -395,7 +437,7 @@ export default function Reader() {
         {verses.length > 0 ? (
           <View style={[styles.end, { borderColor: c.line, backgroundColor: c.surface }]}>
             <AppText variant="ui-caption" tone="ink-muted">
-              {chapterTitle(here)} 끝
+              {`${chapterTitle(here)} 끝${doneHere ? ' · 읽었어요' : ''}`}
             </AppText>
             {next ? (
               <BigButton block variant="primary" label={`다음 장 읽기 · ${chapterTitle(next)}`} accessibilityLabel={`다음 장 읽기, ${chapterTitle(next)}`} onPress={() => goChapter(next)} />

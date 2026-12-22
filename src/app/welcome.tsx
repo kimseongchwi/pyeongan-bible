@@ -1,7 +1,7 @@
 /**
  * 첫 실행 글자 크기(2안 ⑬). 처음 한 번만 본문 글자 크기를 고른다: '가' 여섯 칸 가운데 하나를 누른다.
  * 메뉴·버튼 글자는 고정이고(2026-11-20 결정), 본문 글자는 나중에 설정 > [화면 설정]에서 바꿀 수 있다고 알려 준다.
- * 아직 앱을 쓰기 전이라 아래 탭 바는 없다. [시작하기]를 누르면 오늘로 간다.
+ * 아직 앱을 쓰기 전이라 아래 탭 바는 없다. [시작하기]를 누르면 홈으로 간다.
  */
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';

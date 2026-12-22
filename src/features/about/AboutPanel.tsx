@@ -1,6 +1,6 @@
 /**
  * 앱 정보(2안 ⑲, 설정 > 앱 정보): 앱 표시·이름·버전·본문 번역본, 그리고 묶음 목록
- * [개인정보 처리방침] [성경 본문 출처] [오픈소스 라이선스].
+ * [성경 본문 출처] [오픈소스 라이선스]. 개인정보 처리방침과 이용약관은 더보기 첫 화면에 있다(2026-12-22).
  * - 본문 번역본 이름 "개역한글판"은 여기에 쓴다(본문 화면에는 쓰지 않는다, 2026-11-21 결정).
  */
 import Constants from 'expo-constants';
@@ -38,7 +38,6 @@ export function AboutPanel() {
         성경 본문은 개역한글판(1961)을 바탕으로 했어요. 대한성서공회 책과 다른 곳이 있어요. 자세한 내용은 [성경 본문 출처]에서 보세요.
       </AppText>
       <ListGroup>
-        <ListRow icon="shield" iconTone="plain" title="개인정보 처리방침" onPress={() => router.push('/privacy')} />
         <ListRow icon="book-open" iconTone="plain" title="성경 본문 출처" onPress={() => router.push('/source')} />
         <ListRow icon="code" iconTone="plain" title="오픈소스 라이선스" onPress={() => router.push('/licenses')} />
       </ListGroup>

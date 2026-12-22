@@ -43,6 +43,8 @@ export default function Settings() {
         </ListGroup>
         <GroupLabel>정보</GroupLabel>
         <ListGroup>
+          <ListRow icon="shield" iconTone="plain" title="개인정보 처리방침" onPress={() => router.push('/privacy')} />
+          <ListRow icon="file-text" iconTone="plain" title="이용약관" onPress={() => router.push('/terms')} />
           <ListRow icon="info" iconTone="plain" title="앱 정보" value={version ? `버전 ${version}` : undefined} onPress={() => router.push('/about')} />
         </ListGroup>
         <AppText variant="ui-caption" tone="ink-muted" style={styles.foot}>

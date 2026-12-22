@@ -13,7 +13,7 @@ import { Icon, type IconName } from './Icon';
 
 /** [고르지 않았을 때, 골랐을 때] */
 export const TAB_ICONS = {
-  today: ['sun', 'sun'],
+  home: ['home', 'home'],
   bible: ['book-open', 'book-open'],
   records: ['bookmark', 'bookmark'],
   more: ['more-horizontal', 'more-horizontal'],

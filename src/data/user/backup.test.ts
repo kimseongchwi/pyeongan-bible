@@ -90,3 +90,19 @@ test('이상한 항목은 버리고 맞는 것만 읽는다', () => {
   assert.equal(b.notes.length, 0);
   assert.deepEqual(b.days, ['2026-12-01']);
 });
+
+test('끝까지 읽은 때를 백업에 담고, 옛 백업(1)의 연 장은 끝까지 읽은 것으로 되살린다', async () => {
+  const old = parseBackup(JSON.stringify({ app: 'pyeongan-bible', version: 1, history: [{ book: 1, chapter: 1, readAt: '2026-12-01T01:00:00.000Z', vkey: 1001001 }] }));
+  assert.equal(old.history[0].doneAt, '2026-12-01T01:00:00.000Z');
+  const now = parseBackup(
+    JSON.stringify({
+      app: 'pyeongan-bible',
+      version: 2,
+      history: [
+        { book: 1, chapter: 1, readAt: '2026-12-01T01:00:00.000Z', vkey: 1001001, doneAt: null },
+        { book: 1, chapter: 2, readAt: '2026-12-01T01:00:00.000Z', vkey: 1002001, doneAt: '2026-12-01T02:00:00.000Z' },
+      ],
+    }),
+  );
+  assert.deepEqual(now.history.map((h) => h.doneAt), [null, '2026-12-01T02:00:00.000Z']);
+});

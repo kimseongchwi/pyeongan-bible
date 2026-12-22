@@ -14,7 +14,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useUserDb } from '@/data/DataProvider';
-import { chaptersReadSince, endPlan, getPlan, listReadDays, restorePlan, startPlan, type ActivePlan } from '@/data/user/records';
+import { chaptersReadSince, endPlan, markChapterDone, unmarkChapterDone, getPlan, listReadDays, restorePlan, startPlan, type ActivePlan } from '@/data/user/records';
 import { chapterTitle } from '@/lib/chapterNav';
 import { goBack, openChapter } from '@/features/reader/routes';
 import { ReminderCard } from '@/features/reminder/ReminderCard';
@@ -66,6 +66,13 @@ export default function Plan() {
     const progress = active && plan ? planProgress(plan, await chaptersReadSince(user, active.startedAt)) : null;
     setState({ active, plan, progress, days: await listReadDays(user) });
   }, [user]);
+
+  /** 오늘 읽을 말씀의 동그라미: 읽음을 직접 표시하거나 푼다. */
+  const toggleDone = async (at: { book: number; chapter: number }, done: boolean) => {
+    if (done) await markChapterDone(user, at.book, at.chapter);
+    else await unmarkChapterDone(user, at.book, at.chapter);
+    await load();
+  };
 
   // 본문을 읽고 돌아오면 진행을 새로 센다.
   useFocusEffect(
@@ -203,7 +210,7 @@ export default function Plan() {
             {state.active ? <BigButton block label="통독 그만하기" onPress={() => void stop()} /> : null}
           </>
         ) : (
-          <Status plan={state.plan!} progress={state.progress!} startedAt={state.active!.startedAt} onChange={() => setChoosing(true)} />
+          <Status plan={state.plan!} progress={state.progress!} startedAt={state.active!.startedAt} onChange={() => setChoosing(true)} onToggle={(at, done) => void toggleDone(at, done)} />
         )}
       </ScrollView>
       {undo ? (
@@ -267,7 +274,9 @@ function Month({ days }: { days: Set<string> }) {
   );
 }
 
-function Status({ plan, progress, startedAt, onChange }: { plan: PlanInfo; progress: PlanProgress; startedAt: string; onChange: () => void }) {
+type Toggle = (at: { book: number; chapter: number }, done: boolean) => void;
+
+function Status({ plan, progress, startedAt, onChange, onToggle }: { plan: PlanInfo; progress: PlanProgress; startedAt: string; onChange: () => void; onToggle: Toggle }) {
   const { c } = useTheme();
   const percent = Math.floor((progress.done / progress.total) * 100);
   const chapters = planChapters(plan);
@@ -320,18 +329,29 @@ function Status({ plan, progress, startedAt, onChange }: { plan: PlanInfo; progr
             {progress.todayAll.map((t) => {
               const done = !unread.has(`${t.book}:${t.chapter}`);
               return (
-                <Pressable
-                  key={`${t.book}:${t.chapter}`}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${chapterTitle(t)}, ${done ? '읽었어요' : '아직 안 읽었어요'}`}
-                  onPress={() => openChapter(t.book, t.chapter, undefined, { from: '/plan' })}
-                  style={({ pressed }) => [styles.check, { borderTopColor: c.line, opacity: pressed ? 0.6 : 1 }]}>
-                  <Icon name={done ? 'check-circle' : 'circle'} size={24} color={done ? c.primary : c['line-strong']} />
-                  <AppText variant="ui-button" tone={done ? 'ink-muted' : 'ink'} style={styles.grow}>
-                    {chapterTitle(t)}
-                  </AppText>
-                  <Icon name="chevron-right" size={22} color={c['ink-muted']} />
-                </Pressable>
+                <View key={`${t.book}:${t.chapter}`} style={[styles.check, { borderTopColor: c.line }]}>
+                  {/* 동그라미: 읽음을 직접 표시하거나 푼다. 장 끝까지 읽거나 들으면 저절로 표시된다. */}
+                  <Pressable
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: done }}
+                    accessibilityLabel={`${chapterTitle(t)} 읽음 표시`}
+                    accessibilityHint={done ? '누르면 읽음 표시를 풀어요' : '누르면 읽은 것으로 표시해요'}
+                    onPress={() => onToggle(t, !done)}
+                    hitSlop={4}
+                    style={({ pressed }) => [styles.tick, { opacity: pressed ? 0.6 : 1 }]}>
+                    <Icon name={done ? 'check-circle' : 'circle'} size={24} color={done ? c.primary : c['line-strong']} />
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${chapterTitle(t)} 읽기, ${done ? '읽었어요' : '아직 안 읽었어요'}`}
+                    onPress={() => openChapter(t.book, t.chapter, undefined, { from: '/plan' })}
+                    style={({ pressed }) => [styles.checkOpen, { opacity: pressed ? 0.6 : 1 }]}>
+                    <AppText variant="ui-button" tone={done ? 'ink-muted' : 'ink'} style={styles.grow}>
+                      {chapterTitle(t)}
+                    </AppText>
+                    <Icon name="chevron-right" size={22} color={c['ink-muted']} />
+                  </Pressable>
+                </View>
               );
             })}
             {progress.today.length > 0 ? (
@@ -377,5 +397,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 4 },
   cell: { width: `${100 / 7}%`, alignItems: 'center' },
   day: { width: 34, height: 34, borderRadius: 17, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  check: { flexDirection: 'row', alignItems: 'center', gap: spacing['space-3'], minHeight: size['touch-primary'], borderTopWidth: 1 },
+  check: { flexDirection: 'row', alignItems: 'center', minHeight: size['touch-primary'], borderTopWidth: 1 },
+  tick: { width: 44, minHeight: size['touch-primary'], alignItems: 'flex-start', justifyContent: 'center' },
+  checkOpen: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing['space-3'], minHeight: size['touch-primary'] },
 });

@@ -8,7 +8,8 @@
 import type { Db } from '../db.ts';
 
 export const BACKUP_APP = 'pyeongan-bible';
-export const BACKUP_VERSION = 1;
+/** 2(2026-12-22): 읽은 기록에 끝까지 읽은 때(doneAt)를 담는다. 1의 파일은 연 장을 끝까지 읽은 것으로 되살린다. */
+export const BACKUP_VERSION = 2;
 /** 너무 큰 파일은 읽지 않는다(글자 수). 메모 수천 개를 담아도 이보다 훨씬 작다. */
 export const BACKUP_MAX_CHARS = 20_000_000;
 
@@ -21,7 +22,7 @@ export type Backup = {
   bookmarks: { vkey: number; createdAt: string }[];
   highlights: { vkey: number; color: Color; createdAt: string }[];
   notes: { vkey: number; body: string; createdAt: string; updatedAt: string }[];
-  history: { book: number; chapter: number; readAt: string; vkey: number | null }[];
+  history: { book: number; chapter: number; readAt: string; vkey: number | null; doneAt: string | null }[];
   days: string[];
   position: { vkey: number; updatedAt: string } | null;
   plan: { plan: string; startedAt: string } | null;
@@ -39,7 +40,7 @@ export async function exportBackup(db: Db, now = new Date().toISOString()): Prom
     bookmarks: await db.getAllAsync('SELECT vkey, created_at AS createdAt FROM bookmarks WHERE deleted_at IS NULL ORDER BY id'),
     highlights: await db.getAllAsync('SELECT vkey, color, created_at AS createdAt FROM highlights WHERE deleted_at IS NULL ORDER BY id'),
     notes: await db.getAllAsync('SELECT vkey, body, created_at AS createdAt, updated_at AS updatedAt FROM notes WHERE deleted_at IS NULL ORDER BY id'),
-    history: await db.getAllAsync('SELECT book, chapter, read_at AS readAt, vkey FROM reading_history ORDER BY read_at'),
+    history: await db.getAllAsync('SELECT book, chapter, read_at AS readAt, vkey, done_at AS doneAt FROM reading_history ORDER BY read_at'),
     days: (await db.getAllAsync<{ day: string }>('SELECT day FROM reading_days ORDER BY day')).map((r) => r.day),
     position,
     plan,
@@ -94,7 +95,7 @@ export function parseBackup(text: string): Backup {
     ),
     history: list(raw.history).flatMap((h) =>
       isObject(h) && Number.isInteger(h.book) && Number.isInteger(h.chapter) && (h.book as number) >= 1 && (h.book as number) <= 66 && (h.chapter as number) >= 1 && (h.chapter as number) <= 150 && isTime(h.readAt)
-        ? [{ book: h.book as number, chapter: h.chapter as number, readAt: h.readAt, vkey: isVkey(h.vkey) ? h.vkey : null }]
+        ? [{ book: h.book as number, chapter: h.chapter as number, readAt: h.readAt, vkey: isVkey(h.vkey) ? h.vkey : null, doneAt: raw.version === 1 ? h.readAt : isTime(h.doneAt) ? h.doneAt : null }]
         : [],
     ),
     days: list(raw.days).filter(isDay),
@@ -130,9 +131,11 @@ export async function importBackup(db: Db, backup: Backup): Promise<BackupCounts
     }
     for (const h of backup.history) {
       const mine = await db.getFirstAsync<{ read_at: string }>('SELECT read_at FROM reading_history WHERE book = ? AND chapter = ?', h.book, h.chapter);
-      if (!mine) await db.runAsync('INSERT INTO reading_history (book, chapter, read_at, vkey) VALUES (?, ?, ?, ?)', h.book, h.chapter, h.readAt, h.vkey);
+      if (!mine) await db.runAsync('INSERT INTO reading_history (book, chapter, read_at, vkey, done_at) VALUES (?, ?, ?, ?, ?)', h.book, h.chapter, h.readAt, h.vkey, h.doneAt);
       else if (Date.parse(h.readAt) > Date.parse(mine.read_at))
         await db.runAsync('UPDATE reading_history SET read_at = ?, vkey = ? WHERE book = ? AND chapter = ?', h.readAt, h.vkey, h.book, h.chapter);
+      // 끝까지 읽은 때는 더 나중 것을 남긴다.
+      if (mine && h.doneAt) await db.runAsync('UPDATE reading_history SET done_at = ? WHERE book = ? AND chapter = ? AND (done_at IS NULL OR done_at < ?)', h.doneAt, h.book, h.chapter, h.doneAt);
     }
     for (const day of backup.days) await db.runAsync('INSERT OR IGNORE INTO reading_days (day) VALUES (?)', day);
     if (backup.position) {

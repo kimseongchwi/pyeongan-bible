@@ -1,5 +1,5 @@
 /**
- * 오늘(2안 ①): 이어 읽기를 크게(파란 카드), 이번 주 읽은 날과 오늘의 통독은 반 칸씩, 그 아래 오늘의 말씀.
+ * 홈(2안 ①, 2026-12-22에 '오늘'에서 이름을 바꿈): 이어 읽기를 크게(파란 카드), 이번 주 읽은 날과 오늘의 통독은 반 칸씩, 그 아래 오늘의 말씀.
  * 그 아래 최근 기록: 가장 최근에 남긴 형광펜·메모·책갈피 3개(2026-12-22). 누르면 그 절(메모는 메모 화면), [모두 보기]는 기록 탭.
  * 이번 주 카드에는 이번 주에 읽은 날 수와 장 수, 통독 카드에는 전체 진행(%)과 며칠째인지도 쓴다.
  * 이어 읽기 카드의 [듣기]는 읽던 절부터 소리로 읽는다(본문을 열면서 시작). 성경·기록·더보기는 아래 탭 바로 간다.
@@ -164,7 +164,7 @@ export default function Today() {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScreenHeader title="오늘" caption={todayTitle(now)} />
+      <ScreenHeader title="홈" caption={todayTitle(now)} />
       <ScrollView contentContainerStyle={styles.page}>
         {/* 이어 읽기: 이 화면의 주인공. 파란 바탕에 큰 글자, 버튼 하나. */}
         {last === undefined ? null : (

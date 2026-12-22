@@ -31,7 +31,6 @@ export function LaunchScreen({ ready, onShown, onDone }: Props) {
   // 움직임 값은 처음 한 번만 만든다(그리는 중에 ref를 읽지 않도록 useState로 둔다).
   const [icon] = useState(() => new Animated.Value(0));
   const [title] = useState(() => new Animated.Value(0));
-  const [sub] = useState(() => new Animated.Value(0));
   const [fade] = useState(() => new Animated.Value(1));
   const [minPassed, setMinPassed] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
@@ -44,14 +43,12 @@ export function LaunchScreen({ ready, onShown, onDone }: Props) {
       if (reduce) {
         icon.setValue(1);
         title.setValue(1);
-        sub.setValue(1);
         return;
       }
       const ease = Easing.out(Easing.cubic);
       Animated.parallel([
         Animated.timing(icon, { toValue: 1, duration: 600, easing: ease, useNativeDriver: true }),
         Animated.timing(title, { toValue: 1, duration: 450, delay: 250, easing: ease, useNativeDriver: true }),
-        Animated.timing(sub, { toValue: 1, duration: 450, delay: 450, easing: ease, useNativeDriver: true }),
       ]).start();
     });
     const min = setTimeout(() => setMinPassed(true), MIN_SHOW);
@@ -61,7 +58,7 @@ export function LaunchScreen({ ready, onShown, onDone }: Props) {
       clearTimeout(min);
       clearTimeout(max);
     };
-  }, [icon, title, sub]);
+  }, [icon, title]);
 
   useEffect(() => {
     if (leaving.current || !((ready && minPassed) || timedOut)) return;
@@ -92,9 +89,6 @@ export function LaunchScreen({ ready, onShown, onDone }: Props) {
       <View style={styles.texts} pointerEvents="none">
         <Animated.View style={rise(title)}>
           <AppText variant="ui-headline">평안성경</AppText>
-        </Animated.View>
-        <Animated.View style={rise(sub)}>
-          <AppText tone="ink-muted">큰 글씨로 편하게 읽는 성경</AppText>
         </Animated.View>
       </View>
     </Animated.View>

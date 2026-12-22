@@ -57,6 +57,11 @@ const voiceOptions = (): Speech.SpeechOptions => ({ ...VOICE, rate: chosenRate, 
 
 let session = 0;
 let db: Db | null = null;
+/** 한 장의 마지막 절까지 읽었을 때 부른다(통독의 읽음 표시). 화면 쪽에서 한 번 정해 둔다. */
+let onChapterHeard: ((book: number, chapter: number) => void) | null = null;
+export function setChapterHeardHandler(handler: ((book: number, chapter: number) => void) | null) {
+  onChapterHeard = handler;
+}
 /** 불러왔지만 아직 줄에 넣지 않은 절 */
 let pending: VerseRow[] = [];
 /** 다음에 불러올 장(null이면 성경 끝까지 불러왔다) */
@@ -109,7 +114,9 @@ async function topUp(id: number, max: number) {
         continue;
       }
       const row = pending.shift()!;
-      const last = pending.length === 0 && nextToLoad === null;
+      // pending에는 한 장의 절만 들어 있으므로, 비었으면 이 절이 그 장의 마지막 절이다.
+      const endsChapter = pending.length === 0;
+      const last = endsChapter && nextToLoad === null;
       queuedAhead += 1;
       added += 1;
       Speech.speak(withPauses(speakableText(row) ?? ''), {
@@ -123,7 +130,12 @@ async function topUp(id: number, max: number) {
           void topUp(id, ADD_PER_STEP);
         },
         onDone: () => {
-          if (id === session && last) stopListening();
+          if (id !== session) return;
+          if (endsChapter) {
+            const at = fromVkey(row.vkey);
+            onChapterHeard?.(at.book, at.chapter);
+          }
+          if (last) stopListening();
         },
       });
     }

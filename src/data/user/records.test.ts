@@ -11,7 +11,7 @@ import { MIGRATIONS, migrateUserDb, USER_DB_VERSION } from './migrations.ts';
 import {
   addBookmark, addRecentSearch, chapterBookmarks, chapterHighlights, chapterNotes, chaptersReadSince, clearRecentSearches, endPlan, getLastPosition, getNote, getPlan, restorePlan, startPlan,
   listHighlights, listNotes, listRecentSearches, removeHighlight, removeNote, restoreHighlight, restoreNote, restoreRecentSearches, saveNote, setHighlight, getSetting, listBookmarks, listRecentChapters, purgeDeleted,
-  removeBookmark, restoreBookmark, setLastPosition, setSetting, listReadDays,
+  removeBookmark, restoreBookmark, setLastPosition, setSetting, listReadDays, markChapterDone, unmarkChapterDone, chapterDoneAt,
 } from './records.ts';
 
 async function freshDb() {
@@ -181,7 +181,11 @@ test('통독 계획: 시작, 바꾸기와 되돌리기, 그만하기, 시작 뒤
   assert.equal(await getPlan(db), null);
   await setLastPosition(db, 1001001, '2026-11-01T00:00:00.000Z'); // 시작 전에 읽은 장은 세지 않는다
   assert.equal(await startPlan(db, 'bible-1y', '2026-11-10T00:00:00.000Z'), null);
+  await markChapterDone(db, 1, 1, '2026-11-01T00:00:00.000Z');
+  // 열기만 한 장은 세지 않고, 끝까지 읽은 장만 센다.
   await setLastPosition(db, 1002001, '2026-11-11T00:00:00.000Z');
+  assert.deepEqual([...(await chaptersReadSince(db, '2026-11-10T00:00:00.000Z'))], []);
+  await markChapterDone(db, 1, 2, '2026-11-11T00:10:00.000Z');
   assert.deepEqual([...(await chaptersReadSince(db, '2026-11-10T00:00:00.000Z'))], ['1:2']);
   const prev = await startPlan(db, 'nt-3m', '2026-11-12T00:00:00.000Z');
   await restorePlan(db, prev);
@@ -199,4 +203,31 @@ test('읽은 날: 같은 날 여러 번 읽어도 하루로 센다', async () =>
   await setLastPosition(db, 19023001, '2026-12-16T03:00:00.000Z');
   assert.equal((await listReadDays(db)).size, 2);
   assert.equal((await listReadDays(db, '2026-12-15')).size, 1);
+});
+
+test('끝까지 읽은 장: 표시와 풀기, 읽던 절은 그대로, 열지 않은 장도 표시할 수 있다', async () => {
+  const db = await freshDb();
+  await setLastPosition(db, 43003016, '2026-12-22T01:00:00.000Z');
+  assert.equal(await chapterDoneAt(db, 43, 3), null);
+  await markChapterDone(db, 43, 3, '2026-12-22T01:05:00.000Z');
+  assert.equal(await chapterDoneAt(db, 43, 3), '2026-12-22T01:05:00.000Z');
+  // 다시 열어도 표시는 남고, 읽던 절도 남는다.
+  await setLastPosition(db, 43003020, '2026-12-22T02:00:00.000Z');
+  assert.equal(await chapterDoneAt(db, 43, 3), '2026-12-22T01:05:00.000Z');
+  assert.equal((await listRecentChapters(db))[0].verse, 20);
+  await unmarkChapterDone(db, 43, 3);
+  assert.equal(await chapterDoneAt(db, 43, 3), null);
+  assert.equal((await listRecentChapters(db)).length, 1);
+  // 통독 화면에서 열지 않은 장을 직접 체크
+  await markChapterDone(db, 43, 4, '2026-12-22T03:00:00.000Z');
+  assert.deepEqual([...(await chaptersReadSince(db, '2026-12-22T00:00:00.000Z'))], ['43:4']);
+  assert.ok((await listReadDays(db)).size >= 1);
+});
+
+test('앞 버전(5)에서 연 장은 끝까지 읽은 것으로 둔다', async () => {
+  const db = nodeDb();
+  await db.execAsync(MIGRATIONS.slice(0, 5).join('\n') + ' PRAGMA user_version = 5;');
+  await db.runAsync('INSERT INTO reading_history (book, chapter, read_at, vkey) VALUES (?, ?, ?, ?)', 45, 8, '2026-12-20T09:00:00.000Z', 45008001);
+  await migrateUserDb(db);
+  assert.equal(await chapterDoneAt(db, 45, 8), '2026-12-20T09:00:00.000Z');
 });

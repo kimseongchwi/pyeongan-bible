@@ -14,7 +14,7 @@ Play Console에 그대로 옮겨 쓸 글과 답안이다. 글자 수 한도는 P
 | 무료/유료 | 무료 |
 | 카테고리 | 도서/참고자료 |
 | 연락처 이메일 | kimsung01265@gmail.com |
-| 개인정보 처리방침 URL | https://sites.google.com/view/pyeongan-bible (Google Sites, 2026-11-22 게시·로그인 없이 열림 확인) |
+| 개인정보 처리방침 URL | 아직 없음. Google Sites 쪽은 쓰지 않기로 했다(2026-12-22). 글은 `docs/site/privacy.html`(로컬, `node tools/site/build.js`)에 있고, Play에 내기 전에 누구나 열 수 있는 주소에 올려 그 주소를 여기에 적는다. |
 
 ## 2. 간단한 설명 (80자 이내)
 
@@ -106,5 +106,5 @@ Play Console에 그대로 옮겨 쓸 글과 답안이다. 글자 수 한도는 P
 - [x] 앱 아이콘 (A 펼친 성경과 십자가)
 - [x] 그래픽 이미지 1024×500
 - [ ] 설치 파일(EAS 빌드) 만들어 실제 폰에서 확인 + 스크린샷
-- [x] 개인정보 처리방침 웹 페이지 (Google Sites)
+- [ ] 개인정보 처리방침 웹 페이지: 글은 docs/site/privacy.html에 있음. 누구나 열 수 있는 주소에 올리기
 - [ ] Play 개발자 계정

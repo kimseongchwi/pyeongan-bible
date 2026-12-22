@@ -1,20 +1,25 @@
 /**
  * 말씀 검색(목업 ⑥). 낱말이 본문 어디에 있든 찾고, 찾은 낱말은 노랗게 칠한다. 결과는 성경 순서대로 50개씩.
- * "요3:16"처럼 장절을 넣으면 그 구절로 바로 가는 버튼도 함께 보여 준다.
+ * 치는 즉시 칸 아래에 뜬다(2026-12-22, 목업 ㉝·㉞). [찾기]를 누르지 않아도 된다.
+ * - 책 이름이 맞으면("요한") 맞는 책이 줄로 뜨고 누르면 장 고르기로 간다. 본문에서 찾는 줄은 그 아래 한 줄.
+ * - 장·절까지 치면("요3:16") 그 절이 글과 함께 뜨고 누르면 바로 연다.
+ * - 책 이름이 아니면("사랑") 치기를 잠깐 멈췄을 때 본문에서 찾아 보여 준다.
+ * - 화면이 저절로 넘어가지는 않는다. 자판의 [찾기]와 [찾기] 버튼은 맨 위 줄을 연다.
+ * 최근에 찾은 낱말에는 [찾기]를 눌렀거나 찾은 절을 눌러 연 낱말만 남긴다.
  * 입력칸이 비어 있으면 결과 대신 최근에 찾은 낱말 다섯 개를 보여 준다(기기 안에만 저장). 찾은 낱말이 없으면 찾는 법과 예시 낱말을 보여 준다.
  * 다른 탭에 다녀와도 찾은 결과는 그대로 둔다. 낱말이 있으면 입력칸 안 오른쪽 [지우기]로 처음 화면으로 돌아간다(2026-11-21).
  */
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { countVerses, searchTerms, searchVerses, type SearchHit, type Testament } from '@/data/bible/search';
 import { useBibleDb, useUserDb } from '@/data/DataProvider';
 import { addRecentSearch, clearRecentSearches, listRecentSearches, restoreRecentSearches, type RecentSearch } from '@/data/user/records';
-import { chapterTitle } from '@/lib/chapterNav';
-import { goBack, openChapter } from '@/features/reader/routes';
-import { parseReference } from '@/features/search/referenceParser';
+import { goBack, openBook, openChapter } from '@/features/reader/routes';
+import { suggestBooks } from '@/features/search/bookSuggest';
+import { JumpCard, useJump } from '@/features/search/JumpCard';
 import { BOOKS } from '@/lib/books';
 import { relativeDay } from '@/lib/relativeTime';
 import { fromVkey } from '@/lib/vkey';
@@ -34,6 +39,8 @@ import { useTheme } from '@/ui/useTheme';
 import { Icon, type IconName } from '@/ui/Icon';
 
 const PAGE = 50;
+/** 치기를 멈추고 이만큼 지나면 본문에서 찾는다(ms) */
+const TYPING_PAUSE = 300;
 /** 처음 쓸 때 눌러 볼 낱말. 개역한글 본문에 많이 나오는 낱말이다. */
 const EXAMPLE_WORDS = ['사랑', '평안', '목자', '믿음'];
 
@@ -49,12 +56,23 @@ export default function Search() {
   const [message, setMessage] = useState('');
   const [recent, setRecent] = useState<RecentSearch[]>([]);
   const [undo, setUndo] = useState<{ key: number; items: RecentSearch[] } | null>(null);
+  /** 가장 나중에 보낸 찾기만 화면에 쓴다(빨리 칠 때 앞 결과가 뒤늦게 덮지 않게). */
+  const seq = useRef(0);
 
   const loadRecent = useCallback(() => listRecentSearches(user).then(setRecent), [user]);
   useFocusEffect(
     useCallback(() => {
       void loadRecent();
     }, [loadRecent]),
+  );
+
+  const search = useCallback(
+    async (q: string, t: Testament) => {
+      const id = ++seq.current;
+      const [total, hits] = await Promise.all([countVerses(bible, q, t), searchVerses(bible, q, t, PAGE, 0)]);
+      if (id === seq.current) setResult({ query: q, testament: t, total, hits });
+    },
+    [bible],
   );
 
   const run = async (q: string, t: Testament) => {
@@ -64,8 +82,7 @@ export default function Search() {
     if (terms.length === 0) return setMessage('찾을 낱말을 넣어 주세요.');
     if (terms.every((w) => w.length < 2)) return setMessage('한 글자로는 너무 많이 나와요. 두 글자 이상 넣어 주세요.');
     setMessage('');
-    const [total, hits] = await Promise.all([countVerses(bible, q, t), searchVerses(bible, q, t, PAGE, 0)]);
-    setResult({ query: q, testament: t, total, hits });
+    await search(q, t);
     await addRecentSearch(user, q);
     await loadRecent();
   };
@@ -90,10 +107,30 @@ export default function Search() {
     setResult({ ...result, hits: [...result.hits, ...next] });
   };
 
+  const trimmed = query.trim();
   // "요3:16"처럼 장절을 넣었으면 바로 가기
-  const ref = parseReference(query);
-  const jump = ref.ok && ref.ref.chapter !== undefined ? ref.ref : null;
-  const showRecent = query.trim() === '';
+  const jump = useJump(query);
+  // 책 이름이 맞으면 책 줄
+  const books = jump ? [] : suggestBooks(query);
+  // 책도 장절도 아니면 치는 동안 본문에서 찾는다(두 글자부터).
+  const auto = !jump && books.length === 0 && searchTerms(query).some((w) => w.length >= 2);
+  const showRecent = trimmed === '';
+  const shown = result && result.query.trim() === trimmed ? result : null;
+
+  useEffect(() => {
+    if (!auto) return;
+    const timer = setTimeout(() => void search(trimmed, testament), TYPING_PAUSE);
+    return () => clearTimeout(timer);
+  }, [auto, trimmed, testament, search]);
+
+  const openJump = () => jump && openChapter(jump.book, jump.chapter, jump.verse, { from: '/search' });
+
+  /** 자판의 [찾기]와 [찾기] 버튼: 맨 위 줄을 연다. 줄이 없으면 본문에서 찾는다. */
+  const submit = () => {
+    if (jump) return openJump();
+    if (books.length > 0) return openBook(books[0].book);
+    void run(query, testament);
+  };
 
 
   return (
@@ -106,13 +143,13 @@ export default function Search() {
               accessibilityLabel="찾을 낱말"
               value={query}
               onChangeText={setQuery}
-              onSubmitEditing={() => run(query, testament)}
+              onSubmitEditing={submit}
               returnKeyType="search"
-              placeholder="예: 사랑, 목자"
+              placeholder="예: 사랑, 요한, 요3:16"
               onClear={reset}
               clearLabel="찾은 낱말과 결과 지우기"
             />
-            <BigButton variant="primary" label="찾기" onPress={() => run(query, testament)} />
+            <BigButton variant="primary" label="찾기" onPress={submit} />
           </View>
           {message ? (
             <AppText tone="primary" accessibilityLiveRegion="polite">
@@ -122,11 +159,85 @@ export default function Search() {
         </View>
 
         {jump ? (
-          <BigButton
-            block
-            label={`${chapterTitle({ book: jump.book, chapter: jump.chapter! })}${jump.verse ? ` ${jump.verse}절` : ''}로 가기`}
-            onPress={() => openChapter(jump.book, jump.chapter!, jump.verse, { from: '/search' })}
-          />
+          <View style={styles.section}>
+            <GroupLabel>바로 가기</GroupLabel>
+            <JumpCard jump={jump} onPress={openJump} />
+            <AppText variant="ui-caption" tone="ink-muted" style={styles.hint}>
+              자판의 [찾기]를 눌러도 열려요.
+            </AppText>
+          </View>
+        ) : null}
+
+        {books.length > 0 ? (
+          <View style={styles.section}>
+            <GroupLabel>성경 책 · 누르면 장 고르기</GroupLabel>
+            <ListGroup>
+              {books.map((b) => {
+                const word = trimmed.replace(/\s+/g, '');
+                const at = b.name.indexOf(word);
+                return (
+                  <Pressable
+                    key={b.book}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${b.name}, ${b.group}, ${b.chapters}장`}
+                    onPress={() => openBook(b.book)}
+                    style={({ pressed }) => [styles.bookRow, { opacity: pressed ? 0.7 : 1 }]}>
+                    <View style={[styles.badge, { backgroundColor: c.sepia }]}>
+                      <AppText variant="ui-caption" style={styles.bold}>
+                        {b.abbr}
+                      </AppText>
+                    </View>
+                    <View style={styles.grow}>
+                      <AppText variant="ui-button">
+                        {at < 0 ? (
+                          b.name
+                        ) : (
+                          <>
+                            {b.name.slice(0, at)}
+                            <AppText variant="ui-button" tone="focus">
+                              {word}
+                            </AppText>
+                            {b.name.slice(at + word.length)}
+                          </>
+                        )}
+                      </AppText>
+                      <AppText variant="ui-caption" tone="ink-muted">
+                        {b.group}
+                      </AppText>
+                    </View>
+                    <AppText variant="ui-caption" tone="ink-muted">{`${b.chapters}장`}</AppText>
+                    <Icon name="chevron-right" size={20} color={c['ink-muted']} />
+                  </Pressable>
+                );
+              })}
+            </ListGroup>
+            {!shown && searchTerms(query).some((w) => w.length >= 2) ? (
+              <>
+                <GroupLabel>본문에서</GroupLabel>
+                <ListGroup>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`‘${trimmed}’이 들어간 절 찾기, 성경 전체에서 찾아요`}
+                    onPress={() => void run(query, testament)}
+                    style={({ pressed }) => [styles.bookRow, { opacity: pressed ? 0.7 : 1 }]}>
+                    <View style={[styles.badge, { backgroundColor: c.sepia }]}>
+                      <Icon name="search" size={20} color={c.ink} />
+                    </View>
+                    <View style={styles.grow}>
+                      <AppText variant="ui-button">{`‘${trimmed}’이 들어간 절 찾기`}</AppText>
+                      <AppText variant="ui-caption" tone="ink-muted">
+                        성경 전체에서 찾아요
+                      </AppText>
+                    </View>
+                    <Icon name="chevron-right" size={20} color={c['ink-muted']} />
+                  </Pressable>
+                </ListGroup>
+              </>
+            ) : null}
+            <AppText variant="ui-caption" tone="ink-muted" style={styles.hint}>
+              {`자판의 [찾기]를 누르면 맨 위 줄(${books[0].name})이 열려요.`}
+            </AppText>
+          </View>
         ) : null}
 
         {/* 입력칸이 비었을 때(처음, 또는 낱말을 지웠을 때): 최근에 찾은 낱말 칩. 누르면 그 낱말로 다시 찾는다. */}
@@ -162,8 +273,9 @@ export default function Search() {
           <View style={styles.section}>
             <GroupLabel>이렇게 찾아요</GroupLabel>
             <ListGroup>
-              <Tip icon="search" text="낱말을 쓰고 [찾기]를 누르세요. 성경 전체에서 그 낱말이 든 구절을 찾아 드려요." />
+              <Tip icon="search" text="낱말을 쓰면 성경 전체에서 그 낱말이 든 구절을 바로 찾아 드려요." />
               <Tip icon="arrow-right" text="‘요3:16’처럼 쓰면 그 말씀으로 바로 갈 수 있어요." />
+              <Tip icon="book-open" text="‘요한’처럼 책 이름을 쓰면 그 책을 고를 수 있어요." />
             </ListGroup>
             <GroupLabel>눌러서 찾아 보기</GroupLabel>
             <View style={styles.chips}>
@@ -182,7 +294,7 @@ export default function Search() {
           </View>
         ) : null}
 
-        {result && !showRecent ? (
+        {shown && !jump ? (
           <View style={styles.section} accessibilityLiveRegion="polite">
             {/* 결과가 나온 뒤에만 구약·신약으로 좁힐 수 있게 보여 준다. */}
             <SegmentedTabs
@@ -190,7 +302,7 @@ export default function Search() {
               value={testament}
               onChange={(t) => {
                 setTestament(t);
-                void run(result.query, t);
+                void search(shown.query, t);
               }}
               options={[
                 { value: 'all', label: '전체' },
@@ -198,25 +310,25 @@ export default function Search() {
                 { value: 'nt', label: '신약' },
               ]}
             />
-            {result.total === 0 ? (
+            {shown.total === 0 ? (
               <EmptyState icon="search" title="찾은 구절이 없어요" body="낱말을 줄이거나 범위를 ‘전체’로 바꿔 보세요.">
-                {result.testament !== 'all' ? (
+                {shown.testament !== 'all' ? (
                   <BigButton
                     block
                     variant="primary"
                     label="‘전체’에서 다시 찾기"
                     onPress={() => {
                       setTestament('all');
-                      void run(result.query, 'all');
+                      void run(shown.query, 'all');
                     }}
                   />
                 ) : null}
               </EmptyState>
             ) : (
               <>
-                <GroupLabel>{`‘${result.query}’ 찾은 구절 ${result.total.toLocaleString('ko-KR')}개 · 성경 순서`}</GroupLabel>
+                <GroupLabel>{`‘${shown.query}’ 찾은 구절 ${shown.total.toLocaleString('ko-KR')}개 · 성경 순서`}</GroupLabel>
                 <ListGroup inset={16}>
-                  {result.hits.map((hit) => {
+                  {shown.hits.map((hit) => {
                     const { book, chapter, verse } = fromVkey(hit.vkey);
                     const where = `${BOOKS[book - 1].name} ${chapter}:${hit.label}`;
                     return (
@@ -224,20 +336,23 @@ export default function Search() {
                         key={hit.vkey}
                         accessibilityRole="button"
                         accessibilityLabel={`${where}, ${hit.text}`}
-                        onPress={() => openChapter(book, chapter, verse, { from: '/search' })}
+                        onPress={() => {
+                          void addRecentSearch(user, shown.query);
+                          openChapter(book, chapter, verse, { from: '/search' });
+                        }}
                         style={({ pressed }) => [styles.hit, { opacity: pressed ? 0.7 : 1 }]}>
                         <AppText variant="ui-caption" tone="focus" style={styles.bold}>
                           {where}
                         </AppText>
-                        <HighlightedText text={hit.text} terms={searchTerms(result.query)} />
+                        <HighlightedText text={hit.text} terms={searchTerms(shown.query)} />
                       </Pressable>
                     );
                   })}
                 </ListGroup>
               </>
             )}
-            {result.hits.length < result.total ? (
-              <BigButton block label={`더 보기 (${(result.total - result.hits.length).toLocaleString('ko-KR')}개 남음)`} onPress={more} />
+            {shown.hits.length < shown.total ? (
+              <BigButton block label={`더 보기 (${(shown.total - shown.hits.length).toLocaleString('ko-KR')}개 남음)`} onPress={more} />
             ) : null}
           </View>
         ) : null}
@@ -280,5 +395,8 @@ const styles = StyleSheet.create({
   tip: { flexDirection: 'row', alignItems: 'center', gap: spacing['space-3'], padding: 14 },
   tipIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   grow: { flex: 1 },
+  hint: { marginHorizontal: spacing['space-1'] },
+  badge: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  bookRow: { flexDirection: 'row', alignItems: 'center', gap: spacing['space-3'], minHeight: 56, paddingVertical: 6, paddingHorizontal: 14 },
   hit: { gap: spacing['space-1'], paddingHorizontal: spacing['space-4'], paddingVertical: 14 },
 });

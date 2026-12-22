@@ -45,6 +45,12 @@ export const MIGRATIONS: string[] = [
   `
   CREATE TABLE reading_days (day TEXT PRIMARY KEY);
   `,
+  // 6: 장을 끝까지 읽은 때. 통독 진행과 이번 주 읽은 장 수는 이것만 센다(2026-12-22). 그전에는 장을 열기만 해도 읽은 것으로 쳤으므로,
+  //    앞서 연 장은 끝까지 읽은 것으로 둔다.
+  `
+  ALTER TABLE reading_history ADD COLUMN done_at TEXT;
+  UPDATE reading_history SET done_at = read_at;
+  `,
 ];
 
 export const USER_DB_VERSION = MIGRATIONS.length;
