@@ -231,6 +231,19 @@ export async function tryVoice(choice: string) {
 }
 
 /** 목소리 들어 보기를 멈춘다(목소리 화면을 떠날 때). 회차를 바꿔 늦게 온 알림도 무시한다. */
+/**
+ * 발음 시험(더보기 > 목소리): 쓴 글을 고른 목소리와 빠르기로 읽는다. pauses가 참이면 듣기와 똑같이 쉼표를 넣어 읽는다.
+ * 어디서 어떻게 들리는지 휴대폰에서 바로 견주어 보려고 둔다(2026-12-22).
+ */
+export function trySpeak(text: string, pauses: boolean) {
+  const said = text.trim();
+  if (said === '') return;
+  stopListening();
+  // stopListening이 조금 뒤에 한 번 더 멈추므로, 회차를 바꿔 이 읽기는 멈추지 않게 한다(tryVoice와 같다).
+  session += 1;
+  Speech.speak(pauses ? withPauses(said) : said, voiceOptions());
+}
+
 export function stopPreview() {
   session += 1;
   void Speech.stop();

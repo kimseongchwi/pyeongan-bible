@@ -29,6 +29,9 @@ p{margin:0 0 8px}
 .lead{color:var(--muted);margin-bottom:20px}
 section{padding:18px 20px;margin-top:12px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
 section p:last-child,section ul:last-child,section ol:last-child{margin-bottom:0}
+.sheet{padding:22px 20px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+.sheet section{padding:0;margin-top:24px;border:0;border-radius:0;background:none}
+.sheet section:first-child{margin-top:0}
 ul,ol{margin:0 0 8px;padding-left:22px}
 a{color:var(--primary)}
 .date{margin-top:20px;color:var(--muted);font-size:15px}
@@ -46,7 +49,7 @@ const section = (ordered) => ([title, ...body]) =>
     .map((b) => (Array.isArray(b) ? `<${ordered ? 'ol' : 'ul'}>\n${b.map((li) => `<li>${esc(li)}</li>`).join('\n')}\n</${ordered ? 'ol' : 'ul'}>` : `<p>${esc(b)}</p>`))
     .join('\n')}\n</section>`;
 
-function page(file, title, lead, sections, date, ordered) {
+function page(file, title, lead, sections, date, ordered, sheet) {
   return `<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -64,7 +67,7 @@ ${pages.map(([f, t]) => `<a href="${f}"${f === file ? ' aria-current="page"' : '
 <main>
 <h1>${esc(file === 'index.html' ? '평안성경' : title)}</h1>
 ${lead ? `<p class="lead">${esc(lead)}</p>` : ''}
-${sections.map(section(ordered)).join('\n')}
+${sheet ? `<div class="sheet">\n${sections.map(section(ordered)).join('\n')}\n</div>` : sections.map(section(ordered)).join('\n')}
 ${date ? `<p class="date">${date}부터 적용</p>` : ''}
 </main>
 <footer>문의 <a href="mailto:${EMAIL}">${EMAIL}</a></footer>
@@ -96,8 +99,8 @@ fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'site.css'), css + '\n');
 fs.copyFileSync(path.join(__dirname, '..', '..', 'docs', 'store', 'icon-512.png'), path.join(OUT, 'icon.png'));
 fs.writeFileSync(path.join(OUT, 'index.html'), page('index.html', '소개', '편하게 읽고 듣는 개역한글 성경. Android 앱이에요.', intro));
-fs.writeFileSync(path.join(OUT, 'privacy.html'), page('privacy.html', '개인정보 처리방침', legal.privacy.lead, legalSections(legal.privacy), '', true));
-fs.writeFileSync(path.join(OUT, 'terms.html'), page('terms.html', '이용약관', legal.terms.lead, legalSections(legal.terms), '', true));
+fs.writeFileSync(path.join(OUT, 'privacy.html'), page('privacy.html', '개인정보 처리방침', legal.privacy.lead, legalSections(legal.privacy), '', true, true));
+fs.writeFileSync(path.join(OUT, 'terms.html'), page('terms.html', '이용약관', legal.terms.lead, legalSections(legal.terms), '', true, true));
 console.log('docs/site: index.html, privacy.html, terms.html, site.css, icon.png');
 
 if (process.argv.includes('--serve')) {

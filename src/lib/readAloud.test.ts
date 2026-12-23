@@ -39,3 +39,35 @@ test('사람 이름(~냐)과 "사대"에는 쉼표를 넣지 않는다', () => {
   assert.equal(withPauses('SAMPLE 사대 SAMPLE'), 'SAMPLE 사대 SAMPLE');
   assert.equal(withPauses('SAMPLE이 가라사대 SAMPLE'), 'SAMPLE이 가라사대, SAMPLE');
 });
+
+// 긴 숨 나누기(2026-12-22). 성경 문구 대신 SAMPLE 낱말로 길이만 맞춘다.
+const filler = (n: number) => Array.from({ length: n }, () => 'SAMPLE을').join(' ');
+
+test('짧은 곳은 약한 마디 끝이 있어도 나누지 않는다', () => {
+  assert.equal(withPauses('SAMPLE을 SAMPLE하고 SAMPLE을 SAMPLE'), 'SAMPLE을 SAMPLE하고 SAMPLE을 SAMPLE');
+});
+
+test('쉼표 없이 길게 이어지면 가운데에 가까운 약한 마디 끝에서 한 번 쉰다', () => {
+  const text = `${filler(3)} SAMPLE하고 ${filler(3)}`;
+  assert.equal(withPauses(text), `${filler(3)} SAMPLE하고, ${filler(3)}`);
+  // 약한 마디 끝이 없으면 그대로 둔다.
+  assert.equal(withPauses(filler(8)), filler(8));
+});
+
+test('긴 숨 나누기: 꾸미는 말 앞, 옮기는 말 앞, 한두 글자 낱말이 붙는 ~하여는 나누지 않는다', () => {
+  assert.equal(withPauses(`${filler(3)} SAMPLE하고 SAMPLE한 ${filler(3)}`), `${filler(3)} SAMPLE하고 SAMPLE한 ${filler(3)}`);
+  assert.equal(withPauses(`${filler(3)} SAMPLE이라 하고 ${filler(3)}`).includes('이라,'), false);
+  assert.equal(withPauses(`${filler(3)} SAMPLE하여 낼 ${filler(3)}`), `${filler(3)} SAMPLE하여 낼 ${filler(3)}`);
+  assert.equal(withPauses(`${filler(3)} SAMPLE하여 SAMPLE을 ${filler(2)}`), `${filler(3)} SAMPLE하여, SAMPLE을 ${filler(2)}`);
+});
+
+test('"때에"·"후에" 뒤에서 쉬고, 괄호로 덧붙인 말 앞뒤에서 쉰다', () => {
+  assert.equal(withPauses(`${filler(3)} SAMPLE할 때에 ${filler(3)}`), `${filler(3)} SAMPLE할 때에, ${filler(3)}`);
+  assert.equal(withPauses('SAMPLE을 (SAMPLE은 SAMPLE) SAMPLE'), 'SAMPLE을, (SAMPLE은 SAMPLE), SAMPLE');
+  assert.equal(withPauses('SAMPLE을 SAMPLE더라(SAMPLE은 SAMPLE)'), 'SAMPLE을 SAMPLE더라,(SAMPLE은 SAMPLE)');
+});
+
+test('글자와 낱말은 바꾸지 않는다: 쉼표만 빼면 원래 글과 같다', () => {
+  const text = `${filler(2)} SAMPLE하매 ${filler(4)} SAMPLE하고 ${filler(4)} SAMPLE더라(SAMPLE) ${filler(2)}`;
+  assert.equal(withPauses(text).replace(/,/g, ''), text);
+});

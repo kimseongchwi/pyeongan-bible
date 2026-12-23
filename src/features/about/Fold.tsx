@@ -1,5 +1,5 @@
 /**
- * 눌러서 펼치는 목록(한 번에 하나). 도움말, 개인정보 처리방침, 이용약관, 성경 본문 출처가 함께 쓴다.
+ * 눌러서 펼치는 목록(한 번에 하나). 자주 묻는 질문과 성경 본문 출처가 쓴다.
  * FoldGroup 안에 Fold를 쌓는다. Fold에 icon을 주면 제목 앞에 아이콘 칸이 생긴다.
  */
 import { createContext, useContext, useState, type ReactNode } from 'react';

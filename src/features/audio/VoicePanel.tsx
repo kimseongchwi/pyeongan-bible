@@ -12,11 +12,13 @@ import { useDisplaySettings } from '@/stores/displaySettings';
 import { AppText } from '@/ui/AppText';
 import { Card } from '@/ui/Card';
 import { GroupLabel, ListGroup } from '@/ui/ListGroup';
+import { BigButton } from '@/ui/BigButton';
 import { ProgressBar } from '@/ui/ProgressBar';
+import { TextField } from '@/ui/TextField';
 import { size, spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
-import { listVoiceChoices, stopPreview, tryVoice } from './speech';
+import { listVoiceChoices, stopPreview, trySpeak, tryVoice } from './speech';
 import { Icon } from '@/ui/Icon';
 
 export function VoicePanel() {
@@ -26,6 +28,7 @@ export function VoicePanel() {
   const rate = useDisplaySettings((s) => s.speechRate);
   const setRate = useDisplaySettings((s) => s.setSpeechRate);
   const [choices, setChoices] = useState<VoiceChoice[] | null>(null);
+  const [sample, setSample] = useState('');
 
   // 빠르기를 바꾸면 바뀐 빠르기로 한 줄 읽어 들려준다. 읽기 전에 저장소 값이 먼저 바뀌어야 하므로 setRate 뒤에 부른다.
   const changeRate = (direction: 1 | -1) => {
@@ -104,6 +107,30 @@ export function VoicePanel() {
       <AppText variant="ui-caption" tone="ink-muted" style={styles.note}>
         1.0이 휴대폰 기본이에요. 누르면 바뀐 빠르기로 한 줄 읽어 드려요. 듣고 있는 중에 바꾸면 다음에 들을 때부터 적용돼요.
       </AppText>
+
+      {/* 발음 시험: 이상하게 들린 낱말이나 절을 써서 바로 들어 본다. 다르게 적어 보며 어느 쪽이 맞게 들리는지 견준다. */}
+      <GroupLabel>발음 들어 보기</GroupLabel>
+      <Card>
+        <TextField
+          accessibilityLabel="들어 볼 글"
+          value={sample}
+          onChangeText={setSample}
+          placeholder="이상하게 들린 낱말이나 절을 써 보세요"
+          onClear={() => setSample('')}
+          clearLabel="쓴 글 지우기"
+        />
+        <View style={styles.tryRow}>
+          <View style={styles.grow}>
+            <BigButton block label="그대로 듣기" accessibilityLabel="쓴 글을 그대로 듣기" onPress={() => void trySpeak(sample, false)} />
+          </View>
+          <View style={styles.grow}>
+            <BigButton block variant="primary" label="쉬어 읽기" accessibilityLabel="듣기에서처럼 쉬어 읽어 듣기" onPress={() => void trySpeak(sample, true)} />
+          </View>
+        </View>
+      </Card>
+      <AppText variant="ui-caption" tone="ink-muted" style={styles.note}>
+        [쉬어 읽기]는 듣기에서 읽는 것과 같아요. 낱말을 다르게 적어 가며 어느 쪽이 맞게 들리는지 견주어 볼 수 있어요. 쓴 글은 저장하지 않아요.
+      </AppText>
     </View>
   );
 }
@@ -134,5 +161,6 @@ const styles = StyleSheet.create({
   rateNumber: { fontSize: 34, lineHeight: 42 },
   round: { width: size['touch-min'], height: size['touch-min'], borderRadius: size['touch-min'] / 2, alignItems: 'center', justifyContent: 'center' },
   between: { flexDirection: 'row', justifyContent: 'space-between' },
+  tryRow: { flexDirection: 'row', gap: spacing['space-2'] },
   note: { marginHorizontal: spacing['space-1'], marginTop: spacing['space-1'] },
 });
