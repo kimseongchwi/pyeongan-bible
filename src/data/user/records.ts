@@ -218,6 +218,54 @@ export async function listNotes(db: Db): Promise<Note[]> {
   return rows.map((r) => ({ id: r.id, vkey: r.vkey, body: r.body, updatedAt: r.updated_at }));
 }
 
+// 묵상 노트: 절에 매이지 않은 글(제목·글·함께 볼 말씀). 기기 밖으로 보내지 않는다(2026-12-23).
+export type Journal = { id: number; title: string; body: string; vkeys: number[]; createdAt: string; updatedAt: string };
+export type JournalDraft = { title: string; body: string; vkeys: number[] };
+type JournalRow = { id: number; title: string; body: string; vkeys: string; created_at: string; updated_at: string };
+
+/** 함께 볼 말씀을 저장하는 글("43003016,19023001")과 목록 사이를 오간다. 잘못된 값과 겹친 값은 버린다. */
+export const packVkeys = (vkeys: number[]): string => Array.from(new Set(vkeys.filter((v) => Number.isInteger(v) && v > 0))).join(',');
+export const unpackVkeys = (text: string): number[] =>
+  Array.from(new Set(text.split(',').map(Number).filter((v) => Number.isInteger(v) && v > 0)));
+
+const toJournal = (r: JournalRow): Journal => ({ id: r.id, title: r.title, body: r.body, vkeys: unpackVkeys(r.vkeys), createdAt: r.created_at, updatedAt: r.updated_at });
+const isBlank = (d: JournalDraft) => d.title.trim() === '' && d.body.trim() === '' && d.vkeys.length === 0;
+
+export async function getJournal(db: Db, id: number): Promise<Journal | null> {
+  const row = await db.getFirstAsync<JournalRow>('SELECT id, title, body, vkeys, created_at, updated_at FROM journal WHERE id = ? AND deleted_at IS NULL', id);
+  return row ? toJournal(row) : null;
+}
+
+/**
+ * 자동 저장. id가 null이면 새 노트를 만든다. 제목·글·말씀이 다 비면 저장하지 않고, 있던 노트는 지운다(deleted_at만 채운다).
+ * 지운 노트에 다시 쓰면 그 노트가 살아난다. 노트 id(없으면 null)를 돌려준다.
+ */
+export async function saveJournal(db: Db, id: number | null, draft: JournalDraft, now = nowIso()): Promise<number | null> {
+  if (isBlank(draft)) {
+    if (id !== null) await removeJournal(db, id, now);
+    return id;
+  }
+  if (id !== null) {
+    await db.runAsync('UPDATE journal SET title = ?, body = ?, vkeys = ?, updated_at = ?, deleted_at = NULL WHERE id = ?', draft.title, draft.body, packVkeys(draft.vkeys), now, id);
+    return id;
+  }
+  const result = await db.runAsync('INSERT INTO journal (title, body, vkeys, created_at, updated_at) VALUES (?, ?, ?, ?, ?)', draft.title, draft.body, packVkeys(draft.vkeys), now, now);
+  return result.lastInsertRowId;
+}
+
+export async function removeJournal(db: Db, id: number, now = nowIso()): Promise<void> {
+  await db.runAsync('UPDATE journal SET deleted_at = ? WHERE id = ? AND deleted_at IS NULL', now, id);
+}
+
+export async function restoreJournal(db: Db, id: number): Promise<void> {
+  await db.runAsync('UPDATE journal SET deleted_at = NULL WHERE id = ?', id);
+}
+
+export async function listJournal(db: Db): Promise<Journal[]> {
+  const rows = await db.getAllAsync<JournalRow>('SELECT id, title, body, vkeys, created_at, updated_at FROM journal WHERE deleted_at IS NULL ORDER BY updated_at DESC, id DESC');
+  return rows.map(toJournal);
+}
+
 // 최근에 찾은 낱말
 export type RecentSearch = { query: string; searchedAt: string };
 
@@ -326,11 +374,18 @@ export async function chapterDoneAt(db: Db, book: number, chapter: number): Prom
   return row?.done_at ?? null;
 }
 
+/** 그 책에서 끝까지 읽은 장 번호들(장 고르기의 읽은 장 표시, 2026-12-23) */
+export async function chaptersDoneInBook(db: Db, book: number): Promise<Set<number>> {
+  await positionSettled();
+  const rows = await db.getAllAsync<{ chapter: number }>('SELECT chapter FROM reading_history WHERE book = ? AND done_at IS NOT NULL', book);
+  return new Set(rows.map((r) => r.chapter));
+}
+
 /** 지운 지 days일이 지난 기록을 실제로 지운다. */
 export async function purgeDeleted(db: Db, now = nowIso(), days = 30): Promise<number> {
   const cutoff = new Date(Date.parse(now) - days * 24 * 60 * 60 * 1000).toISOString();
   let total = 0;
-  for (const table of ['bookmarks', 'highlights', 'notes']) {
+  for (const table of ['bookmarks', 'highlights', 'notes', 'journal']) {
     const result = await db.runAsync(`DELETE FROM ${table} WHERE deleted_at IS NOT NULL AND deleted_at < ?`, cutoff);
     total += result.changes;
   }

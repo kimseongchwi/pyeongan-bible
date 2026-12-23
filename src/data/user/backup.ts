@@ -1,15 +1,17 @@
 /**
  * 기록 백업(2026-12-16). 사용자가 직접 [기록 내보내기]를 눌렀을 때만 만든다. 앱이 스스로 어디로 보내지 않는다.
- * - 담는 것: 책갈피, 형광펜, 메모, 읽은 장(장마다 읽던 절), 읽은 날, 마지막으로 읽던 위치, 통독 계획.
+ * - 담는 것: 책갈피, 형광펜, 메모, 묵상 노트, 읽은 장(장마다 읽던 절), 읽은 날, 마지막으로 읽던 위치, 통독 계획.
  * - 담지 않는 것: 지운 기록, 화면·목소리 설정, 최근에 찾은 낱말.
  * - 되살리기는 합치기다. 휴대폰에 있는 기록은 지우지 않는다.
- *   같은 절에 책갈피·형광펜이 이미 있으면 그대로 두고, 메모·읽은 장·읽던 위치는 더 나중 것을 남긴다. 통독 계획은 없을 때만 넣는다.
+ *   같은 절에 책갈피·형광펜이 이미 있으면 그대로 두고, 메모·읽은 장·읽던 위치는 더 나중 것을 남긴다. 묵상 노트는 처음 쓴 때가 같으면 같은 노트로 보고 더 나중에 고친 것을 남긴다. 통독 계획은 없을 때만 넣는다.
  */
 import type { Db } from '../db.ts';
+import { packVkeys, unpackVkeys } from './records.ts';
 
 export const BACKUP_APP = 'pyeongan-bible';
 /** 2(2026-12-22): 읽은 기록에 끝까지 읽은 때(doneAt)를 담는다. 1의 파일은 연 장을 끝까지 읽은 것으로 되살린다. */
-export const BACKUP_VERSION = 2;
+/** 3(2026-12-23): 묵상 노트(journal)를 담는다. */
+export const BACKUP_VERSION = 3;
 /** 너무 큰 파일은 읽지 않는다(글자 수). 메모 수천 개를 담아도 이보다 훨씬 작다. */
 export const BACKUP_MAX_CHARS = 20_000_000;
 
@@ -22,13 +24,14 @@ export type Backup = {
   bookmarks: { vkey: number; createdAt: string }[];
   highlights: { vkey: number; color: Color; createdAt: string }[];
   notes: { vkey: number; body: string; createdAt: string; updatedAt: string }[];
+  journal: { title: string; body: string; vkeys: number[]; createdAt: string; updatedAt: string }[];
   history: { book: number; chapter: number; readAt: string; vkey: number | null; doneAt: string | null }[];
   days: string[];
   position: { vkey: number; updatedAt: string } | null;
   plan: { plan: string; startedAt: string } | null;
 };
 
-export type BackupCounts = { bookmarks: number; highlights: number; notes: number };
+export type BackupCounts = { bookmarks: number; highlights: number; notes: number; journal: number };
 
 export async function exportBackup(db: Db, now = new Date().toISOString()): Promise<Backup> {
   const position = await db.getFirstAsync<{ vkey: number; updatedAt: string }>('SELECT vkey, updated_at AS updatedAt FROM reading_position WHERE id = 1');
@@ -40,6 +43,11 @@ export async function exportBackup(db: Db, now = new Date().toISOString()): Prom
     bookmarks: await db.getAllAsync('SELECT vkey, created_at AS createdAt FROM bookmarks WHERE deleted_at IS NULL ORDER BY id'),
     highlights: await db.getAllAsync('SELECT vkey, color, created_at AS createdAt FROM highlights WHERE deleted_at IS NULL ORDER BY id'),
     notes: await db.getAllAsync('SELECT vkey, body, created_at AS createdAt, updated_at AS updatedAt FROM notes WHERE deleted_at IS NULL ORDER BY id'),
+    journal: (
+      await db.getAllAsync<{ title: string; body: string; vkeys: string; createdAt: string; updatedAt: string }>(
+        'SELECT title, body, vkeys, created_at AS createdAt, updated_at AS updatedAt FROM journal WHERE deleted_at IS NULL ORDER BY id',
+      )
+    ).map((j) => ({ ...j, vkeys: unpackVkeys(j.vkeys) })),
     history: await db.getAllAsync('SELECT book, chapter, read_at AS readAt, vkey, done_at AS doneAt FROM reading_history ORDER BY read_at'),
     days: (await db.getAllAsync<{ day: string }>('SELECT day FROM reading_days ORDER BY day')).map((r) => r.day),
     position,
@@ -48,7 +56,7 @@ export async function exportBackup(db: Db, now = new Date().toISOString()): Prom
 }
 
 /** 백업에 든 기록 수(화면에 보여 줄 때) */
-export const backupCounts = (b: Backup): BackupCounts => ({ bookmarks: b.bookmarks.length, highlights: b.highlights.length, notes: b.notes.length });
+export const backupCounts = (b: Backup): BackupCounts => ({ bookmarks: b.bookmarks.length, highlights: b.highlights.length, notes: b.notes.length, journal: b.journal.length });
 
 export class BackupError extends Error {}
 
@@ -93,6 +101,11 @@ export function parseBackup(text: string): Backup {
         ? [{ vkey: n.vkey, body: n.body, createdAt: n.createdAt, updatedAt: n.updatedAt }]
         : [],
     ),
+    journal: list(raw.journal).flatMap((j) =>
+      isObject(j) && typeof j.title === 'string' && typeof j.body === 'string' && isTime(j.createdAt) && isTime(j.updatedAt) && (j.title.trim() !== '' || j.body.trim() !== '' || list(j.vkeys).some(isVkey))
+        ? [{ title: j.title, body: j.body, vkeys: list(j.vkeys).filter(isVkey), createdAt: j.createdAt, updatedAt: j.updatedAt }]
+        : [],
+    ),
     history: list(raw.history).flatMap((h) =>
       isObject(h) && Number.isInteger(h.book) && Number.isInteger(h.chapter) && (h.book as number) >= 1 && (h.book as number) <= 66 && (h.chapter as number) >= 1 && (h.chapter as number) <= 150 && isTime(h.readAt)
         ? [{ book: h.book as number, chapter: h.chapter as number, readAt: h.readAt, vkey: isVkey(h.vkey) ? h.vkey : null, doneAt: raw.version === 1 ? h.readAt : isTime(h.doneAt) ? h.doneAt : null }]
@@ -106,7 +119,7 @@ export function parseBackup(text: string): Backup {
 
 /** 백업을 휴대폰 기록에 합친다. 새로 들어간 책갈피·형광펜·메모 수를 돌려준다. 중간에 실패하면 아무것도 바꾸지 않는다. */
 export async function importBackup(db: Db, backup: Backup): Promise<BackupCounts> {
-  const counts: BackupCounts = { bookmarks: 0, highlights: 0, notes: 0 };
+  const counts: BackupCounts = { bookmarks: 0, highlights: 0, notes: 0, journal: 0 };
   await db.execAsync('BEGIN');
   try {
     for (const b of backup.bookmarks) {
@@ -127,6 +140,16 @@ export async function importBackup(db: Db, backup: Backup): Promise<BackupCounts
       } else if (Date.parse(n.updatedAt) > Date.parse(mine.updated_at)) {
         await db.runAsync('UPDATE notes SET body = ?, updated_at = ? WHERE id = ?', n.body, n.updatedAt, mine.id);
         counts.notes += 1;
+      }
+    }
+    for (const j of backup.journal) {
+      const mine = await db.getFirstAsync<{ id: number; updated_at: string }>('SELECT id, updated_at FROM journal WHERE created_at = ? AND deleted_at IS NULL', j.createdAt);
+      if (!mine) {
+        await db.runAsync('INSERT INTO journal (title, body, vkeys, created_at, updated_at) VALUES (?, ?, ?, ?, ?)', j.title, j.body, packVkeys(j.vkeys), j.createdAt, j.updatedAt);
+        counts.journal += 1;
+      } else if (Date.parse(j.updatedAt) > Date.parse(mine.updated_at)) {
+        await db.runAsync('UPDATE journal SET title = ?, body = ?, vkeys = ?, updated_at = ? WHERE id = ?', j.title, j.body, packVkeys(j.vkeys), j.updatedAt, mine.id);
+        counts.journal += 1;
       }
     }
     for (const h of backup.history) {

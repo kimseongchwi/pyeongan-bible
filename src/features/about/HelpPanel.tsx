@@ -21,7 +21,7 @@ export function HelpPanel() {
       <Section icon="grid" title="화면 아래 메뉴">
         <AppText>• 홈: 이어 읽기, 이번 주 읽은 날, 오늘의 통독, 오늘의 말씀, 최근 기록</AppText>
         <AppText>• 성경: 성경 고르기, 책 찾기와 장·절로 바로 가기, 말씀 검색</AppText>
-        <AppText>• 기록: 형광펜·메모·책갈피 모아 보기</AppText>
+        <AppText>• 기록: 묵상 노트·형광펜·메모·책갈피 모아 보기</AppText>
         <AppText>• 더보기: 화면 설정, 목소리, 기록 백업, 도움말, 개인정보 처리방침, 이용약관, 앱 정보</AppText>
         <AppText>어느 화면에서든 왼쪽 위의 ‹(뒤로 가기)를 누르면 방금 있던 화면으로 돌아가요.</AppText>
       </Section>
@@ -47,6 +47,7 @@ export function HelpPanel() {
         <AppText>• 책갈피: 그 절을 저장해요. 다시 누르면 빠져요.</AppText>
         <AppText>• 형광펜: 노란색·초록색·파란색으로 칠해요.</AppText>
         <AppText>• 메모: 그 절에 내 생각을 적어요. 쓰는 대로 저장돼요.</AppText>
+        <AppText>• 묵상 노트: [기록] → [노트 쓰기]. 절에 매이지 않은 글을 쓰고, 함께 볼 말씀을 붙일 수 있어요.</AppText>
         <AppText>• 복사·공유: 말씀을 복사하거나 다른 앱으로 보내요.</AppText>
         <AppText>• 이 절부터 듣기: 그 절부터 소리로 읽어요.</AppText>
         <AppText>남긴 기록은 [기록]에서 모아 볼 수 있어요. 지운 뒤 10초 안에 [되돌리기]를 누르면 다시 살아나요.</AppText>
@@ -67,7 +68,7 @@ export function HelpPanel() {
 
       <Section icon="upload" title="기록 백업">
         <AppText>기록은 이 휴대폰 안에만 있어요. 휴대폰을 바꾸거나 앱을 지우면 사라져요.</AppText>
-        <AppText>[더보기] → [기록 백업] → [기록 내보내기]를 누르면 책갈피·형광펜·메모·읽은 기록이 파일 하나에 담겨요. 내 파일이나 드라이브에 두세요.</AppText>
+        <AppText>[더보기] → [기록 백업] → [기록 내보내기]를 누르면 책갈피·형광펜·메모·묵상 노트·읽은 기록이 파일 하나에 담겨요. 내 파일이나 드라이브에 두세요.</AppText>
         <AppText>새 휴대폰에서는 같은 화면의 [백업 파일에서 되살리기]로 그 파일을 고르면 돼요. 있던 기록은 지워지지 않고 합쳐져요.</AppText>
       </Section>
 

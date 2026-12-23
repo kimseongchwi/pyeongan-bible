@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 import { Image, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/ui/AppText';
-import { ListGroup, ListRow } from '@/ui/ListGroup';
+import { LINE_INSET, ListGroup, ListRow } from '@/ui/ListGroup';
 import { spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
@@ -37,9 +37,9 @@ export function AboutPanel() {
       <AppText variant="ui-caption" tone="ink-muted" style={styles.note}>
         성경 본문은 개역한글판(1961)을 바탕으로 했어요. 대한성서공회 책과 다른 곳이 있어요. 자세한 내용은 [성경 본문 출처]에서 보세요.
       </AppText>
-      <ListGroup>
-        <ListRow icon="book-open" iconTone="plain" title="성경 본문 출처" onPress={() => router.push('/source')} />
-        <ListRow icon="code" iconTone="plain" title="오픈소스 라이선스" onPress={() => router.push('/licenses')} />
+      <ListGroup inset={LINE_INSET}>
+        <ListRow icon="book-open" iconTone="line" title="성경 본문 출처" onPress={() => router.push('/source')} />
+        <ListRow icon="code" iconTone="line" title="오픈소스 라이선스" onPress={() => router.push('/licenses')} />
       </ListGroup>
       <AppText variant="ui-caption" tone="ink-muted" style={styles.center}>
         회원 가입과 광고가 없어요

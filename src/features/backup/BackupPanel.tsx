@@ -12,13 +12,13 @@ import { BackupError, backupCounts, exportBackup, importBackup, parseBackup, typ
 import { dayKey } from '@/lib/streak';
 import { AppText } from '@/ui/AppText';
 import { Card } from '@/ui/Card';
-import { GroupLabel, ListGroup, ListRow } from '@/ui/ListGroup';
+import { GroupLabel, LINE_INSET, ListGroup, ListRow } from '@/ui/ListGroup';
 import { radius, spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
 import { pickBackupFile, saveBackupFile } from './files';
 
-const countText = (c: BackupCounts) => `책갈피 ${c.bookmarks}개, 형광펜 ${c.highlights}개, 메모 ${c.notes}개`;
+const countText = (c: BackupCounts) => `책갈피 ${c.bookmarks}개, 형광펜 ${c.highlights}개, 메모 ${c.notes}개, 노트 ${c.journal}개`;
 
 const READ_ERRORS: Record<string, string> = {
   'too-large': '파일이 너무 커서 읽지 못했어요.',
@@ -63,13 +63,14 @@ export function BackupPanel() {
       if (text === null) return '';
       const added = await importBackup(user, parseBackup(text));
       await refresh();
-      return added.bookmarks + added.highlights + added.notes === 0 ? '새로 들어온 기록이 없어요. 이미 다 있어요.' : `${countText(added)}를 되살렸어요.`;
+      return added.bookmarks + added.highlights + added.notes + added.journal === 0 ? '새로 들어온 기록이 없어요. 이미 다 있어요.' : `${countText(added)}를 되살렸어요.`;
     });
 
   const stats: [string, number | undefined][] = [
     ['책갈피', mine?.bookmarks],
     ['형광펜', mine?.highlights],
     ['메모', mine?.notes],
+    ['노트', mine?.journal],
   ];
 
   return (
@@ -89,9 +90,9 @@ export function BackupPanel() {
         기록은 이 휴대폰 안에만 있어요. 휴대폰을 바꾸거나 앱을 지우기 전에 파일로 내보내 두세요.
       </AppText>
 
-      <ListGroup>
-        <ListRow icon="upload" title="기록 내보내기" sub="파일 하나에 담아요. 둘 곳은 직접 골라요." disabled={busy} onPress={() => void onExport()} />
-        <ListRow icon="download" iconTone="plain" title="백업 파일에서 되살리기" sub="지금 기록에 합쳐요. 있던 기록은 지워지지 않아요." disabled={busy} onPress={() => void onImport()} />
+      <ListGroup inset={LINE_INSET}>
+        <ListRow icon="upload" iconTone="line" title="기록 내보내기" sub="파일 하나에 담아요. 둘 곳은 직접 골라요." disabled={busy} onPress={() => void onExport()} />
+        <ListRow icon="download" iconTone="line" title="백업 파일에서 되살리기" sub="지금 기록에 합쳐요. 있던 기록은 지워지지 않아요." disabled={busy} onPress={() => void onImport()} />
       </ListGroup>
 
       {message ? (

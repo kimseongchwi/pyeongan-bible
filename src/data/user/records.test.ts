@@ -10,7 +10,7 @@ import { nodeDb } from '../testing/nodeDb.ts';
 import { MIGRATIONS, migrateUserDb, USER_DB_VERSION } from './migrations.ts';
 import {
   addBookmark, addRecentSearch, chapterBookmarks, chapterHighlights, chapterNotes, chaptersReadSince, clearRecentSearches, endPlan, getLastPosition, getNote, getPlan, restorePlan, startPlan,
-  listHighlights, listNotes, listRecentSearches, removeHighlight, removeNote, restoreHighlight, restoreNote, restoreRecentSearches, saveNote, setHighlight, getSetting, listBookmarks, listRecentChapters, purgeDeleted,
+  getJournal, listJournal, removeJournal, restoreJournal, saveJournal, listHighlights, listNotes, listRecentSearches, removeHighlight, removeNote, restoreHighlight, restoreNote, restoreRecentSearches, saveNote, setHighlight, getSetting, listBookmarks, listRecentChapters, purgeDeleted,
   removeBookmark, restoreBookmark, setLastPosition, setSetting, listReadDays, markChapterDone, unmarkChapterDone, chapterDoneAt,
 } from './records.ts';
 
@@ -230,4 +230,21 @@ test('앞 버전(5)에서 연 장은 끝까지 읽은 것으로 둔다', async (
   await db.runAsync('INSERT INTO reading_history (book, chapter, read_at, vkey) VALUES (?, ?, ?, ?)', 45, 8, '2026-12-20T09:00:00.000Z', 45008001);
   await migrateUserDb(db);
   assert.equal(await chapterDoneAt(db, 45, 8), '2026-12-20T09:00:00.000Z');
+});
+
+test('묵상 노트: 쓰는 대로 저장하고, 다 비우면 지우며, 되돌릴 수 있다', async () => {
+  const db = nodeDb();
+  await migrateUserDb(db);
+  assert.equal(await saveJournal(db, null, { title: ' ', body: '', vkeys: [] }), null);
+  const id = await saveJournal(db, null, { title: 'SAMPLE 제목', body: '', vkeys: [43003016, 43003016, 0] }, '2026-12-23T01:00:00.000Z');
+  assert.ok(id);
+  assert.deepEqual((await getJournal(db, id))?.vkeys, [43003016]);
+  await saveJournal(db, id, { title: 'SAMPLE 제목', body: '고친 글', vkeys: [] }, '2026-12-23T02:00:00.000Z');
+  assert.deepEqual((await listJournal(db)).map((j) => [j.body, j.createdAt, j.updatedAt]), [['고친 글', '2026-12-23T01:00:00.000Z', '2026-12-23T02:00:00.000Z']]);
+  await saveJournal(db, id, { title: '', body: '', vkeys: [] }, '2026-12-23T03:00:00.000Z');
+  assert.equal((await listJournal(db)).length, 0);
+  await restoreJournal(db, id);
+  assert.equal((await getJournal(db, id))?.body, '고친 글');
+  await removeJournal(db, id, '2026-12-23T04:00:00.000Z');
+  assert.equal(await purgeDeleted(db, '2027-02-01T00:00:00.000Z'), 1);
 });

@@ -51,6 +51,13 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE reading_history ADD COLUMN done_at TEXT;
   UPDATE reading_history SET done_at = read_at;
   `,
+  // 7: 묵상 노트(절에 매이지 않은 글, 2026-12-23). vkeys는 함께 볼 말씀의 구절 키를 쉼표로 이은 글(없으면 빈 글). 기기 밖으로 보내지 않는다.
+  `
+  CREATE TABLE journal (
+    id INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, vkeys TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT
+  );
+  `,
 ];
 
 export const USER_DB_VERSION = MIGRATIONS.length;

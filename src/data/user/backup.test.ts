@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { nodeDb } from '../testing/nodeDb.ts';
 import { BackupError, exportBackup, importBackup, parseBackup } from './backup.ts';
 import { migrateUserDb } from './migrations.ts';
-import { addBookmark, getLastPosition, getNote, getPlan, listBookmarks, listHighlights, listNotes, listReadDays, listRecentChapters, removeBookmark, saveNote, setHighlight, setLastPosition, startPlan } from './records.ts';
+import { addBookmark, getLastPosition, getNote, getPlan, listBookmarks, listHighlights, listNotes, listJournal, listReadDays, listRecentChapters, removeBookmark, removeJournal, saveJournal, saveNote, setHighlight, setLastPosition, startPlan } from './records.ts';
 
 async function freshDb() {
   const db = nodeDb();
@@ -21,6 +21,9 @@ async function filled() {
   await removeBookmark(db, gone, '2026-12-02T01:00:00.000Z');
   await setHighlight(db, 43003016, 'green', '2026-12-01T02:00:00.000Z');
   await saveNote(db, 43003016, '옛 휴대폰에서 쓴 메모', '2026-12-10T03:00:00.000Z');
+  await saveJournal(db, null, { title: 'SAMPLE 노트', body: '옛 휴대폰에서 쓴 노트', vkeys: [43003016] }, '2026-12-11T03:00:00.000Z');
+  const goneNote = await saveJournal(db, null, { title: '지울 노트', body: '', vkeys: [] }, '2026-12-11T04:00:00.000Z');
+  await removeJournal(db, goneNote as number, '2026-12-11T05:00:00.000Z');
   await setLastPosition(db, 43003016, '2026-12-10T03:00:00.000Z');
   await startPlan(db, 'nt-3m', '2026-12-01T00:00:00.000Z');
   return db;
@@ -30,10 +33,11 @@ test('내보낸 백업을 새 휴대폰에 되살리면 기록이 그대로 온�
   const text = JSON.stringify(await exportBackup(await filled(), '2026-12-16T00:00:00.000Z'));
   const fresh = await freshDb();
   const counts = await importBackup(fresh, parseBackup(text));
-  assert.deepEqual(counts, { bookmarks: 1, highlights: 1, notes: 1 });
+  assert.deepEqual(counts, { bookmarks: 1, highlights: 1, notes: 1, journal: 1 });
   assert.deepEqual((await listBookmarks(fresh)).map((b) => b.vkey), [43003016]);
   assert.equal((await listHighlights(fresh))[0].color, 'green');
   assert.equal((await getNote(fresh, 43003016))?.body, '옛 휴대폰에서 쓴 메모');
+  assert.deepEqual((await listJournal(fresh)).map((j) => [j.title, j.body, j.vkeys, j.createdAt]), [['SAMPLE 노트', '옛 휴대폰에서 쓴 노트', [43003016], '2026-12-11T03:00:00.000Z']]);
   assert.equal((await getLastPosition(fresh))?.vkey, 43003016);
   assert.equal((await getPlan(fresh))?.plan, 'nt-3m');
   assert.equal((await listReadDays(fresh)).size, 1);
@@ -49,9 +53,10 @@ test('두 번 되살려도 겹쳐 쌓이지 않는다', async () => {
   const backup = parseBackup(JSON.stringify(await exportBackup(await filled())));
   const fresh = await freshDb();
   await importBackup(fresh, backup);
-  assert.deepEqual(await importBackup(fresh, backup), { bookmarks: 0, highlights: 0, notes: 0 });
+  assert.deepEqual(await importBackup(fresh, backup), { bookmarks: 0, highlights: 0, notes: 0, journal: 0 });
   assert.equal((await listBookmarks(fresh)).length, 1);
   assert.equal((await listNotes(fresh)).length, 1);
+  assert.equal((await listJournal(fresh)).length, 1);
 });
 
 test('합치기: 휴대폰에 있는 기록은 지우지 않고, 메모는 더 나중 것을 남긴다', async () => {
@@ -105,4 +110,17 @@ test('끝까지 읽은 때를 백업에 담고, 옛 백업(1)의 연 장은 끝�
     }),
   );
   assert.deepEqual(now.history.map((h) => h.doneAt), [null, '2026-12-01T02:00:00.000Z']);
+});
+
+test('묵상 노트 합치기: 처음 쓴 때가 같으면 더 나중에 고친 것을 남기고, 옛 백업(노트 없음)도 읽는다', async () => {
+  const old = await filled();
+  const backup = parseBackup(JSON.stringify(await exportBackup(old)));
+  const phone = await freshDb();
+  await importBackup(phone, backup);
+  const id = (await listJournal(phone))[0].id;
+  await saveJournal(phone, id, { title: 'SAMPLE 노트', body: '새 휴대폰에서 고친 노트', vkeys: [] }, '2026-12-20T00:00:00.000Z');
+  assert.equal((await importBackup(phone, backup)).journal, 0);
+  assert.equal((await listJournal(phone))[0].body, '새 휴대폰에서 고친 노트');
+  const v2 = parseBackup(JSON.stringify({ app: 'pyeongan-bible', version: 2, exportedAt: '2026-12-22T00:00:00.000Z' }));
+  assert.deepEqual(v2.journal, []);
 });
