@@ -1,4 +1,4 @@
-/** 더보기 탭(2안 ⑭, 2026-12-22): 설정 목록. 읽기와 듣기·내 기록·도움·정보로 묶고 줄 오른쪽에 지금 값을 작게 보여 준다. 주소는 /settings 그대로다. */
+/** 더보기 탭(2안 ⑭, 2026-12-22): 설정 목록. 설정 / 도움과 정보 두 묶음이고, 색 칸 없이 선 아이콘과 보통 굵기 글씨다(나안 ㊱, 2026-12-23). 줄 오른쪽에 지금 값을 작게 보여 준다. 주소는 /settings 그대로다. */
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet } from 'react-native';
@@ -8,7 +8,7 @@ import { formatRate } from '@/lib/speechRate';
 import { voiceLabel } from '@/lib/voices';
 import { useDisplaySettings } from '@/stores/displaySettings';
 import { AppText } from '@/ui/AppText';
-import { GroupLabel, ListGroup, ListRow } from '@/ui/ListGroup';
+import { GroupLabel, LINE_INSET, ListGroup, ListRow } from '@/ui/ListGroup';
 import { readMetrics } from '@/ui/scale';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { spacing } from '@/ui/tokens';
@@ -27,25 +27,19 @@ export default function Settings() {
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
       <ScreenHeader title="더보기" />
       <ScrollView contentContainerStyle={styles.page}>
-        <GroupLabel>읽기와 듣기</GroupLabel>
-        <ListGroup>
-          <ListRow icon="type" title="화면 설정" value={`${readFont === 'serif' ? '명조' : '고딕'} · ${readMetrics(readStep, lineSpacing).fontSize}`} onPress={() => router.push('/display')} />
-          <ListRow icon="mic" title="목소리" value={`${voiceLabel(voice)} · ${formatRate(rate)}`} onPress={() => router.push('/voice')} />
+        <GroupLabel>설정</GroupLabel>
+        <ListGroup inset={LINE_INSET}>
+          <ListRow icon="type" iconTone="line" title="화면 설정" value={`${readFont === 'serif' ? '명조' : '고딕'} · ${readMetrics(readStep, lineSpacing).fontSize}`} onPress={() => router.push('/display')} />
+          <ListRow icon="mic" iconTone="line" title="목소리" value={`${voiceLabel(voice)} · ${formatRate(rate)}`} onPress={() => router.push('/voice')} />
+          <ListRow icon="upload" iconTone="line" title="기록 백업" onPress={() => router.push('/backup')} />
         </ListGroup>
-        <GroupLabel>내 기록</GroupLabel>
-        <ListGroup>
-          <ListRow icon="upload" title="기록 백업" sub="파일로 내보내고 되살리기" onPress={() => router.push('/backup')} />
-        </ListGroup>
-        <GroupLabel>도움</GroupLabel>
-        <ListGroup>
-          <ListRow icon="help-circle" iconTone="plain" title="도움말" onPress={() => router.push('/help')} />
-          <ListRow icon="message-circle" iconTone="plain" title="자주 묻는 질문" onPress={() => router.push('/faq')} />
-        </ListGroup>
-        <GroupLabel>정보</GroupLabel>
-        <ListGroup>
-          <ListRow icon="shield" iconTone="plain" title="개인정보 처리방침" onPress={() => router.push('/privacy')} />
-          <ListRow icon="file-text" iconTone="plain" title="이용약관" onPress={() => router.push('/terms')} />
-          <ListRow icon="info" iconTone="plain" title="앱 정보" value={version ? `버전 ${version}` : undefined} onPress={() => router.push('/about')} />
+        <GroupLabel>도움과 정보</GroupLabel>
+        <ListGroup inset={LINE_INSET}>
+          <ListRow icon="help-circle" iconTone="line" title="도움말" onPress={() => router.push('/help')} />
+          <ListRow icon="message-circle" iconTone="line" title="자주 묻는 질문" onPress={() => router.push('/faq')} />
+          <ListRow icon="shield" iconTone="line" title="개인정보 처리방침" onPress={() => router.push('/privacy')} />
+          <ListRow icon="file-text" iconTone="line" title="이용약관" onPress={() => router.push('/terms')} />
+          <ListRow icon="info" iconTone="line" title="앱 정보" value={version ? `버전 ${version}` : undefined} onPress={() => router.push('/about')} />
         </ListGroup>
         <AppText variant="ui-caption" tone="ink-muted" style={styles.foot}>
           평안성경 · 개역한글판
