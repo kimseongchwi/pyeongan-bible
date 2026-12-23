@@ -1,10 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
-  <rect width="1024" height="500" fill="#6b3e1d"/>
-  <svg x="70" y="90" width="320" height="320" viewBox="0 0 1024 1024"><g fill="#e0b07a"><rect x="491" y="196" width="42" height="168" rx="10"/><rect x="448" y="238" width="128" height="40" rx="10"/></g>
-  <path d="M512 400 C 446 364 344 356 252 380 L 252 720 C 344 698 446 708 512 760 Z" fill="#fbf8f1"/><path d="M512 400 C 578 364 680 356 772 380 L 772 720 C 680 698 578 708 512 760 Z" fill="#fbf8f1"/>
-  <path d="M512 404 L512 756" stroke="#6b3e1d" stroke-width="10" stroke-linecap="round"/>
-  <g stroke="#d8c6aa" stroke-width="10" stroke-linecap="round"><path d="M300 456 L466 470"/><path d="M300 512 L466 526"/><path d="M300 568 L466 582"/><path d="M300 624 L430 636"/><path d="M724 456 L558 470"/><path d="M724 512 L558 526"/><path d="M724 568 L558 582"/><path d="M724 624 L594 636"/></g></svg>
-  <text x="440" y="235" font-family="'Malgun Gothic','Noto Sans KR',sans-serif" font-weight="700" font-size="92" fill="#fbf8f1">평안성경</text>
-  <text x="442" y="305" font-family="'Malgun Gothic','Noto Sans KR',sans-serif" font-size="34" fill="#e0b07a">큰 글씨로 편하게 읽고 듣는</text>
-  <text x="442" y="352" font-family="'Malgun Gothic','Noto Sans KR',sans-serif" font-size="34" fill="#e0b07a">개역한글 성경</text>
+  <!-- 스토어 그래픽 이미지(1024×500). 앱 아이콘과 같은 파란 바탕과 흰 선(2026-12-23). PNG는 docs/store/feature-graphic.png -->
+  <defs>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="200" y1="-140" x2="820" y2="640"><stop offset="0" stop-color="#4f78ff"/><stop offset="0.45" stop-color="#2f5bea"/><stop offset="1" stop-color="#1e3fb8"/></linearGradient>
+  </defs>
+  <rect width="1024" height="500" fill="url(#bg)"/>
+  <circle cx="232" cy="250" r="300" fill="#ffffff" opacity="0.06"/>
+  <g transform="translate(232 250) scale(13.2) translate(-12 -9.05)" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5z"/><path d="M12 -0.9v19.9"/><path d="M9.7 1.6h4.6"/></g>
+  <text x="452" y="238" font-family="'Malgun Gothic','Noto Sans KR',sans-serif" font-weight="700" font-size="96" letter-spacing="-2" fill="#ffffff">평안성경</text>
+  <text x="456" y="306" font-family="'Malgun Gothic','Noto Sans KR',sans-serif" font-size="36" fill="#dbe5ff">편하게 읽고 듣는 개역한글 성경</text>
+  <text x="456" y="362" font-family="'Malgun Gothic','Noto Sans KR',sans-serif" font-size="26" fill="#b9caff">광고·가입 없이 바로</text>
 </svg>
