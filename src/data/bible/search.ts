@@ -14,27 +14,43 @@ export function searchTerms(query: string): string[] {
   return query.normalize('NFC').trim().split(/\s+/).filter(Boolean);
 }
 
-function where(terms: string[], testament: Testament): { sql: string; params: (string | number)[] } {
+function where(terms: string[], testament: Testament, book?: number): { sql: string; params: (string | number)[] } {
   const parts = terms.map(() => 'instr(text, ?) > 0');
   const params: (string | number)[] = [...terms];
   if (testament === 'ot') parts.push('vkey < 40000000');
   if (testament === 'nt') parts.push('vkey >= 40000000');
+  if (book) {
+    parts.push('vkey BETWEEN ? AND ?');
+    params.push(book * 1_000_000, book * 1_000_000 + 999_999);
+  }
   return { sql: parts.join(' AND '), params };
 }
 
-export async function countVerses(db: Db, query: string, testament: Testament = 'all'): Promise<number> {
+/** book을 주면 그 책 안에서만 센다. */
+export async function countVerses(db: Db, query: string, testament: Testament = 'all', book?: number): Promise<number> {
   const terms = searchTerms(query);
   if (terms.length === 0) return 0;
-  const w = where(terms, testament);
+  const w = where(terms, testament, book);
   const row = await db.getFirstAsync<{ n: number }>(`SELECT count(*) AS n FROM verses WHERE omitted = 0 AND ${w.sql}`, ...w.params);
   return row?.n ?? 0;
 }
 
-/** 성경 순서대로 limit개씩 */
-export async function searchVerses(db: Db, query: string, testament: Testament = 'all', limit = 50, offset = 0): Promise<SearchHit[]> {
+/** 책마다 찾은 구절 수(성경 순서, 하나도 없는 책은 뺀다). 결과를 책으로 좁히는 칸에 쓴다(2026-12-23). */
+export async function countByBook(db: Db, query: string, testament: Testament = 'all'): Promise<{ book: number; count: number }[]> {
   const terms = searchTerms(query);
   if (terms.length === 0) return [];
   const w = where(terms, testament);
+  return db.getAllAsync<{ book: number; count: number }>(
+    `SELECT vkey / 1000000 AS book, count(*) AS count FROM verses WHERE omitted = 0 AND ${w.sql} GROUP BY vkey / 1000000 ORDER BY book`,
+    ...w.params,
+  );
+}
+
+/** 성경 순서대로 limit개씩. book을 주면 그 책 안에서만 찾는다. */
+export async function searchVerses(db: Db, query: string, testament: Testament = 'all', limit = 50, offset = 0, book?: number): Promise<SearchHit[]> {
+  const terms = searchTerms(query);
+  if (terms.length === 0) return [];
+  const w = where(terms, testament, book);
   return db.getAllAsync<SearchHit>(
     `SELECT vkey, label, text FROM verses WHERE omitted = 0 AND ${w.sql} ORDER BY vkey LIMIT ? OFFSET ?`,
     ...w.params,

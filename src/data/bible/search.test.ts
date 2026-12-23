@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 
 import { nodeDb } from '../testing/nodeDb.ts';
-import { countVerses, searchTerms, searchVerses } from './search.ts';
+import { countByBook, countVerses, searchTerms, searchVerses } from './search.ts';
 
 const db = nodeDb('assets/db/bible.db', true);
 after(() => db.close());
@@ -52,4 +52,17 @@ test('나눠 가져오기(더 보기)', async () => {
   const second = await searchVerses(db, '사랑', 'all', 10, 10);
   assert.equal(first.length, 10);
   assert.ok(second[0].vkey > first[9].vkey);
+});
+
+test('책마다 찾은 수를 세고, 책 하나로 좁혀 찾는다', async () => {
+
+  const byBook = await countByBook(db, '독생자');
+  assert.equal(byBook.reduce((sum, r) => sum + r.count, 0), await countVerses(db, '독생자'));
+  assert.ok(byBook.every((r, i) => r.count > 0 && (i === 0 || byBook[i - 1].book < r.book)));
+  const john = byBook.find((r) => r.book === 43);
+  assert.ok(john);
+  const hits = await searchVerses(db, '독생자', 'all', 500, 0, 43);
+  assert.equal(hits.length, john.count);
+  assert.equal(await countVerses(db, '독생자', 'all', 43), john.count);
+  assert.ok(hits.every((h) => Math.floor(h.vkey / 1_000_000) === 43));
 });

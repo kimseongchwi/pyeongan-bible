@@ -1,6 +1,6 @@
 /**
  * 홈(2안 ①, 2026-12-22에 '오늘'에서 이름을 바꿈): 이어 읽기를 크게(파란 카드), 이번 주 읽은 날과 오늘의 통독은 반 칸씩, 그 아래 오늘의 말씀.
- * 그 아래 최근 기록: 가장 최근에 남긴 형광펜·메모·책갈피 3개(2026-12-22). 누르면 그 절(메모는 메모 화면), [모두 보기]는 기록 탭.
+ * 그 아래 최근 기록: 가장 최근에 남긴 묵상 노트·형광펜·메모·책갈피 3개(2026-12-22, 노트는 2026-12-23). 누르면 그 절(메모는 메모 화면, 노트는 노트 화면), [모두 보기]는 기록 탭.
  * 이번 주 카드에는 이번 주에 읽은 날 수와 장 수, 통독 카드에는 전체 진행(%)과 며칠째인지도 쓴다.
  * 이어 읽기 카드의 [듣기]는 읽던 절부터 소리로 읽는다(본문을 열면서 시작). 성경·기록·더보기는 아래 탭 바로 간다.
  */
@@ -11,7 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { findVerse, getChapter } from '@/data/bible/queries';
 import { useBibleDb, useUserDb } from '@/data/DataProvider';
-import { addBookmark, chaptersReadSince, getLastPosition, getPlan, listBookmarks, listHighlights, listNotes, listReadDays, removeBookmark, type HighlightColor } from '@/data/user/records';
+import { addBookmark, chaptersReadSince, getLastPosition, getPlan, listBookmarks, listHighlights, listJournal, listNotes, listReadDays, removeBookmark, type HighlightColor } from '@/data/user/records';
 import { openChapter } from '@/features/reader/routes';
 import { readTitle } from '@/lib/chapterNav';
 import { dailyVerse } from '@/lib/dailyVerse';
@@ -31,10 +31,10 @@ import { Icon, type IconName } from '@/ui/Icon';
 
 type Last = { book: number; chapter: number; verse: number; verses: number };
 type TodayPlan = { title: string; portion: string; done: number; total: number; /** 계획 전체에서 읽은 만큼(%) */ percent: number; /** 시작한 지 며칠째 */ day: number };
-type RecordKind = 'highlight' | 'note' | 'bookmark';
-type RecentRecord = { kind: RecordKind; id: number; vkey: number; where: string; text: string; at: string; color?: HighlightColor; note?: string };
-const KIND_NAMES: Record<RecordKind, string> = { highlight: '형광펜', note: '메모', bookmark: '책갈피' };
-const KIND_ICONS: Record<RecordKind, IconName> = { highlight: 'edit-3', note: 'edit', bookmark: 'bookmark' };
+type RecordKind = 'journal' | 'highlight' | 'note' | 'bookmark';
+type RecentRecord = { kind: RecordKind; id: number; vkey: number; where: string; text: string; at: string; color?: HighlightColor; note?: string; title?: string };
+const KIND_NAMES: Record<RecordKind, string> = { journal: '노트', highlight: '형광펜', note: '메모', bookmark: '책갈피' };
+const KIND_ICONS: Record<RecordKind, IconName> = { journal: 'edit', highlight: 'edit-3', note: 'file-text', bookmark: 'bookmark' };
 const RECENT_COUNT = 3;
 type Daily = { vkey: number; where: string; text: string; shareText: string; bookmarkId: number | null };
 
@@ -92,8 +92,9 @@ export default function Today() {
           });
         }
 
-        const [marks, hls, notes] = await Promise.all([listBookmarks(user), listHighlights(user), listNotes(user)]);
-        const newest = [
+        const [marks, hls, notes, journal] = await Promise.all([listBookmarks(user), listHighlights(user), listNotes(user), listJournal(user)]);
+        const newest: Omit<RecentRecord, 'where' | 'text'>[] = [
+          ...journal.map((j) => ({ kind: 'journal' as const, id: j.id, vkey: 0, at: j.updatedAt, title: j.title.trim(), note: j.body.trim() })),
           ...hls.map((h) => ({ kind: 'highlight' as const, id: h.id, vkey: h.vkey, at: h.createdAt, color: h.color })),
           ...notes.map((n) => ({ kind: 'note' as const, id: n.id, vkey: n.vkey, at: n.updatedAt, note: n.body })),
           ...marks.map((b) => ({ kind: 'bookmark' as const, id: b.id, vkey: b.vkey, at: b.createdAt })),
@@ -103,6 +104,7 @@ export default function Today() {
         setRecent(
           await Promise.all(
             newest.map(async (r) => {
+              if (r.kind === 'journal') return { ...r, where: r.title || '묵상 노트', text: '' };
               const at = fromVkey(r.vkey);
               const verse = await findVerse(bible, at);
               return { ...r, where: verseRef(at.book, at.chapter, verse?.label ?? String(at.verse)), text: verse?.text ?? '' };
@@ -151,6 +153,7 @@ export default function Today() {
   };
 
   const openRecord = (r: RecentRecord) => {
+    if (r.kind === 'journal') return router.push({ pathname: '/note/[id]', params: { id: String(r.id) } });
     if (r.kind === 'note') return router.push({ pathname: '/memo/[vkey]', params: { vkey: String(r.vkey), from: '/' } });
     const at = fromVkey(r.vkey);
     openChapter(at.book, at.chapter, at.verse, { from: '/' });
@@ -321,7 +324,7 @@ export default function Today() {
             </View>
             {recent.length === 0 ? (
               <AppText tone="ink-muted" style={styles.recentEmpty}>
-                본문에서 절을 누르면 형광펜·메모·책갈피를 남길 수 있어요.
+                본문에서 절을 누르면 형광펜·메모·책갈피를 남길 수 있어요. 묵상 노트는 [기록]에서 써요.
               </AppText>
             ) : (
               recent.map((r, i) => (
@@ -329,11 +332,11 @@ export default function Today() {
                   key={`${r.kind}:${r.id}`}
                   accessibilityRole="button"
                   accessibilityLabel={`${KIND_NAMES[r.kind]}, ${r.where}, ${relativeDay(r.at)}. ${r.note ?? r.text}`}
-                  accessibilityHint={r.kind === 'note' ? '누르면 메모를 열어요' : '누르면 그 절을 열어요'}
+                  accessibilityHint={r.kind === 'journal' ? '누르면 노트를 열어요' : r.kind === 'note' ? '누르면 메모를 열어요' : '누르면 그 절을 열어요'}
                   onPress={() => openRecord(r)}
                   style={({ pressed }) => [styles.record, i > 0 ? { borderTopWidth: 1, borderTopColor: c.line } : null, { opacity: pressed ? 0.7 : 1 }]}>
-                  <View style={[styles.recordIcon, { backgroundColor: r.kind === 'highlight' ? c[`hl-${r.color ?? 'yellow'}`] : r.kind === 'note' ? c['primary-soft'] : c.sepia }]}>
-                    <Icon name={KIND_ICONS[r.kind]} size={18} color={r.kind === 'note' ? c.focus : c.ink} />
+                  <View style={[styles.recordIcon, { backgroundColor: r.kind === 'highlight' ? c[`hl-${r.color ?? 'yellow'}`] : r.kind === 'note' || r.kind === 'journal' ? c['primary-soft'] : c.sepia }]}>
+                    <Icon name={KIND_ICONS[r.kind]} size={18} color={r.kind === 'note' || r.kind === 'journal' ? c.focus : c.ink} />
                   </View>
                   <View style={styles.grow}>
                     <View style={styles.between}>
@@ -343,7 +346,7 @@ export default function Today() {
                       </AppText>
                     </View>
                     <AppText variant="ui-caption" tone="ink-muted" numberOfLines={2} style={styles.recordText}>
-                      {r.kind === 'highlight' ? <Text style={{ backgroundColor: c[`hl-${r.color ?? 'yellow'}`], color: c.ink }}>{r.text}</Text> : r.kind === 'note' ? r.note : r.text}
+                      {r.kind === 'highlight' ? <Text style={{ backgroundColor: c[`hl-${r.color ?? 'yellow'}`], color: c.ink }}>{r.text}</Text> : r.kind === 'note' || r.kind === 'journal' ? r.note : r.text}
                     </AppText>
                   </View>
                 </Pressable>
@@ -394,5 +397,5 @@ const styles = StyleSheet.create({
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing['space-2'] },
   grow: { flex: 1 },
   actions: { flexDirection: 'row', gap: spacing['space-2'] },
-  small: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 40, paddingHorizontal: spacing['space-3'] + 2, borderRadius: 20 },
+  small: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: spacing['space-3'] + 2, borderRadius: 22 },
 });

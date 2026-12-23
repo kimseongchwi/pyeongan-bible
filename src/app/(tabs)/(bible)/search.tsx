@@ -14,7 +14,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { countVerses, searchTerms, searchVerses, type SearchHit, type Testament } from '@/data/bible/search';
+import { countByBook, searchTerms, searchVerses, type SearchHit, type Testament } from '@/data/bible/search';
 import { useBibleDb, useUserDb } from '@/data/DataProvider';
 import { addRecentSearch, clearRecentSearches, listRecentSearches, restoreRecentSearches, type RecentSearch } from '@/data/user/records';
 import { goBack, openBook, openChapter } from '@/features/reader/routes';
@@ -44,7 +44,8 @@ const TYPING_PAUSE = 300;
 /** 처음 쓸 때 눌러 볼 낱말. 개역한글 본문에 많이 나오는 낱말이다. */
 const EXAMPLE_WORDS = ['사랑', '평안', '목자', '믿음'];
 
-type Result = { query: string; testament: Testament; total: number; hits: SearchHit[] };
+/** book: 결과를 좁힌 책(없으면 null). byBook: 책마다 찾은 구절 수. all: 좁히기 전 전체 수. */
+type Result = { query: string; testament: Testament; book: number | null; total: number; all: number; byBook: { book: number; count: number }[]; hits: SearchHit[] };
 
 export default function Search() {
   const { c } = useTheme();
@@ -52,6 +53,8 @@ export default function Search() {
   const user = useUserDb();
   const [query, setQuery] = useState('');
   const [testament, setTestament] = useState<Testament>('all');
+  /** 결과를 좁힐 책. 낱말이나 범위를 바꾸면 푼다. */
+  const [book, setBook] = useState<number | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [message, setMessage] = useState('');
   const [recent, setRecent] = useState<RecentSearch[]>([]);
@@ -67,10 +70,12 @@ export default function Search() {
   );
 
   const search = useCallback(
-    async (q: string, t: Testament) => {
+    async (q: string, t: Testament, b: number | null = null) => {
       const id = ++seq.current;
-      const [total, hits] = await Promise.all([countVerses(bible, q, t), searchVerses(bible, q, t, PAGE, 0)]);
-      if (id === seq.current) setResult({ query: q, testament: t, total, hits });
+      const [byBook, hits] = await Promise.all([countByBook(bible, q, t), searchVerses(bible, q, t, PAGE, 0, b ?? undefined)]);
+      const all = byBook.reduce((sum, r) => sum + r.count, 0);
+      const total = b === null ? all : (byBook.find((r) => r.book === b)?.count ?? 0);
+      if (id === seq.current) setResult({ query: q, testament: t, book: b, total, all, byBook, hits });
     },
     [bible],
   );
@@ -82,6 +87,7 @@ export default function Search() {
     if (terms.length === 0) return setMessage('찾을 낱말을 넣어 주세요.');
     if (terms.every((w) => w.length < 2)) return setMessage('한 글자로는 너무 많이 나와요. 두 글자 이상 넣어 주세요.');
     setMessage('');
+    setBook(null);
     await search(q, t);
     await addRecentSearch(user, q);
     await loadRecent();
@@ -99,11 +105,12 @@ export default function Search() {
     setResult(null);
     setMessage('');
     setTestament('all');
+    setBook(null);
   };
 
   const more = async () => {
     if (!result) return;
-    const next = await searchVerses(bible, result.query, result.testament, PAGE, result.hits.length);
+    const next = await searchVerses(bible, result.query, result.testament, PAGE, result.hits.length, result.book ?? undefined);
     setResult({ ...result, hits: [...result.hits, ...next] });
   };
 
@@ -119,9 +126,9 @@ export default function Search() {
 
   useEffect(() => {
     if (!auto) return;
-    const timer = setTimeout(() => void search(trimmed, testament), TYPING_PAUSE);
+    const timer = setTimeout(() => void search(trimmed, testament, book), TYPING_PAUSE);
     return () => clearTimeout(timer);
-  }, [auto, trimmed, testament, search]);
+  }, [auto, trimmed, testament, book, search]);
 
   const openJump = () => jump && openChapter(jump.book, jump.chapter, jump.verse, { from: '/search' });
 
@@ -142,7 +149,10 @@ export default function Search() {
             <TextField
               accessibilityLabel="찾을 낱말"
               value={query}
-              onChangeText={setQuery}
+              onChangeText={(t) => {
+                setQuery(t);
+                setBook(null);
+              }}
               onSubmitEditing={submit}
               returnKeyType="search"
               placeholder="예: 사랑, 요한, 요3:16"
@@ -302,6 +312,7 @@ export default function Search() {
               value={testament}
               onChange={(t) => {
                 setTestament(t);
+                setBook(null);
                 void search(shown.query, t);
               }}
               options={[
@@ -310,6 +321,34 @@ export default function Search() {
                 { value: 'nt', label: '신약' },
               ]}
             />
+            {/* 찾은 구절이 여러 책에 걸쳐 있으면 책으로 좁힐 수 있다(2026-12-23). */}
+            {shown.byBook.length > 1 ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" accessibilityLabel="책으로 좁히기" style={styles.bookScroll} contentContainerStyle={styles.bookChips}>
+                <Chip
+                  role="tab"
+                  label={`모든 책 ${shown.all.toLocaleString('ko-KR')}`}
+                  accessibilityLabel={`모든 책, ${shown.all}개`}
+                  selected={shown.book === null}
+                  onPress={() => {
+                    setBook(null);
+                    void search(shown.query, shown.testament, null);
+                  }}
+                />
+                {shown.byBook.map((r) => (
+                  <Chip
+                    key={r.book}
+                    role="tab"
+                    label={`${BOOKS[r.book - 1].name} ${r.count}`}
+                    accessibilityLabel={`${BOOKS[r.book - 1].name}, ${r.count}개`}
+                    selected={shown.book === r.book}
+                    onPress={() => {
+                      setBook(r.book);
+                      void search(shown.query, shown.testament, r.book);
+                    }}
+                  />
+                ))}
+              </ScrollView>
+            ) : null}
             {shown.total === 0 ? (
               <EmptyState icon="search" title="찾은 구절이 없어요" body="낱말을 줄이거나 범위를 ‘전체’로 바꿔 보세요.">
                 {shown.testament !== 'all' ? (
@@ -326,7 +365,7 @@ export default function Search() {
               </EmptyState>
             ) : (
               <>
-                <GroupLabel>{`‘${shown.query}’ 찾은 구절 ${shown.total.toLocaleString('ko-KR')}개 · 성경 순서`}</GroupLabel>
+                <GroupLabel>{`‘${shown.query}’ ${shown.book === null ? '' : `${BOOKS[shown.book - 1].name}에서 `}찾은 구절 ${shown.total.toLocaleString('ko-KR')}개 · 성경 순서`}</GroupLabel>
                 <ListGroup inset={16}>
                   {shown.hits.map((hit) => {
                     const { book, chapter, verse } = fromVkey(hit.vkey);
@@ -389,6 +428,9 @@ const styles = StyleSheet.create({
   section: { gap: spacing['space-2'] },
   row: { flexDirection: 'row', gap: spacing['space-2'] },
   between: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  // 책 칸은 화면 끝까지 밀려 나가게 좌우 여백을 뺀다.
+  bookScroll: { marginHorizontal: -spacing.gutter },
+  bookChips: { gap: spacing['space-2'], paddingHorizontal: spacing.gutter, paddingVertical: 4 },
   textButton: { minHeight: 28, justifyContent: 'flex-end', paddingHorizontal: spacing['space-1'] },
   bold: { fontWeight: '700' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing['space-2'] },

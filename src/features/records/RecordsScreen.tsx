@@ -3,6 +3,7 @@
  * - 오른쪽 아래 [노트 쓰기]로 절에 매이지 않은 묵상 노트를 쓴다(2026-12-23). 노트 카드를 누르면 그 노트를 연다.
  * - 지우기는 확인 창 없이 바로 지우고, 10초 동안 [되돌리기]를 보여 준다. 지운 기록은 30일 뒤 실제로 지운다(화면에는 따로 알리지 않는다).
  * - 책갈피·형광펜을 누르면 그 절을, 메모를 누르면 메모 쓰기 화면을 연다.
+ * - 머리글의 돋보기로 기록에서 찾는다: 책 이름·장절("요한복음 3"), 본문·메모·노트의 낱말. 치는 대로 거른다(2026-12-23).
  * - 이 탭으로 돌아올 때마다 목록을 새로 읽는다(본문에서 기록을 남기고 왔을 수 있다).
  */
 import { router, useFocusEffect } from 'expo-router';
@@ -37,6 +38,8 @@ import { Card } from '@/ui/Card';
 import { EmptyState } from '@/ui/EmptyState';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { size, spacing } from '@/ui/tokens';
+import { IconButton } from '@/ui/IconButton';
+import { TextField } from '@/ui/TextField';
 import { UndoSnackbar } from '@/ui/UndoSnackbar';
 import { useTheme } from '@/ui/useTheme';
 import { Icon, type IconName } from '@/ui/Icon';
@@ -70,6 +73,9 @@ export function RecordsScreen() {
   const [items, setItems] = useState<Item[] | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [undo, setUndo] = useState<{ key: number; kind: Kind; id: number } | null>(null);
+  /** 기록에서 찾기: 입력칸이 열려 있는지와 찾을 낱말 */
+  const [finding, setFinding] = useState(false);
+  const [find, setFind] = useState('');
 
   const load = useCallback(async () => {
     const [marks, hls, ns, js] = await Promise.all([listBookmarks(user), listHighlights(user), listNotes(user), listJournal(user)]);
@@ -205,11 +211,33 @@ export function RecordsScreen() {
     </Card>
   );
 
-  const shown = (items ?? []).filter((i) => filter === 'all' || i.kind === filter);
+  const word = finding ? find.normalize('NFC').trim().toLowerCase() : '';
+  const shown = (items ?? []).filter(
+    (i) =>
+      (filter === 'all' || i.kind === filter) &&
+      (word === '' || [i.where, i.text, i.note ?? '', ...(i.refs ?? [])].some((t) => t.toLowerCase().includes(word))),
+  );
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScreenHeader title="기록" />
+      <ScreenHeader
+        title="기록"
+        right={
+          <IconButton
+            icon={finding ? 'x' : 'search'}
+            label={finding ? '찾기 닫기' : '기록에서 찾기'}
+            onPress={() => {
+              setFinding(!finding);
+              setFind('');
+            }}
+          />
+        }
+      />
+      {finding ? (
+        <View style={styles.find}>
+          <TextField accessibilityLabel="기록에서 찾을 낱말" autoFocus value={find} onChangeText={setFind} onClear={() => setFind('')} returnKeyType="search" placeholder="예: 요한복음, 사랑" />
+        </View>
+      ) : null}
       <View accessibilityRole="tablist" accessibilityLabel="기록 종류" style={styles.filters}>
         {FILTERS.map((f) => {
           const on = f.value === filter;
@@ -229,7 +257,9 @@ export function RecordsScreen() {
         })}
       </View>
       <ScrollView contentContainerStyle={styles.page}>
-        {items === null ? null : shown.length === 0 ? (
+        {items === null ? null : shown.length === 0 && word !== '' ? (
+          <EmptyState icon="search" title="찾은 기록이 없어요" body="낱말을 줄이거나 위의 칸을 ‘전체’로 바꿔 보세요." />
+        ) : shown.length === 0 ? (
           <EmptyState icon="edit-2" title={EMPTY[filter].title} body={EMPTY[filter].body}>
             {filter === 'journal' ? null : <BigButton block variant="primary" label="성경 읽으러 가기" onPress={() => router.push('/books')} />}
           </EmptyState>
@@ -253,6 +283,7 @@ export function RecordsScreen() {
 }
 
 const styles = StyleSheet.create({
+  find: { flexDirection: 'row', paddingHorizontal: spacing.gutter, paddingBottom: spacing['space-3'] },
   filters: { flexDirection: 'row', gap: 6, paddingHorizontal: spacing.gutter, paddingBottom: spacing['space-3'] },
   pill: { minHeight: size['touch-min'] - 4, justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1, borderRadius: 22 },
   bold: { fontWeight: '700' },
