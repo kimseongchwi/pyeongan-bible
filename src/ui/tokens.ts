@@ -51,6 +51,20 @@ export const colors = {
   }
 } as const;
 
+/**
+ * 말씀 카드의 바탕(2026-12-23). 카드는 그림으로 내보내므로 화면의 밝게·어둡게와 상관없이 늘 같은 색이다.
+ * ink: 본문 글자, muted: 아래 작은 글자. 모두 바탕과 4.5:1 이상이다.
+ */
+export const cardThemes = {
+  "blue": { "label": "파랑", "background": "#2f5bea", "ink": "#ffffff", "muted": "#e3eaff" },
+  "night": { "label": "밤", "background": "#12161c", "ink": "#f2f4f7", "muted": "#aab3c0" },
+  "paper": { "label": "종이", "background": "#fbf8f1", "ink": "#2a241b", "muted": "#6b6152" },
+  "green": { "label": "초록", "background": "#1f5a45", "ink": "#ffffff", "muted": "#d5eadf" },
+  "sunset": { "label": "노을", "background": "#a8442a", "ink": "#ffffff", "muted": "#ffe3d6" },
+  "white": { "label": "흰색", "background": "#ffffff", "ink": "#12161c", "muted": "#5b6470" }
+} as const;
+export type CardThemeName = keyof typeof cardThemes;
+
 export type ColorScheme = keyof typeof colors;
 export type ColorName = keyof typeof colors.light;
 

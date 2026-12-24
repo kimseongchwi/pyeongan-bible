@@ -265,6 +265,8 @@ export default function Reader() {
       }
     } else if (action === 'memo') {
       router.push({ pathname: '/memo/[vkey]', params: from ? { vkey: String(row.vkey), from } : { vkey: String(row.vkey) } });
+    } else if (action === 'card') {
+      router.push({ pathname: '/card/[vkey]', params: { vkey: String(row.vkey) } });
     } else if (action === 'listen') {
       listenFrom(row.vkey);
     } else if (action === 'copy') {

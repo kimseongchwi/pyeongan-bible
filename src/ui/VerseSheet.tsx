@@ -1,7 +1,7 @@
 /**
  * 절 메뉴(2안 ③). 절을 누르면 화면 아래에서 올라오는 시트.
  * - 위: 형광펜 색(노란색·초록색·파란색)과 지우기. 지금 칠한 색에는 ✓.
- * - 아래: 책갈피·메모·복사·공유·이 절부터 듣기.
+ * - 아래: 책갈피·메모·말씀 카드·복사·공유·이 절부터 듣기(여섯 칸, 말씀 카드는 2026-12-23).
  * - 바깥을 누르거나 [닫기]를 누르면 닫힌다. 위쪽 손잡이(제목 줄 포함)를 아래로 끌어도 닫힌다.
  * 데이터에는 닿지 않고, 누른 것을 화면에 알려 주기만 한다.
  */
@@ -14,7 +14,7 @@ import { radius, size, spacing } from './tokens';
 import { useTheme } from './useTheme';
 import { Icon, type IconName } from './Icon';
 
-export type VerseAction = 'bookmark' | 'memo' | 'copy' | 'share' | 'listen';
+export type VerseAction = 'bookmark' | 'memo' | 'card' | 'copy' | 'share' | 'listen';
 export type HighlightChoice = 'yellow' | 'green' | 'blue';
 
 const COLORS: { value: HighlightChoice; label: string }[] = [
@@ -63,6 +63,7 @@ export function VerseSheet({ title, bookmarked, highlight, hasNote, onAction, on
   const actions: { key: VerseAction; label: string; icon: IconName }[] = [
     { key: 'bookmark', label: bookmarked ? '책갈피 빼기' : '책갈피', icon: bookmarked ? 'bookmark' : 'bookmark' },
     { key: 'memo', label: hasNote ? '메모 보기' : '메모', icon: 'edit' },
+    { key: 'card', label: '말씀 카드', icon: 'image' },
     { key: 'copy', label: '복사', icon: 'copy' },
     { key: 'share', label: '공유', icon: 'share-2' },
     { key: 'listen', label: '이 절부터 듣기', icon: 'play' },

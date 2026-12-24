@@ -48,6 +48,7 @@ export function HelpPanel() {
         <AppText>• 형광펜: 노란색·초록색·파란색으로 칠해요.</AppText>
         <AppText>• 메모: 그 절에 내 생각을 적어요. 쓰는 대로 저장돼요.</AppText>
         <AppText>• 묵상 노트: [기록] → [노트 쓰기]. 절에 매이지 않은 글을 쓰고, 함께 볼 말씀을 붙일 수 있어요.</AppText>
+        <AppText>• 말씀 카드: 절을 누르고 [말씀 카드]. 바탕과 글꼴을 골라 그림으로 공유하거나 저장해요.</AppText>
         <AppText>• 복사·공유: 말씀을 복사하거나 다른 앱으로 보내요.</AppText>
         <AppText>• 이 절부터 듣기: 그 절부터 소리로 읽어요.</AppText>
         <AppText>남긴 기록은 [기록]에서 모아 볼 수 있어요. 지운 뒤 10초 안에 [되돌리기]를 누르면 다시 살아나요.</AppText>
