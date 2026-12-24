@@ -31,6 +31,7 @@ import {
 import { openChapter } from '@/features/reader/routes';
 import { relativeDay } from '@/lib/relativeTime';
 import { verseRef } from '@/lib/verseText';
+import { splitByTerms } from '@/lib/highlight';
 import { fromVkey } from '@/lib/vkey';
 import { AppText } from '@/ui/AppText';
 import { BigButton } from '@/ui/BigButton';
@@ -127,6 +128,21 @@ export function RecordsScreen() {
     openChapter(book, chapter, verse, { from: '/me' });
   };
 
+  const word = finding ? find.normalize('NFC').trim().toLowerCase() : '';
+  /** 기록에서 찾을 때 찾은 낱말을 칠한다. 형광펜 바탕 위에서는 굵은 글씨와 밑줄로 알린다. 글자는 바꾸지 않는다. */
+  const mark = (text: string, onColor = false) =>
+    word === ''
+      ? text
+      : splitByTerms(text, [word], true).map((p, n) =>
+          p.hit ? (
+            <Text key={n} style={onColor ? styles.markOnColor : { backgroundColor: c['hl-yellow'], color: c.ink }}>
+              {p.part}
+            </Text>
+          ) : (
+            p.part
+          ),
+        );
+
   const verseCard = (i: Item) => (
     <Card key={`${i.kind}:${i.id}`} style={styles.card}>
       <Pressable
@@ -138,15 +154,15 @@ export function RecordsScreen() {
         <View style={styles.meta}>
           <Icon name={KIND_ICONS[i.kind]} size={16} color={c.primary} />
           <AppText variant="ui-caption" tone="primary" style={[styles.bold, styles.grow]}>
-            {i.where}
+            {mark(i.where)}
           </AppText>
           <AppText variant="ui-caption" tone="ink-muted">
             {relativeDay(i.at)}
           </AppText>
         </View>
-        {i.kind === 'note' ? <AppText>{i.note}</AppText> : null}
+        {i.kind === 'note' ? <AppText>{mark(i.note ?? '')}</AppText> : null}
         <AppText variant="read" tone={i.kind === 'note' ? 'ink-muted' : 'ink'} numberOfLines={i.kind === 'note' ? 2 : 4}>
-          {i.kind === 'highlight' ? <Text style={{ backgroundColor: c[`hl-${i.color ?? 'yellow'}`] }}>{i.text}</Text> : i.text}
+          {i.kind === 'highlight' ? <Text style={{ backgroundColor: c[`hl-${i.color ?? 'yellow'}`] }}>{mark(i.text, true)}</Text> : mark(i.text)}
         </AppText>
       </Pressable>
       <Pressable
@@ -181,16 +197,16 @@ export function RecordsScreen() {
         </View>
         {i.where ? (
           <AppText variant="ui-button" numberOfLines={2}>
-            {i.where}
+            {mark(i.where)}
           </AppText>
         ) : null}
-        {i.text ? <AppText numberOfLines={3}>{i.text}</AppText> : null}
+        {i.text ? <AppText numberOfLines={3}>{mark(i.text)}</AppText> : null}
         {i.refs?.length ? (
           <View style={styles.refs}>
             {i.refs.map((r) => (
               <View key={r} style={[styles.ref, { backgroundColor: c['primary-soft'] }]}>
                 <AppText variant="ui-caption" tone="focus" style={styles.bold}>
-                  {r}
+                  {mark(r)}
                 </AppText>
               </View>
             ))}
@@ -211,7 +227,6 @@ export function RecordsScreen() {
     </Card>
   );
 
-  const word = finding ? find.normalize('NFC').trim().toLowerCase() : '';
   const shown = (items ?? []).filter(
     (i) =>
       (filter === 'all' || i.kind === filter) &&
@@ -283,6 +298,7 @@ export function RecordsScreen() {
 }
 
 const styles = StyleSheet.create({
+  markOnColor: { fontWeight: '700', textDecorationLine: 'underline' },
   find: { flexDirection: 'row', paddingHorizontal: spacing.gutter, paddingBottom: spacing['space-3'] },
   filters: { flexDirection: 'row', gap: 6, paddingHorizontal: spacing.gutter, paddingBottom: spacing['space-3'] },
   pill: { minHeight: size['touch-min'] - 4, justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1, borderRadius: 22 },

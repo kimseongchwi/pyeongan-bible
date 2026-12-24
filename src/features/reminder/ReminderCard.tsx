@@ -10,7 +10,7 @@ import { getSetting, setSetting } from '@/data/user/records';
 import { formatReminder, parseReminder, stepReminder } from '@/lib/reminder';
 import { AppText } from '@/ui/AppText';
 import { Card } from '@/ui/Card';
-import { spacing } from '@/ui/tokens';
+import { colors, spacing } from '@/ui/tokens';
 import { useTheme } from '@/ui/useTheme';
 
 import { cancelReminder, scheduleReminder } from './reminder';
@@ -65,7 +65,7 @@ export function ReminderCard() {
           value={state.on}
           onValueChange={(on) => void apply(on, state.time)}
           trackColor={{ false: c['line-strong'], true: c.primary }}
-          thumbColor={c.surface}
+          thumbColor={colors.light.surface}
         />
       </View>
       <View style={[styles.between, styles.time, { borderTopColor: c.line }]}>

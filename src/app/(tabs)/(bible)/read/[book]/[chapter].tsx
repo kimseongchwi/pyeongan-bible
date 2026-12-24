@@ -449,9 +449,13 @@ export default function Reader() {
           </View>
         ) : null}
       </ScrollView>
-      {snack ? <UndoSnackbar key={snack.id} message={snack.message} onUndo={snack.onUndo} onClose={() => setSnack(null)} /> : null}
-      {/* 떠 있는 바는 밝은 바탕에서도 어두운 바탕에서도 짙은 색이다. */}
+      {/* 떠 있는 바는 밝은 바탕에서도 어두운 바탕에서도 짙은 색이다. 되돌리기 띠는 그 바에 가리지 않게 바로 위에 둔다. */}
       <View pointerEvents="box-none" style={styles.floatWrap}>
+        {snack ? (
+          <View style={styles.snack}>
+            <UndoSnackbar key={snack.id} message={snack.message} onUndo={snack.onUndo} onClose={() => setSnack(null)} />
+          </View>
+        ) : null}
         {playing ? (
           <ListenBar label={reading?.label} lastLabel={verses[verses.length - 1]?.label.split('-').pop()} onOpenSettings={() => setListenSettings(true)} />
         ) : (
@@ -564,6 +568,7 @@ const styles = StyleSheet.create({
   verse: { flexDirection: 'row', gap: spacing['space-2'], alignItems: 'baseline', paddingVertical: spacing['space-1'], marginHorizontal: -spacing['space-2'], paddingHorizontal: spacing['space-2'], borderRadius: radius['radius-sm'] },
   number: { minWidth: 22, textAlign: 'right' },
   text: { flex: 1 },
+  snack: { alignSelf: 'stretch' },
   floatWrap: { position: 'absolute', left: 0, right: 0, bottom: spacing['space-3'], alignItems: 'center' },
   float: { flexDirection: 'row', alignItems: 'center', gap: spacing['space-1'], padding: 6, borderRadius: 30, elevation: 8, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
   side: { flexDirection: 'row', alignItems: 'center', minHeight: size['touch-min'], paddingHorizontal: spacing['space-2'] },
